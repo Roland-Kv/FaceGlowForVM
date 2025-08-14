@@ -352,7 +352,7 @@ namespace FaceApp2.services
             }
            
 
-            var result2 = await CallServiceSendCodeOnMaleService2(login, codeFromUser);  // тут проверяем код на валидность
+            var result2 = await CallServiceSendCodeOnMaleService2(login, codeFromUser);  // тут проверяем код на валидность 
             if (result2 == false)
             {
                 return false; // Неверный код или срок его действия истёк ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -363,6 +363,7 @@ namespace FaceApp2.services
             {
                 return false;
             }
+
 
             string reset = "UPDATE DataOfClients SET password = @password WHERE Login = @login";
             using (var connection = new NpgsqlConnection(_connectionString))
