@@ -296,6 +296,11 @@ namespace FaceApp2.Controllers
 
             // так уже не делаем if (!Guid.TryParse(TempData["ClientId"]?.ToString(), out Guid clientId)) {....}
             Client client = await _accountService.GetClientByIdAsync(clientId);
+            if (client == null)
+            {
+                await HttpContext.SignOutAsync("Cookies");
+                return RedirectToAction("Authentication", "Account");
+            }
             return View("~/Views/Profiles/AdminProfile.cshtml", client);
 
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
@@ -312,6 +317,12 @@ namespace FaceApp2.Controllers
             }
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
+
+            if (client == null)
+            {
+                await HttpContext.SignOutAsync("Cookies");
+                return RedirectToAction("Authentication", "Account");
+            }
             return View("~/Views/Profiles/ModeratorProfile.cshtml", client);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
@@ -327,6 +338,11 @@ namespace FaceApp2.Controllers
             }
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
+            if (client == null)
+            {
+                await HttpContext.SignOutAsync("Cookies");
+                return RedirectToAction("Authentication", "Account");
+            }
             return View("~/Views/Profiles/UserProfile.cshtml", client);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
