@@ -1,0 +1,108 @@
+﻿<h1>Registration</h1>
+<p>Вы можете добавить сюда любой контент.</p>
+
+@*ЗДЕСЬ ТОЛЬКО POST МЕТОД И РАБОТАЕТ, И ЭТОТ МЕТОД ProfileCreate ПОСЛЕ НАЖАТИЯ КНОПКИ "CОЗДАТЬ" ДЕЙСТВИТЕЛЬНО ОТРАБАТЫВАЕТ, И КЛАСС В ЛИСТ ДОБАВЛЯЕТСЯ Clients.Add(client); А НИЖНИЙ КОД ХЗ*@
+@*ЗДЕСЬ ИМЕННО МЕТОД ПОСТ А НЕ ГЕТ*@
+@*
+<form method="post" action="@Url.Action("ProfileCreate")"> 
+
+    ТО ЧТО ТЫ ЩАС ВВОДИШЬ НА ЛОГИКУ КОДА НЕ ВЛИЯЕТ НИКАК, КРОМЕ МЕТОДА СОЗДАТЬ, МОЖЕШЬ ДАЖЕ НЕ ВВОДИТЬ, ЧТОБ СОЗДАТЬ, ПОТОМУ ТО И БЕЗ КНОПОК СОЗДАЕТ
+    ПОЭТОМУ ЗДЕСЬ ЧЕРЕЗ ИФ ЭЛСЫ СДЕЛАЙ post
+    <div>
+        <input type="text" name="search" placeholder="Введите имя">
+        <br>
+        <input type="text" name="search" placeholder="Введите фамилию">
+        <br>
+        <input type="text" name="search" placeholder="Придумайте пароль">
+        <br>
+        <input type="text" name="search" placeholder="Повторите пароль">
+        <br>
+        <input type="text" name="search" placeholder="Возраст">
+        <br>
+    </div>
+    <button type="submit">Создать</button>              
+</form>                                    
+*@
+
+
+
+
+Атрибут id в элементе <input> связывается с атрибутом for в элементе <label>. Это позволяет пользователю кликнуть на текст метки (например, "Имя"), чтобы активировать
+Это селектор. Атрибут id позволяет легко находить элементы с помощью JavaScript или стилизовать их с помощью CSS.
+
+
+    <form method="post" action="@Url.Action("ProfileCreate", "Account")">
+    <div>
+        <label for="FirstName">Имя:</label>
+            <input type="text" id="FirstName" name="FirstName" placeholder="Введите имя" required />
+    </div>
+    <div>
+        <label for="LastName">Фамилия:</label>
+            <input type="text" id="LastName" name="LastName" placeholder="Введите фамилию" required />
+    </div>
+    <div>
+        <label for="LastName">Логин:</label>
+            <input type="text" id="Login" name="Login" placeholder="Почта/номер телефона" required /> а здесь логин почему то это текст  type="text"
+    </div>
+    <div>
+        <label for="Pasword">Пароль:</label>
+            <input type="Password" id="Password" name="Password" placeholder="Придумайте пароль" required /> а здесь пароль type="Password
+        </div>
+    <div>
+        <label for="PaswordRepeat">Повторите пароль:</label>
+            <input type="Password" id="PasswordRepeat" name="PasswordRepeat" placeholder="Повторите пароль" required />
+    </div>
+    <div>
+        <label for="Age">Возраст:</label>
+            <input type="number" id="Age" name="Age" placeholder="Возраст" required />
+    </div>
+    <div>
+        <button type="submit">Создать профиль</button>
+    </div>
+</form> 
+
+    <script> //ЭЭЭТО JavaScript КОД. ЕГО ПОКА НЕ ШАРЮ
+        // это js код, делающий кнопку не рабочей, пока поля пустые. Пусть будет тут, потом в отдельный js файл перенеси чтоб дублировать код не пришлось когда функционал
+        // егошний еще где то пригодится, с другой кнопкой
+        document.addEventListener('DOMContentLoaded', function () {
+            // Находим все обязательные поля и кнопку
+            const inputs = document.querySelectorAll('input[required]'); // Находит все поля с атрибутом required
+            const submitButton = document.getElementById('submitButton');
+
+            // Функция для проверки заполненности полей
+            function checkForm() 
+            {
+                for (let i = 0; i < inputs.length; i++) 
+                {
+                    if (!inputs[i].value.trim()) 
+                    {
+                        allFilled = false;
+                        break; // Прерываем цикл, если найдено пустое поле
+                    }
+                }
+
+                submitButton.disabled = !allFilled; //Включает или отключает кнопку в зависимости от заполненности полей.
+            }
+
+            // Добавляем обработчик события 'input' для каждого поля
+            inputs.forEach(function (input) {input.addEventListener('input', checkForm);});
+
+            // Проверяем форму при загрузке страницы
+            checkForm();
+        });
+    </script> 
+
+
+<form method="get" action="@Url.Action("Profile")">
+    <button type="submit">Регистрация</button>
+</form>
+
+
+    <form method="get" action="@Url.Action("OnMyIndex")">
+    <button type="submit">Назад на главную</button>
+</form>
+    В Razor (на стороне сервера) невозможно напрямую отключить кнопку на основе заполненности полей, 
+    так как Razor — это серверная технология, и она не может динамически управлять поведением клиента (браузера) без использования JavaScript.
+
+// ЗДЕСЬ НУЖНО КАКОЕ ТО ДРУГОЕ ДЕЙСТВИЕ, КОТОРОЕ ЗАНОСИТ ДАННЫЕ В СОЗДАНИЕ КЛАССА, А ОН В БД СОХРАНЯЕТСЯ. 
+ И проверяем есть ли уже такой, и чтоб потом по профилю можно было входить, и в профиле всё отображалось. Этого хватит

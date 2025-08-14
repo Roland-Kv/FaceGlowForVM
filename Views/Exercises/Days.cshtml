@@ -1,0 +1,199 @@
+﻿@* Создали контейнер и генерируем кнопки в цикле. Типо не нужно дублировать этот код столько же раз, сколько кнопок-дней. Код генерит кнопки с пом цикла*@
+@* x-data="daysList()": Основной компонент Alpine.js, который будет управлять состоянием приложения на этой странице. *@
+@* x-show="!exercisesLoaded" будет показывать список дней, когда exercisesLoaded равен false *@
+
+
+<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+    @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
+        
+        <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
+        <button type="submit">Назад</button>
+    </form> *@
+    <button type="button" onclick="history.back()">Назад</button>
+</div>
+
+<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
+
+    <div id="daysListContainer" x-show="!exercisesLoaded">
+        @for (int i = 1; i <= 30; i++) // Предположим, у вас 6 дней
+        {
+            <div style="border:1px solid black; padding:10px; display:flex; justify-content:space-between; width:200px; font-family:Arial; align-items:center; margin-bottom: 10px;">
+                <div>
+                    @* 1. Убрал <form>, так как AJAX-запросы будут отправляться JavaScript'ом. Т.к. когда <button> внутри <form>, то нажатие на кнопку отправляет форму на URL, указанный в атрибуте action.
+                2. Добавил type="button". Типо для <button> сделали type="button". Т.к. если кнопка не внутри тега <form>, то она ведет себя как type="submit". Тип явно указали.
+                Т.к. Type="submit" означает, что кнопка отправляет форму, в которой она находится.
+                3. Добавил класс "day-button" для удобного выбора в JavaScript.
+                4. Добавил data-day-id="@i" для передачи ID дня.*@
+                    @* x-on:click="loadDayExercises(@i)" вызывает функцию loadDayExercises из Alpine.js компонента, передавая ID дня *@
+
+
+                    <button type="button" class="day-button" x-on:click="loadDayExercises(@i)">
+                        <div style="font-weight:bold">Day: @i</div>
+                        <div>6 exercises</div> @* Количество упражнений может быть динамическим *@
+                    </button>
+                </div>
+                @* Чекбокс пока без динамической логики, но уже с data-day-id *@
+                <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none">
+            </div>
+        }
+    </div>
+    <!-- Контейнер для упражнений, который будет загружаться динамически -->
+
+    <div id="exerciseContent" style="margin-top: 20px;" x-show="exercisesLoaded" x-html="exercisePartialContent">
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('alpine:init', function() { Alpine.data('exerciseSession', function(exercises, dayId) {
+        return {
+            exercises: exercises,     // Массив упражнений (без изменений). Вообще он из модели
+            dayId: dayId,             // ID дня (без изменений).              Вообще он из модели
+            currentExerciseIndex: 0,  // индекс текущего упражнения
+            currentExercise: null,    // Текущее упражнение (без изменений)
+            trainingStarted: false,   // ПОЛЕ: Флаг, указывающий начата ли тренировка. По умолчанию false - тренировка не начата
+            isCountdownActive: false,  // ПОЛЕ: Флаг, таймер активен?
+            countdown: 10,            // Обратный отсчет 10 секунд
+            showVideoPlayer: false,   // Показывать ли видео-плеер
+
+            init: function() {
+                if (this.exercises && this.exercises.length > 0) {
+                    // Загружаем первое упражнение, но НЕ начинаем воспроизведение сразу
+                    this.currentExercise = this.exercises[0]; // присваиваем конкретное упражнение
+                } else {
+                    this.$dispatch('back-to-days');
+                }
+            },
+
+            // НОВЫЙ МЕТОД: Запускается при нажатии кнопки "Начать тренировку"
+            startTraining: function() {
+                // Устанавливаем флаг, что тренировка начата
+                this.trainingStarted = true;
+                this.isCountdownActive = true; // Показываем таймер
+                this.showVideoPlayer = false; // Пока что скрываем видео плеер
+                
+                // Запускаем обратный отсчет
+                var timer = setInterval(function() {
+                    this.countdown--;
+                    
+                    if (this.countdown <= 0) {
+                        clearInterval(timer);
+                        this.isCountdownActive = false;
+                        this.showVideoPlayer = true;
+                        this.startVideoPlayback();
+                    }
+                }.bind(this), 1000); // а это что значит? 
+            },
+            
+            // Выносим логику воспроизведения видео в отдельный метод
+            startVideoPlayback: function() {
+                // $nextTick гарантирует, что DOM обновился перед обращением к видеоэлементу
+                this.$nextTick(function() {
+                    var videoElement = document.getElementById('exerciseVideo');
+                    if (videoElement) {
+                        // Пытаемся запустить видео, когда оно готово к воспроизведению, а раньше это стояло в блоке if, функции  init: function() { if
+                        //Прям здесь videoElement.loop = true; // Включаем зацикливание но оно будет по кругу крутить, и паузу и действия между не получится. Либо...
+                        videoElement.addEventListener('canplay', function() {
+                            videoElement.play().catch(function(e) {
+                                // Обработка ошибки автовоспроизведения
+                                alert("Видео не может быть автоматически воспроизведено. Пожалуйста, нажмите 'Play'.");
+                            });
+                        }, { once: true }); // Обработчик сработает только один раз
+
+                        // Добавляем обработчик для повторного воспроизведения. Оно обязатьльно для зацикливания. И не получится добавить
+                        // videoElement.currentTime = 0 и  videoElement.play() в событие 'canplay', не сработает, один раз всё равно проиграется
+                        videoElement.addEventListener('ended', function() {
+                             videoElement.currentTime = 0; // Перемотка в начало
+                             videoElement.play(); // Запуск снова 
+                        });
+                    }
+                });
+            },
+
+            // НОВЫЙ МЕТОД ДЛЯ КНОПКИ "ДАЛЕЕ"
+            // НО можно логику Сброса и Перезагрузки сделать общую на двоих. Засунуть в отдельный метод, поставить его выше prevExercise и nextExercise и вызывать его в конце них this.метод
+            nextExercise: function() {
+                if (this.currentExerciseIndex < this.exercises.length - 1) {
+                    this.currentExerciseIndex++;
+                    this.currentExercise = this.exercises[this.currentExerciseIndex];
+                    
+                    // Сбрасываем состояние видео
+                    this.isCountdownActive = false;
+                    this.showVideoPlayer = true;
+                    
+                    // Перезагружаем видео
+                    this.$nextTick(function() {
+                        var video = document.getElementById('exerciseVideo');
+                        if (video) {
+                            video.load(); // Важно: перезагружаем видео
+                            video.play().catch(e => console.error(e));
+                        }
+                    });
+                }
+            },
+
+            // НОВЫЙ МЕТОД ДЛЯ КНОПКИ "НАЗАД"
+            // НО можно логику Сброса и Перезагрузки сделать общую на двоих. Засунуть в отдельный метод, поставить его выше prevExercise и nextExercise и вызывать его в конце них this.метод
+            prevExercise: function() {
+                if (this.currentExerciseIndex > 0) { // Проверяем, что это не первое упражнение
+                    this.currentExerciseIndex--; // Уменьшаем индекс
+                    this.currentExercise = this.exercises[this.currentExerciseIndex]; // Устанавливаем текущее упражнение
+
+                    // Сбрасываем состояние видео
+                    this.isCountdownActive = false;
+                    this.showVideoPlayer = true;
+
+                    // Перезагружаем видео
+                    this.$nextTick(function() {
+                        var video = document.getElementById('exerciseVideo');
+                        if (video) {
+                            video.load(); // Важно: перезагружаем видео
+                            video.play().catch(e => console.error(e));
+                        }
+                    });
+                }
+            } 
+
+        };
+    });
+});
+
+        // Основной компонент Alpine.js для страницы Days.cshtml
+        function daysList() {
+            return {
+                exercisePartialContent: '',   // HTML-контент для блока упражнений (VideosExerciseSessionPartial.cshtml)
+                exercisesLoaded: false,       // Флаг: загружены ли упражнения для выбранного дня
+
+                // Загружает упражнения для выбранного дня через AJAX и вставляет частичное представление
+                loadDayExercises: async function(dayId) {
+                    try {
+                        // Отправляем запрос к серверу для получения HTML частичного представления
+                        var response = await fetch('@Url.Action("GetExercisesForDay", "Video")?dayId=' + dayId);
+                        if (!response.ok) throw new Error('Network response was not ok');
+
+                        // Вставляем полученный HTML в контейнер exerciseContent
+                        this.exercisePartialContent = await response.text();
+                        this.exercisesLoaded = true;
+
+                        // После вставки HTML инициализируем Alpine.js для новых элементов
+                        this.$nextTick(function() {
+                            Alpine.initTree(document.getElementById('exerciseContent')); // Контейнер для частичного представления
+                        });
+                    } catch (error) {
+                        console.error("Ошибка:", error);
+                        alert('Ошибка загрузки упражнений');
+                    }
+                },
+
+                // Возврат к списку дней (скрывает упражнения и очищает контейнер)
+                backToDays: function() {
+                    this.exercisesLoaded = false;
+                    this.exercisePartialContent = '';
+                }
+            };
+        }
+    </script>
+}
+

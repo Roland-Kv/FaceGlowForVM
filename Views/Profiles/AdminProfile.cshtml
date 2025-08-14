@@ -1,0 +1,136 @@
+﻿<p>Ваш профиль.</p>
+<p>Страница Admin</p>
+
+
+
+@using FaceApp2.Models
+@model Client
+
+
+
+<h1>Профиль пользователя @Model.Login</h1>
+<h1>Айди @Model.Id</h1>
+
+<form method="get" action="@Url.Action("OnVideos", "Video")">
+    <button type="submit">Menu </button>
+</form>
+
+
+<form method="get" action="@Url.Action("OnVideos", "Video")">
+    <button type="submit">PlayTheVideo </button>
+</form>
+
+<form method="get" action="@Url.Action("OnSettings", "Home")">
+    <button type="submit">Settings </button>
+</form>
+
+<form method="post" action="@Url.Action("LogOut")">
+    <button type="submit">LogOut </button>
+</form> 
+@*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
+@* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
+@*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
+Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
+
+<form method="post" action="@Url.Action("DeleteAccount")">
+    <input type="hidden" id="Login" name="Login" value="@Model.Login"/>
+    <button type="submit">DeleteInfoAboutAllClients </button>
+</form>
+
+<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+    @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
+        
+        <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
+        <button type="submit">Назад</button>
+    </form> *@
+    <button type="button" onclick="history.back()">Назад</button>
+</div>
+
+
+
+
+
+
+<form method="post" action="@Url.Action("Griaz")">
+    <div>
+        <label for="LastName">Логин:</label>
+        <input type="text" id="Login" name="Login" value="@Model.Login" />
+    </div>
+    <button type="submit">Сделать грязь</button>
+</form>
+Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. 
+Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
+
+<form asp-action="SecondMethod" method="post">
+    <input type="hidden" asp-for="Login" />  <!-- Скрытое поле -->
+    <button type="submit">Отправить в SecondMethod</button>
+</form>
+
+// asp-for="Login" автоматически связывает поле с свойством Login модели, которая передана во View.
+Не нужно вручную указывать name и id — они генерируются на основе модели.
+В первом варианте @Url.Action() тоже работает, но требует больше кода.
+
+ Вариант с ручной формой (если Model не используется)
+
+<form method="post" action="/Controller/SecondMethod">
+    <input type="hidden" name="Login" value="Admin" />
+    @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
+    <button type="submit">Отправить</button>
+</form>
+
+
+
+
+
+
+
+// Навигационное меню есть всегда, не важно в профиле ты или нет  // вкладки посмотри какие
+// Везде есть вкладка "о нас" и она закреплена, как и меню.
+
+// АВАТАРКА
+// Настройки аккаунта (поставить аву, поменять имя, фамилию, емейл, пароль, Удалить аккаунт)
+// Выйти из аккаунта
+// смена языка/просто текст меняется.
+// Вкладка My Program (В НЕЙ ИНДИВИДУАЛЬНАЯ ШКАЛА(или проценты, сделал 3 - 10 процентов) 30 ДНЕВНЫЙ КУРС, ИЗ НИХ ТРИ ДНЯ БЕСПЛАТНО.) там дни идут
+
+// А В ПРОФИЛЕ РАЗБИТЫЕ ПО КАТЕГОРИЯМ ВИДОСЫ, И ЕСЛИ ТИП НЕ ОПЛАТИЛ, ОНИ БОЛЕЕ СЕРЫМ ОСВЕЩЕНЫ(РАЗДЕЛЫ), МБ НА НИХ ЗАМКИ. Чтоб человек мог найти 
+
+В хедерах профиля вкладки Home, My Program 
+
+//Если он хочет даже пробные видосы посмотреть, то он зарегаться хочет 
+
+
+// под каждым видосом описание, на что оно, как правильно делать и т д.
+//
+
+
+<!-- Теперь здесь можно выводить данные пользователя -->
+
+
+
+<h1>Videos</h1>
+<p>Ну давай будем видео включать</p>
+
+
+@*@{
+    int indexOfvideo = 0;
+    var videoPaths = ViewData["VideoPaths"] as List<string>;
+}
+
+@if (videoPaths != null)
+{
+    <p>Videos available.</p>
+
+    @foreach (var videoPath in videoPaths)
+    {
+
+        <video width="320" height="240" controls>
+            <source src="@videoPath" type="video/mp4">
+        </video>
+    }
+}
+else
+{
+    <p>No videos available.</p>
+}*@

@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FaceApp2</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FaceApp2.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FaceApp2</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody() @* <--- Здесь вставляется HTML *@
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - FaceApp2 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+   
+
+    @* Подключение Alpine.js в самом конце <body> тега. Мы подключаем его ГЛОБАЛЬНО *@
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @* Дублирование кода: Если у вас будет несколько представлений (например, Days.cshtml, Profile.cshtml, Settings.cshtml),
+    и в каждом из них вы решите использовать Alpine.js, вам придется вставлять эту строку подключения в каждый файл.
+    Это приведет к дублированию кода, что затрудняет обслуживание и обновление (например, при выходе новой версии Alpine.js вам придется менять ее во всех файлах).
+    Избыточные запросы: Если пользователь переходит между страницами, которые все подключают Alpine.js таким образом, браузер может отправлять запрос на загрузку Alpine.js CDN
+    при каждом таком переходе, если кэширование не настроено идеально. Размещение в _Layout.cshtml гарантирует, что Alpine.js загружается только один раз
+    (при первой загрузке страницы) и остается в кеше для последующих переходов.
+    Файл макета (_Layout.cshtml) предназначен для общих элементов страницы и подключений ресурсов (CSS, JS), которые используются на всем сайте. Конкретные представления
+    (Days.cshtml) должны содержать только контент и логику, специфичную для этой части страницы.
+    *@
+
+    @* Теперь section Scripts будет выполнен. Он будет содержать scripts из Days.cshtml
+    и VideosExerciseSessionPartial.cshtml.
+    Скрипт, который вызывает initTree, должен быть ПОСЛЕ того, как все эти скрипты определены. *@
+    @await RenderSectionAsync("Scripts", required: false) @* - Здесь будут выполняться ваши скрипты, определенные в представлениях (например, daysList() из Days.cshtml) *@
+    @* Подключение Alpine.js и загрузка должна быть, до того как выполится js код. Скрипт js должен быть внутри @section Scripts { ... }  *@
+    @* Когда Razor рендерится, он вставляется прямо в то место, где стоит @RenderBody() в _Layout.cshtml.*@
+    @* Когда юзаем  @section Scripts, Razor "откладывает" вставку этого JS-кода до того места в _Layout.cshtml, где находится @RenderSection *@
+    @* Поэтому последовательность должна быть такая: @RenderBody() потом Подключение Alpine.js @RenderSection*@
+    @* Если я не юзаю @section Scripts а @RenderBody() находится перед подключением Alpine.js то js код не отложится, и зарендится как часть razor  *@
+    @* И тогда будет выполняться на этапе @RenderBody(), так как он вставляет весь HTML. И Таким образом, js оказывается в DOM до того, как браузер
+    доходит до подключения альпины в _Layout.cshtml. *@
+    @* DOM расшифровывается как Document Object Model (Объектная Модель Документа). Когда браузер загружает HTML-страницу, он создает ее DOM-представление.*@
+    @* Благодаря DOM, JavaScript может получать доступ, изменять, добавлять или удалять элементы*@
+
+
+</body>
+</html>

@@ -1,0 +1,499 @@
+﻿using FaceApp2.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Npgsql;
+using System;
+using System.Data;
+using System.Net.Http;
+using BCrypt.Net; 
+
+namespace FaceApp2.services
+{
+    public class AccountService
+    {
+        private readonly string _connectionString;
+        private readonly SendCodeOnMale _sendCodeOnMale;
+        private readonly GenerateJWTtokenService _generateJWTtokenService;
+
+        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService)
+        {
+            _connectionString = connectionString;      //конекшн стринг то вытащи из переменной окружения
+            _sendCodeOnMale = sendCodeOnMale;
+            _generateJWTtokenService = generateJWTtokenService;
+        }
+
+        public async Task<Client> ProfileCreateServices(Client client, string role = "User")   
+        {
+            // ТАК ЧТО НАМ НАДО ТУТ РЕАЛИЗОВАТЬ НА СТОРОНЕ КЛИЕНТА, И НЕ ТОЛЬКО, КАКИЕ ТЕМЫ: 
+            // 1. при регистрации, чтоб все поля были заполнены, и только так профиль создавался СДЕЛАНО
+            // 2. если такой логин или пароль уже юзается то должно (всплыть вью/или надпись крассным что это уже есть), или обновить страницу СДЕЛАНО(второе) но надпись добавь
+            // 3. если при авторизации неверный логин, или пароль, чтоб красным всплыло  попробуй снова
+            // 4. проверка всех данных на корректность, регистр пароля, несколько символов чтоб было и тд. 
+            // 5. систематизировать код, сделать его читаемее и понятнее.
+            // 6. чтоб данные создавались строго упорядоченно, не нарушая нумерацию(id), возмжно рил добавить обращение к json файлу
+
+            // В ASP.NET(MVC / Razor Pages) сервер сам генерирует готовый HTML и отправляет его браузеру. (серверный рендеринг)
+            // В обычных сайтах(визитках) тобишь в SPA(React/ Angular / Vue + API) сервер отдаёт только данные(JSON/ XML), а HTML собирается уже в браузере с помощью JavaScript.
+            // На самом деле, безопасность не зависит напрямую от того, передаётся ли HTML или JSON, но на аспНет сложнее реализовать real-time (чат, уведомления) — нужен SignalR.
+            // Лайки, комментарии, плейлисты должны обновляться без перезагрузки страницы (иначе UX будет "дерганным").
+            // То есть в ASP.NET MVC для этого придётся писать много AJAX или подключать Blazor/SignalR, что усложнит код.
+            // Да, можно! Связка ASP.NET(бэкенд) + React(фронтенд) — это популярный и мощный стек.Они отлично работают вместе, но есть нюансы интеграции.
+
+
+            // При регистрации JWT не нужен, так как пользователь еще не аутентифицирован. Однако:  Если после регистрации сразу выполняется вход, сервер может вернуть JWT.
+
+            Console.WriteLine("Метод ProfileCreateServices вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+            // Подключение к Postgres (замени строку подключения на свою)
+            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
+            // Для работы с БД можно использовать EF Core и нативный драйвер(Npgsql, SqlClient и т.д.).
+            // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
+
+            //Client client = new Client();
+
+            if (client.Password != client.PasswordRepeat)  //  если пароль не равен паролю. 
+            {
+                return null;
+                //return View("~/Views/Registration.cshtml");      //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            }
+
+            string HashedPassword = BCrypt.Net.BCrypt.HashPassword(client.Password, workFactor: 12);  //  метод HashPassword является статическим. Полный путь указал
+            client.Password = HashedPassword;
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();  // вместо connection.Open(); чтоб был асинхронным 
+
+                    // Проверяем, есть ли пользователь с таким логином и паролем
+                    string query = "SELECT login FROM DataOfClients WHERE login = @login";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@login", client.Login); 
+                        //Хотя вы используете параметризованные запросы(AddWithValue), сам подход с прямыми SQL - строками менее безопасен, чем ORM(EF Core).
+
+                        //command.Parameters.AddWithValue("@password", client.Password);
+
+                        using (var reader = await command.ExecuteReaderAsync()) // вместо command.ExecuteReader а здесь кстати синхр не работает
+                        {   //использовать СИНХРОННЫЙ метод с await с NpgsqlDataReader??? Он не является задачей (Task).
+                            // command.ExecuteScalar(); // вернул бы первый столбец первой строки результата. 
+                            if (await reader.ReadAsync()) // Если есть совпадение, значит такой пользователь уже зарегистрирован // вместо reader.Read
+                            {
+                                client.Login = reader.GetString(0);
+
+                                Console.WriteLine("такой пользователь уже зарегистрирован");  //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                                return null; 
+                            }
+                        }
+                    }
+
+                    string insertQuery = @"INSERT INTO DataOfClients (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+                    
+                    client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
+
+                    using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
+                    {
+                        insertCommand.Parameters.AddWithValue("@Id", client.Id);
+                        insertCommand.Parameters.AddWithValue("@firstName", client.FirstName);
+                        insertCommand.Parameters.AddWithValue("@lastName", client.LastName);
+                        insertCommand.Parameters.AddWithValue("@login", client.Login);
+                        insertCommand.Parameters.AddWithValue("@password", client.Password);
+                        insertCommand.Parameters.AddWithValue("@age", client.Age);
+                        insertCommand.Parameters.AddWithValue("@role", client.Role);
+                        // insertCommand.Parameters.AddWithValue(new NpgsqlParameter("@age", client.Age)); так он тип указать потребует, верхние же методы автоматические
+
+                        int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery
+
+                        if (rowsAffected > 0) 
+                        {
+                            Console.WriteLine("Пользователь успешно зарегистрирован");
+                            return client;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Пустo"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            return null;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+                Console.WriteLine($"Стек вызова: {ex.StackTrace}"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            }
+            return null;
+        }
+
+
+        public async Task<Client> AuthenticationService(string login, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
+        {
+
+            //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            // Подключение к Postgres (замени строку подключения на свою)
+            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
+
+
+            // Это чистый ADO.NET, а не Entity Framework. Уровень абстракции Низкий(ручной SQL), а у Entity Framework высокий (LINQ)
+            // у чистого ADO.NET(Npgsql) производительность максимальная(быстрая), т.к. нет накладных расходов ORM. Выполняет ровно тот SQL, который написали. Контроль полный
+            // у EF Core медленнее, но оптимальная, но с оверхедом из-за абстракций. Откуда оверхед? LINQ → SQL трансляция. Контроль не полный(ограничен ORM), но защищен от инъекций
+
+            using (var connection = new NpgsqlConnection(_connectionString)) 
+            {
+                await connection.OpenAsync();
+
+                // Проверяем, есть ли пользователь с таким логином и паролем
+                string query = "SELECT id, firstname, lastname, login, password, age, role FROM DataOfClients WHERE login = @login ";
+
+                //string query2 = "SELECT id FROM DataOfClients WHERE login = @login AND password = @password";
+                
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);
+                    //command.Parameters.AddWithValue("@password", password);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) // Если есть совпадение по логину
+                        {
+                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(4)); // Сверяем хэши
+
+                            if(isСorrectPasswordHash == true)    // хэши паролей соответствуют @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            {
+                                var client = new Client //Сервис должен возвращать полные данные пользователя
+                                {
+                                    //Id = reader.GetInt32("id"), // для jwt это надо и для сесии тоже.
+                                    //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
+                                    // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
+                                    Id = reader.GetGuid(0), 
+                                    FirstName = reader.GetString(1),
+                                    LastName = reader.GetString(2),
+                                    Login = reader.GetString(3),
+                                    Password = reader.GetString(4),
+                                    Age = reader.GetInt32(5),
+                                    Role = reader.GetString(6)
+                                };
+
+                                // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
+                                // roles – роли пользователя (например, ["Admin", "User"]) Роль – это метка, которая даёт доступ к определённым действиям.
+                                // Admin – может удалять пользователей.
+                                // User – может только читать данные.
+                                //  Manager – может редактировать, но не удалять.
+                                // у меня в бд у столбца id тип данных IDENTITY, так как SERIAL устарел. Плюс Можно отключить автоинкремент, тогда как SERIAL жёстко привязан,
+                                // а еще скрыто создает SEQUENCE(последовательность) а IDENTITY явное объявление
+                                // Если последовательность(IDENTITY или SERIAL) не синхронизирована с таблицей, новые записи могут получать дублирующиеся ID но вроде такое только с SERIAL
+                                // НО ЗДЕСЬ ТЫ НЕ ИЗБЕГАЕШЬ БОКСИНГА И АНБОКСИНГА, ТАК КАК ToString 
+
+                                //AuthResponse authResponse = new AuthResponse();
+                                //authResponse.Client = client;
+                                //authResponse.Token = _generateJWTtokenService.GenerateToken(client.Id.ToString(), client.Login, new List<string> { "User" });
+                                //return authResponse;
+
+                                return client;           // ТАК НУ ВОТ СМОТРИ, МЕТОД ИЗ БД ВЕРНУЛ ДАННЫЕ, Т.Е. ТАКОЙ ЧЕЛОВЕК ЕСТЬ, ОК  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            }
+                            else 
+                            {
+                                return null; // Если хэши не совпали @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            }
+                        }
+                        else 
+                        {
+                            return null; // Если нет совпадения в базе данных по логину@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                        }
+                    }
+                }
+            }
+
+            // (JS — единственный язык браузеров 20+ лет).
+            // Миграции БД сделай, это – Для удобства можно добавить Entity Framework Core или Dapper.
+            // Пароли хранить только в хешированном виде Используйте BCrypt.Net(самый простой и надёжный вариант для.NET).   Никогда не храните пароли в открытом виде!
+            // Защита от SQL-инъекций  Всегда используйте параметризованные запросы(Dapper, EF Core или NpgsqlCommand с параметрами).
+            // Базовая валидация ввода  Проверяйте длину логина / пароля, запрещайте опасные символы(например, ', ", ;).
+            //  HTTPS(обязательно даже для MVP) Без HTTPS злоумышленник может перехватить логин и пароль.
+            // Если нужно, могу помочь с простым примером на Dapper + PostgreSQL или подсказать, как добавить сессии
+        }
+        public async Task<Client> GetClientByIdAsync(Guid guidId) 
+        {
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = "SELECT id, firstname, lastname, login, password, age, role FROM DataOfClients WHERE id = @guidId ";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@guidId", guidId);
+ 
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) // Если есть совпадение
+                        {
+                            var client = new Client //Сервис должен возвращать полные данные пользователя
+                            {
+                                Id = reader.GetGuid(0),
+                                FirstName = reader.GetString(1),
+                                LastName = reader.GetString(2),
+                                Login = reader.GetString(3),
+                                Password = reader.GetString(4),
+                                Age = reader.GetInt32(5),
+                                Role = reader.GetString(6)
+                            };
+                            return client;
+                        }
+                        else
+                        {
+                            return null; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                        }
+                    }
+                }
+            }
+        }
+
+        public async Task<AuthResponse> AuthorizationServiceWithoutJWT(string login, string password) // это пока не надо GetClientByIdAsync
+        {
+            return null;
+        }
+
+
+        /////// дальше идет вся логика для сброса пароля/////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //[HttpPost]
+        public async Task<bool> CallGenerateAndSendCodeOnMaleService(string login)
+        {
+            // Добавьте CancellationToken для отмены операций (например, если пользователь закрыл страницу):
+
+            if (!string.IsNullOrEmpty(login)) 
+            {
+                string code = await _sendCodeOnMale.GenerateAndCacheCode(login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
+                bool isSent = await _sendCodeOnMale.SendCodeByEmail(login, code); // Отправляем код на почту login
+
+                if (!isSent)
+                {
+                    //_logger.LogError("Не удалось отправить код на {Login}", login);
+                    // return BadRequest("Не удалось отправить код");     // HTTP 400 ЛОООГ 
+                    Console.WriteLine("Не удалось отправить код");   //ЛОООООГ     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
+                    return false;
+                }
+
+                //return ("Код отправлен на почту"); // HTTP 200
+                return true;
+            }
+
+            return false;
+        }
+
+
+
+
+
+
+
+        //[HttpPost]
+        public async Task<bool> CallServiceSendCodeOnMaleService2(string login, string? userInputCode = null)
+        {
+            // Добавьте CancellationToken для отмены операций (например, если пользователь закрыл страницу):
+
+            if (string.IsNullOrEmpty(userInputCode)) // Этап 1: Если код не передан в метод, значит пользователь его в форму не вводил, значит генерим и сендим ему код 
+            {
+                string code = await _sendCodeOnMale.GenerateAndCacheCode(login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
+                bool isSent = await _sendCodeOnMale.SendCodeByEmail(login, code); // Отправляем код на почту login
+
+                if (!isSent)
+                {
+                    //_logger.LogError("Не удалось отправить код на {Login}", login);
+                    // return BadRequest("Не удалось отправить код");     // HTTP 400 ЛОООГ 
+                    Console.WriteLine("Не удалось отправить код");   //ЛОООООГ     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
+                    return false;
+                }
+
+                //return ("Код отправлен на почту"); // HTTP 200
+                return true;
+            }
+
+            bool isCodeValid = await _sendCodeOnMale.IsCodeValid(login, userInputCode); // Этап 2: Если код передан - проверяем его
+            if (isCodeValid == false)
+            {
+                //_logger.LogWarning("Неверный код для {Login}", login);
+                //return BadRequest("Неверный код или срок его действия истёк"); // HTTP 400 не то Клиент всегда получит HTTP 200, даже при ошибках. Сообщения об ошибках не дойдут до фронтенда.
+                Console.WriteLine("Неверный код или срок его действия истёк");   //ЛОООООГ @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
+                return false;
+            }
+            //return Ok("Код верный, пароль можно сбрасывать"); // HTTP 200
+            return true;
+        }
+
+        //[HttpPost]
+        public async Task<bool> ResetPasswordService(string login, string? newPassword = null, string? codeFromUser = null) 
+        {
+            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";
+            // Вариант (лучший): Внедрять строку подключения через IOptions (рекомендуемый способ в ASP.NET Core)
+            // Если есть env перменная, и с ней что то не так, то  ASP.NET автоматически возьмет значение из jsonки. env-переменные)? Это системные переменные(не файлы!), 
+            // которые можно задать вручную в терминале или автоматически (через Docker, облако, CI/CD). Хранится env в операционной системе/Docker(не попадает в Git), а не в файле в проекте как json. 
+            // Её варик динамическое измененить(без перезапуска приложения). Но и отдельно джейсонку нах создавать чист для одной коннекшн строки, у тебя ж не очень сложные настройки БД (например, 10+ строк подключения к разным сервисам).
+            // В Git-репозиторий нельзя коммитить appsettings.json с паролями! Т.е. Добавьте appsettings.json в .gitignore. и создайте шаблон appsettings.Example.json(без паролей) и закоммитьте его.
+
+
+            //в ASP.NET Core является одним из стандартных типов результатов действий (action results) контроллера. Он используется для возврата HTTP-ответа с кодом состояния 200 OK
+
+            if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser)) // тут чисто стучимся к генерации кода и отправки её на почту
+            {
+                var result = await CallServiceSendCodeOnMaleService2(login);
+                if (result == true)
+                {
+                    return true;
+                }
+                else if (result == false)
+                {
+                    return false; // "Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
+                }
+            }
+           
+
+            var result2 = await CallServiceSendCodeOnMaleService2(login, codeFromUser);  // тут проверяем код на валидность
+            if (result2 == false)
+            {
+                return false; // Неверный код или срок его действия истёк ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
+            }
+
+            bool normOrNot = await IsPasswordStrongOrNot(newPassword); // Проверяется, что newPassword не пустой или соответствует политике безопасности (длина, сложность).ВЫШЕ ГЛЯНЬ
+            if (normOrNot == false)
+            {
+                return false;
+            }
+
+            string reset = "UPDATE DataOfClients SET password = @password WHERE Login = @login";
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                using (var command = new NpgsqlCommand(reset, connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);        // Эти строки подставляют значения в SQL-запрос безопасным способом, защищая от SQL-инъекций.
+                    command.Parameters.AddWithValue("@password", newPassword);// не то чел может ввести ' OR '1'='1 в поле login и получить доступ к любым аккаунтам!
+
+                    // Логика выполнения: Вы используете ExecuteReader() для UPDATE-запроса, который не возвращает строки. Для UPDATE нужно использовать ExecuteNonQuery().
+                    // Проверка результата: UPDATE не возвращает данные, поэтому проверка reader.Read() не имеет смысла.
+                    int rowsAffected = command.ExecuteNonQuery(); //выполняет SQL-команду(UPDATE) и возвращает количество изменённых строк(1, если пароль обновился, или 0 то нет)
+
+                    if (rowsAffected > 0) // Если обновлена хотя бы одна строка
+                    {
+                        //Возвращаем пользователя на страницу профиля
+                        return true;
+                    }
+                    else // Если пользователь не найден
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            //Добавьте проверку существования пользователя перед обновлением пароля
+            //Храните пароли в хешированном виде, а не в открытом
+
+            // Критические проблемы:
+            //Пароли хранятся в открытом виде → Нужно хешировать(BCrypt.Net)
+
+            //Нет HTTPS → Без него логины / пароли можно перехватить.
+
+            //Нет валидации на клиенте → Можно отправить пустую форму.
+
+            //Нет обработки дубликатов логинов → Можно зарегистрировать два одинаковых.
+
+            //Нет сессий / JWT → После входа пользователь не "запоминается".
+
+            //Хеширование паролей(BCrypt.Net-Next)
+
+            //HTTPS(включить в appsettings.json и на сервере)
+
+            //Клиентская валидация(JavaScript +HTML5 required)
+
+            //Проверка уникальности логина(перед регистрацией)
+
+            //ессии / JWT(чтобы пользователь оставался авторизованным)
+
+            //Логирование ошибок(чтобы видеть, что ломается) в логах должено быть сначала дата и время лога, потом  сама суть 
+            // логируем и эксепшены, хорошая база данных чтоб их записывать туда назыввается elasticsearch. Короче библиотека для логирования нужна. 
+            // ну в общем и в файл логов, и в бд для логов запиши. Просто метод библиотеки вызови, передай ей текст, а всю доп инфу она сама добавит и запишет
+            // но надо еще сделать файл настройки логирования так? Есть еще уровни логирования info, debug, error, warn 
+            // в info логируем, если напрм прислали файл, мы его обрабатываем, видео скачалось, и т д. 
+            // в debug пишутся промежуточные шаги между верхними действиями, т.е.как именно обрабатывалось, какие строчки отработали, в этот момент 
+            // в error все исключения, ошибки логики, валидации и всё такое. 
+            // warn - операцию выполняли, но она сильно больше потребовала ресурсов. 
+            // И потом напишем код, пропускающий в elasticsearch все логи, кроме debug, пользовватели много клацают, и все эти оги не ососбо нужны нам 
+        }
+
+       
+        public async Task<bool> IsPasswordStrongOrNot(string password) // Проверка пароля на валидацию
+        {
+            //Такую логику проверки пароля часто реализуют на клиентской части.
+            //чтобы сразу давать пользователю обратную связь о надежности пароля. Как это обычно делают?
+            // 1.Валидация в реальном времени(при вводе пароля).
+            // 2.Визуальная индикация(цвет, шкала сложности, подсказки).
+            // 3.Блокировка отправки формы, если пароль слабый.
+            // На бэкенде обязательно нужно дублировать проверку пароля на надежность, даже если она уже есть на фронтенде
+            // Клиентскую валидацию можно отключить (например, отправив запрос напрямую через curl/Postman).
+
+            if (string.IsNullOrEmpty(password) || password.Length < 6 || password.Length > 12)
+                return false;
+
+            bool hasDigit = password.Any(char.IsDigit);
+            if (!hasDigit)
+                return false;
+
+            bool hasSpecialChar = password.Any(c => !char.IsLetterOrDigit(c));
+            bool hasUpper = password.Any(char.IsUpper);
+
+            if (hasSpecialChar || hasUpper)  // это просто проверяем ли Высокой ли сложности пароль
+                return true;
+
+            return true;   // а так, если он средний по сложности то возвращаем тоже true
+        }
+
+        public async Task<bool> DeleteAccountService(Client client)
+        {
+            if (client == null || string.IsNullOrEmpty(client.Login))
+            {
+                Console.WriteLine("Ошибка: логин не указан!"); //@@@@@@@ЛОООООООООООООООГГ@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                return false; 
+                //return View("~/Views/Exercises/MyIndex.cshtml");
+            }
+
+            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                //string currentUserLogin = HttpContext.Request.Query["Login"].ToString(); // но не HttpContext.Request.Form["Login"];
+
+                string query = "DELETE FROM DataOfClients WHERE login = @login";
+
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@login", client.Login);
+                    // Защита от SQL-инъекций (злоумышленник не сможет подменить логин на вредоносный код).
+                    // Корректная обработка строк (кавычки, спецсимволы, Unicode — всё работает).
+
+                    int rowsAffected = command.ExecuteNonQuery(); // Вот это критически важно! И должно быть после верхней строки( которая command.Parameters.)
+
+                    if (rowsAffected > 0)
+                    {
+                        Console.WriteLine($"Удален пользователь: {client.Login}");
+                        return true;
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Пользователь {client.Login} не найден");
+                        return false;
+                    }
+                    
+                }
+            }
+        }
+        
+    }
+}

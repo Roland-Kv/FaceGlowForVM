@@ -1,0 +1,56 @@
+﻿<!-- Кнопка для воспроизведения видео -->
+{
+    ViewData["Title"] = "Раздел 1";
+}
+
+<h1>Home page</h1>
+<p>Вы можете добавить сюда любой контент.</p>
+
+<form method="get" action="@Url.Action("OnAboutUs", "Home")">
+    <button type="submit">Кнопка раздела 1 AboutUs</button>
+</form>
+
+<form method="post" action="@Url.Action("OnServices", "Home")">
+    <button type="submit">Кнопка раздела 2 Services</button>
+</form>
+
+<form method="get" action="@Url.Action("OnRegistration", "Home")">
+    <button type="submit">Кнопка раздела 3 Registration </button>
+</form>
+
+<form method="get" action="@Url.Action("OnAuthentication", "Home")">
+    <button type="submit">Кнопка раздела 4 Authentication</button>
+</form>
+
+<form method="get" action="@Url.Action("OnVideos", "Video")">
+    <button type="submit">Видос чут чут смотрет </button>
+</form>
+
+<form method="get" action="@Url.Action("OnArticles", "Video")">
+    <button type="submit">Articles </button>
+</form>
+
+<form method="get" action="@Url.Action("GoOnProfile", "Account")">
+    <button type="submit">АдминПрофиль </button>
+</form>
+
+что сюда ставить, геты или посты???
+
+
+@*@{
+    int indexOfvideo = 0;   // А ЗДЕСЬ ЮЗАТЬ "get" ИЛИ "post" В МЕТОДАХ
+}
+
+@foreach (var videoPath in ViewData["VideoPaths"] as List<string>)
+{
+    if (indexOfvideo == 2) // Если индекс равен 2 то тогда показываем видео
+    {
+        <video width="320" height="240" controls>
+            <source src="@videoPath" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    }
+    indexOfvideo++;
+}
+*@
+

@@ -1,0 +1,80 @@
+﻿@model FaceApp2.Models.ExerciseModelsSessionViewModel
+
+<div x-data='exerciseSession(@Html.Raw(Json.Serialize(Model.Exercises)), @Model.DayId)'
+     x-init="init()">
+
+    <h2>День: @Model.DayId</h2>
+    <p>Количество упражнений: @Model.Exercises.Count</p>
+
+    <button class="btn btn-secondary" x-on:click="$dispatch('back-to-days')">  @* возвращает к дням *@
+        Вернуться к дням (тест)
+    </button>
+
+    <hr>
+
+    <!-- Состояние перед началом тренировки -->
+    <!-- Показывается только когда trainingStarted = false -->
+    <div x-show="!trainingStarted">
+        <button class="btn btn-primary" x-on:click="startTraining()">
+            <!-- Кнопка для старта тренировки - по клику вызывает метод startTraining() -->
+            Начать тренировку
+        </button>
+    </div>
+
+    <!-- Таймер обратного отсчёта -->
+    <div x-show="isCountdownActive" style="text-align: center; font-size: 24px; background: red; margin: 20px 0;">
+        Тренировка начнётся через: <span x-text="countdown"></span> сек...
+    </div>
+
+    <div id="videoContainer" x-show="showVideoPlayer && currentExercise"> 
+      
+        @*  *@
+        @* Показываем, только если есть текущее упражнение *@
+        <h3>Сейчас играет: <span x-text="currentExercise.name"></span></h3>
+        <p>Продолжительность: <span x-text="currentExercise.durationseconds"></span> секунд</p>
+
+        <div style="width: 640px; height: 360px; margin: 0 auto; background-color: black;">
+            <video id="exerciseVideo" width="100%" height="100%" controls>
+                <source x-bind:src="currentExercise.videoURL" type="video/mp4">
+                @*В вашей модели C# свойство называется VideoURL. •	В JSON, который приходит в Alpine.js, оно тоже называется videoURL. 
+                Но в разметке вы использовали currentExercise.videoUrl, а такого свойства не было — поэтому Alpine.js не мог найти
+                путь к видео, и тег <source> оставался пустым.*@
+            </video>
+        </div>
+
+
+        @* <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;"> *@
+       
+
+        <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+            @*а раньше было так, но тип это более скудная верстка <div style="text-align: center; margin-top: 20px;"> *@
+
+            <button x-show="currentExerciseIndex < exercises.length - 1"
+                    x-on:click="nextExercise()"
+                    class="btn btn-primary"
+                    style="padding: 10px 20px; font-size: 16px;">
+                Далее →
+            </button>
+
+            <button x-show="currentExerciseIndex > 0"
+                    x-on:click="prevExercise()"
+                    class="btn btn-secondary"
+                    style="padding: 10px 20px; font-size: 16px;">
+                ← Назад
+            </button>
+
+        </div>
+
+        
+
+    </div>
+     
+    <div x-show="!currentExercise">
+        <p>Загрузка упражнений...</p>
+    </div>
+
+</div> 
+
+  Days.cshtml   VideosExerciseSessionPartial.cshtml
+
+Добавь выход из days обратно в профиль,

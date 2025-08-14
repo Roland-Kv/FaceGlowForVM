@@ -1,0 +1,20 @@
+﻿
+ТЫ ПРОВЕРЬ, ВЕЗДЕ ЛИ, ГДЕ ЕСТЬ ВЫЗОВ МЕТОДОВ КОНТРОЛЛЕРА, КОГДА ЖМЕШЬ НА КНОПКУ, ВЫЗЫВАЮЩУЮ МЕТОД, ТО В РАЗОР КОДЕ СООТВЕТСТВУЮЩИЙ HTTP МЕТОД
+
+<h1>Authentication</h1>
+<form method="post" action="@Url.Action("Authentication", "Account")">
+    <div>
+        <label for="LastName">Логин:</label>
+        <input type="text" id="Login" name="Login" placeholder="Почта/номер телефона" />
+    </div>
+    <div>
+        <label for="Password">Пароль:</label>
+        <input type="Password" id="Password" name="Password" placeholder="Пароль" />
+    </div>
+    <button type="submit">Войти</button>
+</form>
+
+
+<form method="post" action="@Url.Action("ForgotPassword", "Account")">
+    <button type="submit">Не помню пароль</button>
+</form>

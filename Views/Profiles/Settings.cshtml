@@ -1,0 +1,18 @@
+﻿<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+    @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
+        
+        <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
+        <button type="submit">Назад</button>
+    </form> *@
+    <button type="button" onclick="history.back()">Назад</button>
+</div>
+
+
+<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+    <form method="get" action="@Url.Action("GoOnProfile", "Account")">
+        <button type="submit">АдминПрофиль </button>
+    </form>
+
+</div>
