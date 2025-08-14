@@ -51,15 +51,17 @@ namespace FaceApp2.Controllers
             } // когда нужно вернуть произвольный текст, простое сообщение
             
 
-            client = await _accountService.ProfileCreateServices(client, "User");
+            client = await _accountService.ProfileCreateServices(client, "Admin");
             //client = await _accountService.ProfileCreateServices(client);
             //Console.WriteLine($"client id = {client.Id}");0
 
             if (client != null)
             {
-                HttpContext.Session.SetString("UserId", client.Id.ToString());
-                HttpContext.Session.SetString("UserLogin", client.Login); // а логин в сессию для логирования или быстрого доступа без запроса к БД(ну так, для чего то)
-                HttpContext.Session.SetString("UserRole", client.Role);
+                // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
+                // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
+               /* HttpContext.Session.SetString("UserId", client.Id.ToString());
+                HttpContext.Session.SetString("UserLogin", client.Login); 
+                HttpContext.Session.SetString("UserRole", client.Role);*/ 
 
                 // Создаем аутентификационные куки (обязательно и для [Authorize]). это не JWT
                 // JWT — это  (JSON Web Token), представляет собой строку в формате xxxxx.yyyyy.zzzzz, содержащую данные в JSON-формате.
@@ -69,7 +71,8 @@ namespace FaceApp2.Controllers
                 var claims = new List<Claim>  
                 {
                    new Claim(ClaimTypes.Name, client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
-                   new Claim(ClaimTypes.Role, client.Role) // Критически важно для Authorize(Roles)
+                   new Claim(ClaimTypes.Role, client.Role), // Критически важно для Authorize(Roles)
+                   new Claim("ClientId", client.Id.ToString())
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
                 // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
@@ -77,7 +80,29 @@ namespace FaceApp2.Controllers
                 // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
                 // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
 
-                return View("~/Views/Profiles/AdminProfile.cshtml", client); // Это означает, что страница Profile.cshtml получит доступ ко всем свойствам объекта
+                Console.WriteLine("Зарегался и Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+
+                if (client.Role == "User")               
+                {
+                    // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
+                    return RedirectToAction("LoginAsUser", "Account");
+                }
+
+                else if (client.Role == "Admin")
+                {
+
+                    return RedirectToAction("LoginAsAdmin", "Account");
+                }
+                else if (client.Role == "Moderator")
+                {
+                    return RedirectToAction("LoginAsModerator", "Account");
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Походу не правильная роль ";
+                    return RedirectToAction("Authentication", "Account");
+                }
             }
             else
             {
@@ -217,9 +242,9 @@ namespace FaceApp2.Controllers
             if (client != null)
             {
                 // Сохраняем данные в сессию
-                HttpContext.Session.SetString("UserId", client.Id.ToString());
-                HttpContext.Session.SetString("UserLogin", client.Login); // а логин в сессию для логирования или быстрого доступа без запроса к БД(ну так, для чего то)
-                HttpContext.Session.SetString("UserRole", client.Role); // Вы не храните пароль в сессии (это правильно), но в классе Client он есть. Убедитесь, что: Пароль не логируется и не возвращается в API-ответах.
+                //HttpContext.Session.SetString("UserId", client.Id.ToString());
+                //HttpContext.Session.SetString("UserLogin", client.Login); // а логин в сессию для логирования или быстрого доступа без запроса к БД(ну так, для чего то)
+                //HttpContext.Session.SetString("UserRole", client.Role); // Вы не храните пароль в сессии (это правильно), но в классе Client он есть. Убедитесь, что: Пароль не логируется и не возвращается в API-ответах.
 
                 var claims = new List<Claim> 
                 {
@@ -254,8 +279,6 @@ namespace FaceApp2.Controllers
                     TempData["ErrorMessage"] = "Походу не правильная роль ";
                     return RedirectToAction("Authentication", "Account");
                 }
-
-               
             }
             else
             {
