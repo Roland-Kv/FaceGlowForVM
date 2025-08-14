@@ -60,7 +60,7 @@ namespace FaceApp2
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>  // Аутентификационные куки — для проверки входа и ролей
             {
                 options.LoginPath = "/Auth/Login"; // Сессионные и аутентификационные куки работают вместе, но отвечают за разные задачи. 
-                options.Cookie.HttpOnly = false;    // Данные аутент. куки в самой куке. проверяются первыми. Определяют, авторизован ли пользователь. Без них [Authorize] не будет работать.
+                options.Cookie.HttpOnly = true;    // Данные аутент. куки в самой куке. проверяются первыми. Определяют, авторизован ли пользователь. Без них [Authorize] не будет работать.
                 options.Cookie.IsEssential = true; // В данные сессионной куки на сервере, Используются после аутентификации. Хранят дополнительные данные(дарк  тема, настройки UI).
             }); 
 
