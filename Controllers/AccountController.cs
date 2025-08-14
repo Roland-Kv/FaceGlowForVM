@@ -523,6 +523,7 @@ namespace FaceApp2.Controllers
             bool allReadyDelete  = await _accountService.DeleteAccountService(client);
             if (allReadyDelete == true)
             {
+                await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("OnMyIndex", "Home");// Перенаправляем на главную
             }
             else
