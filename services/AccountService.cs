@@ -453,9 +453,9 @@ namespace FaceApp2.services
             return true;   // а так, если он средний по сложности то возвращаем тоже true
         }
 
-        public async Task<bool> DeleteAccountService(Client client)
+        public async Task<bool> DeleteAccountService(string clientLogin)
         {
-            if (client == null || string.IsNullOrEmpty(client.Login))
+            if (string.IsNullOrEmpty(clientLogin))
             {
                 Console.WriteLine("Ошибка: логин не указан!"); //@@@@@@@ЛОООООООООООООООГГ@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
                 return false; 
@@ -475,7 +475,7 @@ namespace FaceApp2.services
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@login", client.Login);
+                    command.Parameters.AddWithValue("@login", clientLogin);
                     // Защита от SQL-инъекций (злоумышленник не сможет подменить логин на вредоносный код).
                     // Корректная обработка строк (кавычки, спецсимволы, Unicode — всё работает).
 
@@ -483,12 +483,12 @@ namespace FaceApp2.services
 
                     if (rowsAffected > 0)
                     {
-                        Console.WriteLine($"Удален пользователь: {client.Login}");
+                        Console.WriteLine($"Удален пользователь: {clientLogin}");
                         return true;
                     }
                     else
                     {
-                        Console.WriteLine($"Пользователь {client.Login} не найден");
+                        Console.WriteLine($"Пользователь {clientLogin} не найден");
                         return false;
                     }
                     

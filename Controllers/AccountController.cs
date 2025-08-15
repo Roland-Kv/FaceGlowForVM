@@ -497,7 +497,7 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost] 
-        public async Task<IActionResult> LogOut()  // вызываем AuthorizationService из сервиса AccountService
+        public async Task<IActionResult> LogOut() 
         {
             await HttpContext.SignOutAsync("Cookies");
 
@@ -520,15 +520,47 @@ namespace FaceApp2.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteAccount(Client client)
         {
-            bool allReadyDelete  = await _accountService.DeleteAccountService(client);
-            if (allReadyDelete == true)
+            string loginToDelete = null;
+
+            // Проверяем, является ли текущий пользователь администратором
+            if (User.IsInRole("Admin"))
             {
-                await HttpContext.SignOutAsync("Cookies");
-                return RedirectToAction("OnMyIndex", "Home");// Перенаправляем на главную
+                // Если это админ, берём логин из формы
+                loginToDelete = client.Login;
             }
             else
             {
-                return View("Profile", client);
+                // Если это обычный пользователь, берём логин только из Claims
+                var userLoginClaim = User.FindFirst(ClaimTypes.Name);
+                if (userLoginClaim != null)
+                {
+                    loginToDelete = userLoginClaim.Value;
+                }
+            }
+
+            if (string.IsNullOrEmpty(loginToDelete))
+            {
+                // Если логин не удалось определить, выходим
+                await HttpContext.SignOutAsync("Cookies");
+                return RedirectToAction("Authentication", "Account");
+            }
+
+            bool deleteResult = await _accountService.DeleteAccountService(loginToDelete);
+
+            if (deleteResult)
+            {
+                // После удаления своего аккаунта, пользователю нужно разлогиниться
+                if (!User.IsInRole("Admin"))
+                {
+                    await HttpContext.SignOutAsync("Cookies");
+                }
+
+                return RedirectToAction("OnMyIndex", "Home");
+            }
+            else
+            {
+                // В случае ошибки
+                return View("Error");
             }
         }
 
