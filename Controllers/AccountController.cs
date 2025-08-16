@@ -19,9 +19,12 @@ namespace FaceApp2.Controllers
     public class AccountController : Controller
     {
         private readonly AccountService _accountService; // добавляем в контроллер наш сервис по генерации кода при утере пароля. Потом в другой контр можно перенести
-        public AccountController(AccountService accountService)
+
+        private readonly ILogger<AccountController> _logger;
+        public AccountController(AccountService accountService, ILogger<AccountController> logger)
         {
             this._accountService = accountService;
+            this._logger = logger;
         }
 
         // Регистрация
@@ -530,7 +533,8 @@ namespace FaceApp2.Controllers
             }
             else
             {
-                // Если это обычный пользователь, берём логин только из Claims
+                // Если это обычный пользователь, берём логин только из Claims. Т.к. в таком случае передавать логин в форме не безопасно. В форму можно любой логин ввести и удалить чужой аккаунт.
+                // Но админ должен мочь удалить чужой аккаунт, поэтому ему логин передаем через форму.
                 var userLoginClaim = User.FindFirst(ClaimTypes.Name);
                 if (userLoginClaim != null)
                 {
@@ -543,6 +547,7 @@ namespace FaceApp2.Controllers
                 // Если логин не удалось определить, выходим
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
+
             }
 
             bool deleteResult = await _accountService.DeleteAccountService(loginToDelete);

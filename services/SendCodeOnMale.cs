@@ -11,12 +11,13 @@ namespace FaceApp2.services
     public class SendCodeOnMale
     {
         private readonly IMemoryCache _cache;
-        private readonly TimeSpan _codeExpiry = TimeSpan.FromMinutes(5);  // код живет 5 минут
+        private readonly TimeSpan _codeExpiry = TimeSpan.FromMinutes(5);  // код живет 5 минут // DI внедрит IMemoryCache автоматически
 
-        // DI внедрит IMemoryCache автоматически
-        public SendCodeOnMale(IMemoryCache cache)
+        ILogger<SendCodeOnMale> _logger;
+        public SendCodeOnMale(IMemoryCache cache, ILogger<SendCodeOnMale> logger)
         {
             _cache = cache;
+            _logger = logger;
         }
 
         // 1. Генерация кода + сохранение в кэш

@@ -1,11 +1,11 @@
-﻿using FaceApp2.Models;
+﻿using BCrypt.Net; 
+using FaceApp2.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Npgsql;
 using System;
 using System.Data;
 using System.Net.Http;
-using BCrypt.Net; 
 
 namespace FaceApp2.services
 {
@@ -13,13 +13,14 @@ namespace FaceApp2.services
     {
         private readonly string _connectionString;
         private readonly SendCodeOnMale _sendCodeOnMale;
-        private readonly GenerateJWTtokenService _generateJWTtokenService;
-
-        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService)
+        private readonly GenerateJWTtokenService _generateJWTtokenService; // а это мне надо?
+        private readonly ILogger<AccountService> _logger;
+        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService, ILogger<AccountService> logger)
         {
             _connectionString = connectionString;      //конекшн стринг то вытащи из переменной окружения
             _sendCodeOnMale = sendCodeOnMale;
             _generateJWTtokenService = generateJWTtokenService;
+            _logger = logger;
         }
 
         public async Task<Client> ProfileCreateServices(Client client, string role = "User")   
@@ -43,6 +44,7 @@ namespace FaceApp2.services
             // При регистрации JWT не нужен, так как пользователь еще не аутентифицирован. Однако:  Если после регистрации сразу выполняется вход, сервер может вернуть JWT.
 
             Console.WriteLine("Метод ProfileCreateServices вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            _logger.LogInformation("Метод ProfileCreateServices вызван!"); 
 
             // Подключение к Postgres (замени строку подключения на свою)
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
@@ -51,10 +53,10 @@ namespace FaceApp2.services
 
             //Client client = new Client();
 
-            if (client.Password != client.PasswordRepeat)  //  если пароль не равен паролю. 
+            if (client.Password != client.PasswordRepeat)  //  если 
             {
+                _logger.LogWarning("Введенный пароль не равен повторно введенному паролю. Метод ProfileCreateServices");
                 return null;
-                //return View("~/Views/Registration.cshtml");      //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
             }
 
             string HashedPassword = BCrypt.Net.BCrypt.HashPassword(client.Password, workFactor: 12);  //  метод HashPassword является статическим. Полный путь указал
@@ -83,7 +85,8 @@ namespace FaceApp2.services
                             {
                                 client.Login = reader.GetString(0);
 
-                                Console.WriteLine("такой пользователь уже зарегистрирован");  //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                                Console.WriteLine("такой пользователь уже зарегистрирован"); 
+                                _logger.LogWarning("Пользователь с таким логином уже существует. Метод ProfileCreateServices");
                                 return null; 
                             }
                         }
@@ -109,11 +112,13 @@ namespace FaceApp2.services
                         if (rowsAffected > 0) 
                         {
                             Console.WriteLine("Пользователь успешно зарегистрирован");
+                            _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
                             return client;
                         }
                         else
                         {
                             Console.WriteLine("Пустo"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            _logger.LogWarning("Не удалось зарегистрировать пользователя. Метод ProfileCreateServices");
                             return null;
                         }
                     }

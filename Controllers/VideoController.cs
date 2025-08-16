@@ -1,29 +1,30 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
-using FaceApp2.Models;
-using System.Linq;
-using System.Reflection;
-using System.Diagnostics.Metrics;
-using System.ComponentModel;
-using OfficeOpenXml;
-using System.Text;
-using System.Formats.Asn1;
-using System.Globalization;
-using System.Reflection.PortableExecutable;
-using CsvHelper;
+﻿using CsvHelper;
 using CsvHelper.Configuration;
-using Npgsql;
-using System.Collections;
+using FaceApp2.Models;
+using FaceApp2.services;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using static System.Net.WebRequestMethods;
 using Microsoft.Extensions.Caching.Memory; 
 using Microsoft.VisualBasic;
-using Microsoft.AspNetCore.Components.Routing;
+using Newtonsoft.Json;
+using Npgsql;
+using OfficeOpenXml;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.Metrics;
+using System.Formats.Asn1;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Reflection;
+using System.Reflection.PortableExecutable;
+using System.Text;
+using System.Threading.Tasks;
+using static System.Net.WebRequestMethods;
 
 //using System.IO.Pipes;        // ВСЕГДА ПОМНИ ЧТО ПРОГА МОЖЕТ ПРОСТО НЕ ИМЕТЬ ПРАВО НА ЧТЕНИЕ, ИЛИ ЗАПИСЬ. ТАК ЧТО ЭТУ ТЕМУ ПРОВЕРЯЙ.
 
@@ -42,8 +43,11 @@ namespace FaceApp2.Controllers
         public string url2 = "https://drive.google.com/uc?export=download&id=15EMbHhn3F4xIu_1x2JwbAfTKEjTk7OfS";
         public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
 
-        public VideoController()
+        private readonly ILogger<VideoController> _logger;
+        public VideoController(ILogger<VideoController> logger)
         {
+            _logger = logger;
+
             urls.Add(url);
             urls.Add(url2);
             urls.Add(url3);

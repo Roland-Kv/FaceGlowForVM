@@ -28,7 +28,7 @@ namespace FaceApp2
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddMemoryCache(); // Добавляем MemoryCache
-           
+
             // Регистрируем конфигурацию DatabaseSettingsService
             builder.Services.Configure<DatabaseSettingsService>(builder.Configuration.GetSection("ConnectionStrings")); // Секция из appsettings.json
             builder.Services.AddScoped<SendCodeOnMale>(); // Регистрируем генерацию кода. ASP.NET Core автоматически внедрит IMemoryCache в конструктор SendCodeOnMale
