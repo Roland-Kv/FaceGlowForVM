@@ -24,7 +24,7 @@
     <button type="submit">Settings </button>
 </form>
 
-<form method="post" action="@Url.Action("LogOut")">
+<form method="post" action="@Url.Action("LogOut", "Account")">
     <button type="submit">LogOut </button>
 </form> 
 @*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
@@ -32,7 +32,7 @@
 @*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
 Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
 
-<form method="post" action="@Url.Action("DeleteAccount")">
+<form method="post" action="@Url.Action("DeleteAccount", "Account")">
     <input type="hidden" id="Login" name="Login" value="@Model.Login"/>
     <button type="submit">DeleteInfoAboutAllClients </button>
 </form>
