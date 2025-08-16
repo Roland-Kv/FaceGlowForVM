@@ -49,7 +49,8 @@ namespace FaceApp2
                 var dbService = provider.GetRequiredService<MyDatabaseService>();
                 var sendCodeService = provider.GetRequiredService<SendCodeOnMale>();
                 var GenerateJWT = provider.GetRequiredService<GenerateJWTtokenService>();
-                return new AccountService(dbService.GetConnectionString(), sendCodeService, GenerateJWT);
+                var logger = provider.GetRequiredService<ILogger<AccountService>>(); // Добавляем логгер
+                return new AccountService(dbService.GetConnectionString(), sendCodeService, GenerateJWT, logger);
             }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 
