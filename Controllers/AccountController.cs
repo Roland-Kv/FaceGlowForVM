@@ -521,7 +521,7 @@ namespace FaceApp2.Controllers
 
         // Удаление клиента
         [HttpPost]
-        public async Task<IActionResult> DeleteAccount(string clientLogin)
+        public async Task<IActionResult> DeleteAccount(string Login)
         {
             string loginToDelete = null;
 
@@ -529,7 +529,7 @@ namespace FaceApp2.Controllers
             if (User.IsInRole("Admin"))
             {
                 // Если это админ, берём логин из формы
-                loginToDelete = clientLogin;
+                loginToDelete = Login;
             }
             else
             {
