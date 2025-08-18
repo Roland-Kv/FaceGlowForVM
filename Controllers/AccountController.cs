@@ -521,25 +521,20 @@ namespace FaceApp2.Controllers
 
         // Удаление клиента
         [HttpPost]
-        public async Task<IActionResult> DeleteAccount(string Login)
+        public async Task<IActionResult> DeleteAccount()
         {
             string loginToDelete = null;
 
-            // Проверяем, является ли текущий пользователь администратором
-            if (User.IsInRole("Admin"))
+            // Получаем логин текущего пользователя из Claims для сравнения
+            var userLoginClaim = User.FindFirst(ClaimTypes.Name);
+         
+
+            // Берём логин только из Claims. Т.к. в таком случае передавать логин в форме не безопасно. В форму можно любой логин ввести и удалить чужой аккаунт.
+            // Но админ должен мочь удалить чужой аккаунт, поэтому ему логин передаем через форму.
+
+            if (userLoginClaim != null)
             {
-                // Если это админ, берём логин из формы
-                loginToDelete = Login;
-            }
-            else
-            {
-                // Если это обычный пользователь, берём логин только из Claims. Т.к. в таком случае передавать логин в форме не безопасно. В форму можно любой логин ввести и удалить чужой аккаунт.
-                // Но админ должен мочь удалить чужой аккаунт, поэтому ему логин передаем через форму.
-                var userLoginClaim = User.FindFirst(ClaimTypes.Name);
-                if (userLoginClaim != null)
-                {
-                    loginToDelete = userLoginClaim.Value;
-                }
+                loginToDelete = userLoginClaim?.Value;
             }
 
             if (string.IsNullOrEmpty(loginToDelete))
@@ -555,10 +550,7 @@ namespace FaceApp2.Controllers
             if (deleteResult)
             {
                 // После удаления своего аккаунта, пользователю нужно разлогиниться
-                if (!User.IsInRole("Admin"))
-                {
-                    await HttpContext.SignOutAsync("Cookies");
-                }
+                await HttpContext.SignOutAsync("Cookies");
 
                 return RedirectToAction("OnMyIndex", "Home");
             }
