@@ -26,7 +26,10 @@ namespace FaceApp2.wwwroot
 
         }
 
-        public string GetConnectionString()
+        // Если Дбивер не работает: и Сообщение "Connection refused: getsockopt" означает, что программа DBeaver попыталась подключиться к серверу PostgreSQL, но сам сервер отклонил это
+        // Проверьте, запущен ли сервер PostgreSQL. Нажмите Win + R, введите services.msc и нажмите Enter. Найдите в списке службу с названием PostgreSQL.
+        // Убедитесь, что её статус — "Running" (Работает). Если нет, нажмите пкм и выберите "Start" (Запустить).
+        public string GetConnectionString()  
         {
             return _connectionString;
         }
