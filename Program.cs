@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using OfficeOpenXml.FormulaParsing.LexicalAnalysis;
@@ -57,7 +58,13 @@ namespace FaceApp2
             //Configure — для настроек Привязывает секцию конфигурации(например, из appsettings.json) к классу-модели и регистрирует её как IOptions<T>.
             // AddScoped - для сервисов Регистрирует класс в DI-контейнере с указанным временем жизни (Scoped, Transient, Singleton).
 
-            //builder.Services.AddScoped<UserPreferencesService>();
+            builder.Services.AddScoped<UserPreferencesService>(provider =>
+            {
+                var dbService = provider.GetRequiredService<MyDatabaseService>(); // Получаем строку подключения из секции ConnectionStrings
+                var logger = provider.GetRequiredService<ILogger<UserPreferencesService>>(); // Добавляем логгер
+                return new UserPreferencesService(dbService.GetConnectionString(), logger); // Возвращаем новый экземпляр UserPreferencesService с нужными параметрами
+            });
+
 
             builder.Services.AddAuthorization();
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>  // Аутентификационные куки — для проверки входа и ролей

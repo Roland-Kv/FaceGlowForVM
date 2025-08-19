@@ -10,7 +10,7 @@ namespace FaceApp2.services
         private readonly string _connectionString;
 
 
-        public UserPreferencesService(string connectionString, ILogger<AccountService> logger)
+        public UserPreferencesService(string connectionString, ILogger<UserPreferencesService> logger)
         {
             _connectionString = connectionString;
             _logger = logger;
