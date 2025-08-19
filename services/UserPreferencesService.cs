@@ -6,7 +6,7 @@ namespace FaceApp2.services
 {
     public class UserPreferencesService
     {
-        private readonly ILogger<AccountService> _logger;
+        private readonly ILogger<UserPreferencesService> _logger;
         private readonly string _connectionString;
 
 
@@ -21,7 +21,58 @@ namespace FaceApp2.services
 
         // МЕТОДЫ, КОТОРЫЕ МЕНЯЮТ ЧТО -ТО В БАЗЕ ДАННЫХ
 
+        // 0 меняет последний пройденный день
+        public async Task<bool> SetDefoultValues(Guid ClientId )
+        {
+            UserPreferences userPreferences = new UserPreferences
+            {
+                ClientId = ClientId,
+                LastCompletedDay = 0, // Начальный день
+                LastWatchedVideoId = null, // Нет просмотренных видео
+                Theme = "Default", // Тема по умолчанию
+                Language = "English", // Язык по умолчанию
+                NotificationsEnabled = true, // Уведомления включены по умолчанию
+                LastLoginDate = DateTime.UtcNow, // Текущая дата и время
+                AccountStatus = "Active" // Статус аккаунта по умолчанию
+            };
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string insertQuery = @"INSERT INTO DataOfClients (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+
+                using (var command = new NpgsqlCommand(insertQuery, connection))
+                {
+                    // command.Parameters.AddWithValue("@guidId", guidId);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) // Если есть совпадение
+                        {
+                            var client = new Client //Сервис должен возвращать полные данные пользователя
+                            {
+                                Id = reader.GetGuid(0),
+                                FirstName = reader.GetString(1),
+                                LastName = reader.GetString(2),
+                                Login = reader.GetString(3),
+                                Password = reader.GetString(4),
+                                Age = reader.GetInt32(5),
+                                Role = reader.GetString(6)
+                            };
+                            return false;
+                        }
+                        else
+                        {
+                            return false; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         // 1 меняет последний пройденный день
+
         public async Task<bool> AnotherВayHasPassed(string login)
         {
             using (var connection = new NpgsqlConnection(_connectionString))
