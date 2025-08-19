@@ -18,7 +18,7 @@ namespace FaceApp2.Controllers
     // "ConnectionStrings": {"PostgresConnection": "Host=localhost;Port=5433;Username=postgres;Password=shpak333;Database=postgres"},
     public class AccountController : Controller
     {
-        private readonly AccountService _accountService; // добавляем в контроллер наш сервис по генерации кода при утере пароля. Потом в другой контр можно перенести
+        private readonly AccountService _accountService; 
 
         private readonly ILogger<AccountController> _logger;
         public AccountController(AccountService accountService, ILogger<AccountController> logger)

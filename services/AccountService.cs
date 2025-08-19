@@ -257,12 +257,6 @@ namespace FaceApp2.services
             }
         }
 
-        public async Task<AuthResponse> AuthorizationServiceWithoutJWT(string login, string password) // это пока не надо GetClientByIdAsync
-        {
-            return null;
-        }
-
-
         /////// дальше идет вся логика для сброса пароля/////////////////////////////////////////////////////////////////////////////////////////////////////
 
         //[HttpPost]
