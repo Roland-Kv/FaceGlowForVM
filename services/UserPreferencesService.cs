@@ -44,11 +44,11 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string insertQuery = $@"INSERT INTO {userpreferences} (сlient_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES ( @client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
+                string insertQuery = $@"INSERT INTO {userpreferences} (сlient_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
 
                 using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                 {
-                    insertCommand.Parameters.AddWithValue("@ClientId", ClientId);
+                    insertCommand.Parameters.AddWithValue("@сlient_id", ClientId);
                     insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
                     insertCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPref.LastWatchedVideoId ?? DBNull.Value);
                     // Здесь нужно явно преобразовать null в DBNull.Value, а то Npgsql не знает, как обработать null
