@@ -24,6 +24,9 @@ namespace FaceApp2.services
         // 0 меняет последний пройденный день
         public async Task<bool> SetDefoultValues(Guid ClientId)
         {
+            Console.WriteLine($"Метод SetDefoultValues вызван");
+            _logger.LogInformation($"Метод SetDefoultValues вызван");
+
             string userpreferences = "userpreferences"; // Tables name
 
             UserPreferences userPref = new UserPreferences
@@ -41,7 +44,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string insertQuery = $@"INSERT INTO {userpreferences} (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES ( @client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
+                string insertQuery = $@"INSERT INTO {userpreferences} (сlient_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES ( @client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
 
                 using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                 {
