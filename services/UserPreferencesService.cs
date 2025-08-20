@@ -24,7 +24,7 @@ namespace FaceApp2.services
         // 0 меняет последний пройденный день
         public async Task<bool> SetDefoultValues(Guid ClientId)
         {
-            string userpreferences = null; // Tables name
+            string userpreferences = "userpreferences"; // Tables name
 
             UserPreferences userPref = new UserPreferences
             {
@@ -41,13 +41,14 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string insertQuery = $@"INSERT INTO {userpreferences} (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+                string insertQuery = $@"INSERT INTO {userpreferences} (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES ( @client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
 
                 using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                 {
                     insertCommand.Parameters.AddWithValue("@ClientId", ClientId);
                     insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
-                    insertCommand.Parameters.AddWithValue("@last_watched_video_id", userPref.LastWatchedVideoId);
+                    insertCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPref.LastWatchedVideoId ?? DBNull.Value);
+                    // Здесь нужно явно преобразовать null в DBNull.Value, а то Npgsql не знает, как обработать null
                     insertCommand.Parameters.AddWithValue("@theme", userPref.Theme);
                     insertCommand.Parameters.AddWithValue("@language", userPref.Language);
                     insertCommand.Parameters.AddWithValue("@notifications_enabled", userPref.NotificationsEnabled);
