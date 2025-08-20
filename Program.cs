@@ -44,6 +44,13 @@ namespace FaceApp2
             // в рамках одного HTTP-запроса сервис с жизненным циклом Scoped можно вызывать много раз, но экземпляр останется тем же самым. Тип если там поле интовое, 
             // и условный метод GetNext() который увеличивает значение на 1, то с AddScoped счетчик с каждым вызовом метода будет расти, а с Transient сбрасываться
 
+            builder.Services.AddScoped<UserPreferencesService>(provider =>
+            {
+                var dbService = provider.GetRequiredService<MyDatabaseService>(); // Получаем строку подключения из секции ConnectionStrings
+                var logger = provider.GetRequiredService<ILogger<UserPreferencesService>>(); // Добавляем логгер
+                return new UserPreferencesService(dbService.GetConnectionString(), logger); // Возвращаем новый экземпляр UserPreferencesService с нужными параметрами
+            });
+
             // вот, и теперь Теперь MyDatabaseService и SendCodeOnMale доступны для внедрения
             builder.Services.AddScoped<AccountService>(provider =>
             {
@@ -51,19 +58,16 @@ namespace FaceApp2
                 var sendCodeService = provider.GetRequiredService<SendCodeOnMale>();
                 var GenerateJWT = provider.GetRequiredService<GenerateJWTtokenService>();
                 var logger = provider.GetRequiredService<ILogger<AccountService>>(); // Добавляем логгер
-                return new AccountService(dbService.GetConnectionString(), sendCodeService, GenerateJWT, logger);
+                var userpreferencesservice = provider.GetRequiredService<UserPreferencesService>();  
+
+                return new AccountService(dbService.GetConnectionString(), sendCodeService, GenerateJWT, logger, userpreferencesservice);
             }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 
             //Configure — для настроек Привязывает секцию конфигурации(например, из appsettings.json) к классу-модели и регистрирует её как IOptions<T>.
             // AddScoped - для сервисов Регистрирует класс в DI-контейнере с указанным временем жизни (Scoped, Transient, Singleton).
 
-            builder.Services.AddScoped<UserPreferencesService>(provider =>
-            {
-                var dbService = provider.GetRequiredService<MyDatabaseService>(); // Получаем строку подключения из секции ConnectionStrings
-                var logger = provider.GetRequiredService<ILogger<UserPreferencesService>>(); // Добавляем логгер
-                return new UserPreferencesService(dbService.GetConnectionString(), logger); // Возвращаем новый экземпляр UserPreferencesService с нужными параметрами
-            });
+            
 
 
             builder.Services.AddAuthorization();

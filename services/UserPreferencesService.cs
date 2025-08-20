@@ -22,9 +22,11 @@ namespace FaceApp2.services
         // МЕТОДЫ, КОТОРЫЕ МЕНЯЮТ ЧТО -ТО В БАЗЕ ДАННЫХ
 
         // 0 меняет последний пройденный день
-        public async Task<bool> SetDefoultValues(Guid ClientId )
+        public async Task<bool> SetDefoultValues(Guid ClientId)
         {
-            UserPreferences userPreferences = new UserPreferences
+            string userpreferences = null; // Tables name
+
+            UserPreferences userPref = new UserPreferences
             {
                 ClientId = ClientId,
                 LastCompletedDay = 0, // Начальный день
@@ -39,36 +41,35 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string insertQuery = @"INSERT INTO DataOfClients (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+                string insertQuery = $@"INSERT INTO {userpreferences} (ClientId, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
 
-                using (var command = new NpgsqlCommand(insertQuery, connection))
+                using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                 {
-                    // command.Parameters.AddWithValue("@guidId", guidId);
+                    insertCommand.Parameters.AddWithValue("@ClientId", ClientId);
+                    insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
+                    insertCommand.Parameters.AddWithValue("@last_watched_video_id", userPref.LastWatchedVideoId);
+                    insertCommand.Parameters.AddWithValue("@theme", userPref.Theme);
+                    insertCommand.Parameters.AddWithValue("@language", userPref.Language);
+                    insertCommand.Parameters.AddWithValue("@notifications_enabled", userPref.NotificationsEnabled);
+                    insertCommand.Parameters.AddWithValue("@last_login_date", userPref.LastLoginDate);
+                    insertCommand.Parameters.AddWithValue("@account_status", userPref.AccountStatus);
 
-                    using (var reader = await command.ExecuteReaderAsync())
+                    int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery
+
+                    if (rowsAffected > 0)
                     {
-                        if (await reader.ReadAsync()) // Если есть совпадение
-                        {
-                            var client = new Client //Сервис должен возвращать полные данные пользователя
-                            {
-                                Id = reader.GetGuid(0),
-                                FirstName = reader.GetString(1),
-                                LastName = reader.GetString(2),
-                                Login = reader.GetString(3),
-                                Password = reader.GetString(4),
-                                Age = reader.GetInt32(5),
-                                Role = reader.GetString(6)
-                            };
-                            return false;
-                        }
-                        else
-                        {
-                            return false; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-                        }
+                        Console.WriteLine($"Запись в таблице {userpreferences} создана. Метод SetDefoultValues");
+                        _logger.LogInformation($"Запись в таблице {userpreferences} создана. Метод SetDefoultValues");
+                        return true;
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод ProfileCreateServices"); 
+                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод ProfileCreateServices");
+                        return false;
                     }
                 }
             }
-            return false;
         }
 
         // 1 меняет последний пройденный день

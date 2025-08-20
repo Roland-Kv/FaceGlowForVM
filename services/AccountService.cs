@@ -15,12 +15,14 @@ namespace FaceApp2.services
         private readonly SendCodeOnMale _sendCodeOnMale;
         private readonly GenerateJWTtokenService _generateJWTtokenService; // а это мне надо?
         private readonly ILogger<AccountService> _logger;
-        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService, ILogger<AccountService> logger)
+        private readonly UserPreferencesService _userPreferencesService;
+        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService, ILogger<AccountService> logger, UserPreferencesService userPreferencesService)
         {
             _connectionString = connectionString;      //конекшн стринг то вытащи из переменной окружения
             _sendCodeOnMale = sendCodeOnMale;
             _generateJWTtokenService = generateJWTtokenService;
             _logger = logger;
+            _userPreferencesService = userPreferencesService;
         }
 
         public async Task<Client> ProfileCreateServices(Client client, string role = "User")   
@@ -96,6 +98,7 @@ namespace FaceApp2.services
                     
                     client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
 
+
                     using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                     {
                         insertCommand.Parameters.AddWithValue("@Id", client.Id);
@@ -111,9 +114,18 @@ namespace FaceApp2.services
 
                         if (rowsAffected > 0) 
                         {
-                            Console.WriteLine("Пользователь успешно зарегистрирован");
-                            _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
-                            return client;
+                            bool setInDb = await _userPreferencesService.SetDefoultValues(client.Id); // Создаем запись в таблице UserPreferences с дефолтными значениями для нового пользователя
+                            if (setInDb) 
+                            {
+                                Console.WriteLine("Пользователь успешно зарегистрирован");
+                                _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
+                                return client;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Не удалось создать запись в таблице UserPreferences. Метод ProfileCreateServices"); 
+                                _logger.LogInformation("Не удалось создать запись в таблице UserPreferences. Метод ProfileCreateServices");
+                            }
                         }
                         else
                         {
