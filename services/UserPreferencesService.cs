@@ -68,8 +68,8 @@ namespace FaceApp2.services
                     }
                     else
                     {
-                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод ProfileCreateServices"); 
-                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод ProfileCreateServices");
+                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValues"); 
+                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValues");
                         return false;
                     }
                 }

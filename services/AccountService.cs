@@ -64,76 +64,90 @@ namespace FaceApp2.services
             string HashedPassword = BCrypt.Net.BCrypt.HashPassword(client.Password, workFactor: 12);  //  метод HashPassword является статическим. Полный путь указал
             client.Password = HashedPassword;
 
+            string dataOfClientsTable = "dataofclients";
+            string userPreferencesTable = "userpreferences";
+
             try
             {
                 using (var connection = new NpgsqlConnection(_connectionString))
                 {
                     await connection.OpenAsync();  // вместо connection.Open(); чтоб был асинхронным 
 
-                    // Проверяем, есть ли пользователь с таким логином и паролем
-                    string query = "SELECT login FROM DataOfClients WHERE login = @login";
-
-                    using (var command = new NpgsqlCommand(query, connection))
+                    // Проверяем, есть ли пользователь с таким логином
+                    // Это делается вне транзакции, так как это просто чтение данных
+                    string checkLoginQuery = $"SELECT login FROM {dataOfClientsTable} WHERE login = @login";
+                    using (var command = new NpgsqlCommand(checkLoginQuery, connection))
                     {
-                        command.Parameters.AddWithValue("@login", client.Login); 
-                        //Хотя вы используете параметризованные запросы(AddWithValue), сам подход с прямыми SQL - строками менее безопасен, чем ORM(EF Core).
-
-                        //command.Parameters.AddWithValue("@password", client.Password);
-
-                        using (var reader = await command.ExecuteReaderAsync()) // вместо command.ExecuteReader а здесь кстати синхр не работает
-                        {   //использовать СИНХРОННЫЙ метод с await с NpgsqlDataReader??? Он не является задачей (Task).
-                            // command.ExecuteScalar(); // вернул бы первый столбец первой строки результата. 
-                            if (await reader.ReadAsync()) // Если есть совпадение, значит такой пользователь уже зарегистрирован // вместо reader.Read
+                        command.Parameters.AddWithValue("@login", client.Login);
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
                             {
-                                client.Login = reader.GetString(0);
-
-                                Console.WriteLine("такой пользователь уже зарегистрирован"); 
+                                Console.WriteLine("Такой пользователь уже зарегистрирован");
                                 _logger.LogWarning("Пользователь с таким логином уже существует. Метод ProfileCreateServices");
-                                return null; 
+                                return null;
                             }
                         }
                     }
 
-                    string insertQuery = @"INSERT INTO DataOfClients (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
-                    
-                    client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
-
-
-                    using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
+                    // Начинаем транзакцию
+                    using (var transaction = await connection.BeginTransactionAsync())
                     {
-                        insertCommand.Parameters.AddWithValue("@Id", client.Id);
-                        insertCommand.Parameters.AddWithValue("@firstName", client.FirstName);
-                        insertCommand.Parameters.AddWithValue("@lastName", client.LastName);
-                        insertCommand.Parameters.AddWithValue("@login", client.Login);
-                        insertCommand.Parameters.AddWithValue("@password", client.Password);
-                        insertCommand.Parameters.AddWithValue("@age", client.Age);
-                        insertCommand.Parameters.AddWithValue("@role", client.Role);
-                        // insertCommand.Parameters.AddWithValue(new NpgsqlParameter("@age", client.Age)); так он тип указать потребует, верхние же методы автоматические
-
-                        int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery 
-
-                        if (rowsAffected > 0) 
+                        try
                         {
-                            bool setInDb = await _userPreferencesService.SetDefoultValues(client.Id); // Создаем запись в таблице UserPreferences с дефолтными значениями для нового пользователя
-                            if (setInDb) 
+                            // Вставляем данные в таблицу об основных данных клиента
+                            string insertClientQuery = @"INSERT INTO DataOfClients (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+
+                            client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
+                            using (var insertClientCommand = new NpgsqlCommand(insertClientQuery, connection))
                             {
-                                Console.WriteLine("Пользователь успешно зарегистрирован");
-                                _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
-                                return client;
+                                insertClientCommand.Parameters.AddWithValue("@Id", client.Id);
+                                insertClientCommand.Parameters.AddWithValue("@firstName", client.FirstName);
+                                insertClientCommand.Parameters.AddWithValue("@lastName", client.LastName);
+                                insertClientCommand.Parameters.AddWithValue("@login", client.Login);
+                                insertClientCommand.Parameters.AddWithValue("@password", client.Password);
+                                insertClientCommand.Parameters.AddWithValue("@age", client.Age);
+                                insertClientCommand.Parameters.AddWithValue("@role", client.Role);
+                                // insertCommand.Parameters.AddWithValue(new NpgsqlParameter("@age", client.Age)); так он тип указать потребует, верхние же методы автоматические
+                                await insertClientCommand.ExecuteNonQueryAsync(); 
                             }
-                            else
+
+                            // Вставляем данные в таблицу UserPreferences
+                            string insertPrefQuery = $@" INSERT INTO {userPreferencesTable} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language,@notifications_enabled, @last_login_date, @account_status)";
+                            
+                            using (var insertPrefCommand = new NpgsqlCommand(insertPrefQuery, connection, transaction))
                             {
-                                Console.WriteLine("Не удалось создать запись в таблице UserPreferences. Метод ProfileCreateServices"); 
-                                _logger.LogInformation("Не удалось создать запись в таблице UserPreferences. Метод ProfileCreateServices");
+                                insertPrefCommand.Parameters.AddWithValue("@client_id", client.Id);
+                                insertPrefCommand.Parameters.AddWithValue("@last_completed_day", 0);
+                                insertPrefCommand.Parameters.AddWithValue("@last_watched_video_id", (object)null ?? DBNull.Value);
+                                insertPrefCommand.Parameters.AddWithValue("@theme", "light");
+                                insertPrefCommand.Parameters.AddWithValue("@language", "eng");
+                                insertPrefCommand.Parameters.AddWithValue("@notifications_enabled", true);
+                                insertPrefCommand.Parameters.AddWithValue("@last_login_date", DateTime.UtcNow);
+                                insertPrefCommand.Parameters.AddWithValue("@account_status", "active");
+                                await insertPrefCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertPrefCommand.ExecuteNonQuery
+                                // ExecuteNonQueryAsync() говорит БДшке: "Выполни этот запрос и скажи мне, сколько строк было затронуто".
+                                // Используется для INSERT, UPDATE, DELETE запросов, которые не возвращают данные, а только изменяют состояние БД.
+                                // Здесь не нужно проверять это число затронутых строк, потому что сама транзакция гарантирует, что либо все команды сработают, либо ничего.
+                                // Но в других случаях (например, при обновлении данных) проверка этого значение может быть полезна
                             }
+
+                            // Если все операции успешны, фиксируем транзакцию
+                            await transaction.CommitAsync();
+
+                            Console.WriteLine("Пользователь успешно зарегистрирован");
+                            _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
+                            return client;
                         }
-                        else
+                        catch (Exception ex) 
                         {
-                            Console.WriteLine("Пустo"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-                            _logger.LogWarning("Не удалось зарегистрировать пользователя. Метод ProfileCreateServices");
-                            return null;
+                            // Если что-то пошло не так, откатываем все изменения
+                            await transaction.RollbackAsync();
+                            throw; // Перебрасываем исключение
                         }
                     }
+                    // Проверяем, есть ли пользователь с таким логином и паролем
+                        
                 }
             }
             catch (Exception ex)
