@@ -110,7 +110,7 @@ namespace FaceApp2.services
                         insertCommand.Parameters.AddWithValue("@role", client.Role);
                         // insertCommand.Parameters.AddWithValue(new NpgsqlParameter("@age", client.Age)); так он тип указать потребует, верхние же методы автоматические
 
-                        int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery
+                        int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery 
 
                         if (rowsAffected > 0) 
                         {
