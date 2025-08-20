@@ -34,21 +34,21 @@ namespace FaceApp2.services
                 ClientId = ClientId,
                 LastCompletedDay = 0, // Начальный день
                 LastWatchedVideoId = null, // Нет просмотренных видео
-                Theme = "Default", // Тема по умолчанию
-                Language = "English", // Язык по умолчанию
+                Theme = "light", // Тема по умолчанию
+                Language = "eng", // Язык по умолчанию
                 NotificationsEnabled = true, // Уведомления включены по умолчанию
                 LastLoginDate = DateTime.UtcNow, // Текущая дата и время
-                AccountStatus = "Active" // Статус аккаунта по умолчанию
+                AccountStatus = "active" // Статус аккаунта по умолчанию
             };
             using (var connection = new NpgsqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
 
-                string insertQuery = $@"INSERT INTO {userpreferences} (сlient_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
+                string insertQuery = $@"INSERT INTO {userpreferences} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
 
                 using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                 {
-                    insertCommand.Parameters.AddWithValue("@сlient_id", ClientId);
+                    insertCommand.Parameters.AddWithValue("@client_id", ClientId);
                     insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
                     insertCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPref.LastWatchedVideoId ?? DBNull.Value);
                     // Здесь нужно явно преобразовать null в DBNull.Value, а то Npgsql не знает, как обработать null
