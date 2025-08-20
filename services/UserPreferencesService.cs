@@ -36,7 +36,7 @@ namespace FaceApp2.services
                 LastWatchedVideoId = null, // Нет просмотренных видео
                 Theme = "light", // Тема по умолчанию
                 Language = "eng", // Язык по умолчанию
-                NotificationsEnabled = false, // Уведомления включены по умолчанию
+                NotificationsEnabled = true, // Уведомления включены по умолчанию
                 LastLoginDate = DateTime.UtcNow, // Текущая дата и время
                 AccountStatus = "active" // Статус аккаунта по умолчанию
             };
