@@ -76,81 +76,188 @@ namespace FaceApp2.services
             }
         }
 
-        // 1 меняет последний пройденный день
+        // меняет последний пройденный день
 
-        public async Task<bool> AnotherВayHasPassed(string login)
+        public async Task<bool> OneMoreDay(Guid ClientId)
         {
+            Console.WriteLine($"Метод OneMoreDay вызван");
+            _logger.LogInformation($"Метод OneMoreDay вызван");
+
+            string userpreferences = "userpreferences"; // Tables name
+
             using (var connection = new NpgsqlConnection(_connectionString))
             {
+                int actualDay = 0; 
+
                 await connection.OpenAsync();
 
-                string query = "SELECT id, firstname, lastname, login, password, age, role FROM DataOfClients WHERE id = @guidId ";
+                string query = "UPDATE userpreferences SET last_completed_day = last_completed_day + 1 WHERE client_id = @client_id";
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
-                   // command.Parameters.AddWithValue("@guidId", guidId);
+                    command.Parameters.AddWithValue("@client_id", ClientId);
 
-                    using (var reader = await command.ExecuteReaderAsync())
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                    if (rowsAffected > 0)
                     {
-                        if (await reader.ReadAsync()) // Если есть совпадение
-                        {
-                            var client = new Client //Сервис должен возвращать полные данные пользователя
-                            {
-                                Id = reader.GetGuid(0),
-                                FirstName = reader.GetString(1),
-                                LastName = reader.GetString(2),
-                                Login = reader.GetString(3),
-                                Password = reader.GetString(4),
-                                Age = reader.GetInt32(5),
-                                Role = reader.GetString(6)
-                            };
-                            return false;
-                        }
-                        else
-                        {
-                            return false; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-                        }
+                        Console.WriteLine($"Пройден еще один день");
+                        _logger.LogWarning($"Пройден еще один день");
+                        return true;
                     }
                 }
+                Console.WriteLine($"Не удалось добавить день");
+                _logger.LogWarning($"Не удалось добавить день");
+                return false;
             }
-            return false;
         }
 
-        // 2 меняет последний просмотренный видoc
+        //  меняет последний просмотренный видoc
         public async Task<bool> WatchedAnotherVideo(string login)
         {
             return false;
         }
 
-        // 3 меняет тему обоев 
-        public async Task<bool> ChangeScreenTheme(string login)
+
+        // меняет язык приложения
+        public async Task<bool> ChangeLanguage(Guid ClientId)
+        {
+            Console.WriteLine($"Метод ChangeLanguage вызван");
+            _logger.LogInformation($"Метод ChangeLanguage вызван");
+
+            string userpreferences = "userpreferences"; // Tables name
+
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = $"UPDATE userpreferences SET language " +
+                    "CASE " +
+                    "WHEN language = 'ru' THEN 'eng' " +
+                    "WHEN language = 'eng' THEN 'ru' " +
+                    "END" +
+                    "WHERE client_id = @client_id";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@client_id", ClientId);
+
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                    if (rowsAffected > 0)
+                    {
+                        Console.WriteLine($"Язык сменен");
+                        _logger.LogWarning($"Язык сменен");
+                        return true;
+                    }
+                }
+                Console.WriteLine($"Не удалось сменить язык");
+                _logger.LogWarning($"Не удалось сменить язык");
+                return false;
+            }
+        }
+
+        //  меняет дату последнего входа
+        public async Task<bool> LastLoginDate(Guid ClientId)
         {
             return false;
         }
 
-        // 4 меняет язык приложения
-        public async Task<bool> ChangeLanguage(string login)
+        // меняет настройки уведомлений
+        public async Task<bool> Notifications(Guid ClientId)
         {
             return false;
         }
 
-        // 5 меняет настройки уведомлений
-        public async Task<bool> Notifications(string login)
+        //  меняет тему обоев 
+        public async Task<bool> ChangeScreenTheme(Guid ClientId)
+        {
+            Console.WriteLine($"Метод ChangeScreenTheme вызван");
+            _logger.LogInformation($"Метод ChangeScreenTheme вызван");
+
+            /*string userpreferences = "userpreferences"; // Tables name
+
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = $"UPDATE userpreferences SET theme " +
+                    "CASE " +
+                    "WHEN theme = 'light' THEN 'dark' " +
+                    "WHEN theme = 'dark' THEN 'light' " +
+                    "END" +
+                    "WHERE client_id = @client_id";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@client_id", ClientId);
+
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                    if (rowsAffected > 0)
+                    {
+                        Console.WriteLine($"Тема сменена");
+                        _logger.LogWarning($"Тема сменена");
+                        return true;
+                    }
+                }
+                Console.WriteLine($"Не удалось сменить тему");
+                _logger.LogWarning($"Не удалось сменить тему");
+                return false;
+            }*/
+            return false;
+        }
+
+        
+        
+
+        //  меняет статус аккаунта
+        public async Task<bool> AccountStatus(Guid ClientId)
         {
             return false;
         }
 
-        // 6 меняет дату последнего входа
-        public async Task<bool> LastLoginDate(string login)
+        public async Task<bool> UpdateSomePreference(Guid ClientId, string MethodName, string columnName, string value1, string value2)
         {
-            return false;
-        }
+            Console.WriteLine($"Метод {MethodName} вызван");
+            _logger.LogInformation($"Метод {MethodName} вызван");
 
-        // 7 меняет статус аккаунта
-        public async Task<bool> AccountStatus(string login)
-        {
-            return false;
-        }
+            string userpreferences = "userpreferences"; // Tables name
 
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = $"UPDATE userpreferences SET {columnName} " +
+                    "CASE " +
+                    "WHEN theme = @value1 THEN @value2 " +
+                    "WHEN theme = @value2 THEN @value1 " +
+                    "END" +
+                    "WHERE client_id = @client_id";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@client_id", ClientId);
+                    command.Parameters.AddWithValue("@value1", value1);
+                    command.Parameters.AddWithValue("@value2", value2);
+
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                    if (rowsAffected > 0)
+                    {
+                        Console.WriteLine($"Настройка '{columnName}' успешно обновлена");
+                        _logger.LogWarning($"Настройка '{columnName}' успешно обновлена");
+                        return true;
+                    }
+                }
+                Console.WriteLine($"Не удалось обновить настройку '{columnName}'");
+                _logger.LogWarning($"Не удалось обновить настройку '{columnName}'");
+                return false;
+            }
+        }
     }
+
+    
 }
