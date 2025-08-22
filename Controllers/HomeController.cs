@@ -2,15 +2,19 @@
 using FaceApp2.services;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace FaceApp2.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        public HomeController(ILogger<HomeController> logger)
+
+        private readonly UserPreferencesService _userPreferencesService; // ЭТО ПОТОМ УДАЛИТЬ
+        public HomeController(ILogger<HomeController> logger, UserPreferencesService userPreferencesService) // ЗДЕСЬ ТОЖЕ УДАЛИТЬ
         {
             _logger = logger;
+            _userPreferencesService = userPreferencesService; // ЭТО ПОТОМ УДАЛИТЬ
         }
 
         public IActionResult OnMyIndex()
@@ -43,7 +47,58 @@ namespace FaceApp2.Controllers
         }
 
 
-       
+        // Затестим функционал
+
+        public IActionResult OneMoreDayTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.OneMoreDay(Guid.Parse(clientIdClaim.Value));
+
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+        public IActionResult ChangeLanguageTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.ChangeLanguage(Guid.Parse(clientIdClaim.Value));
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+        public IActionResult LastLoginDateTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.LastLoginDate(Guid.Parse(clientIdClaim.Value));
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+        public IActionResult NotificationsTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.Notifications(Guid.Parse(clientIdClaim.Value));
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+        public IActionResult ChangeScreenThemeTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.ChangeScreenTheme(Guid.Parse(clientIdClaim.Value));
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+        public IActionResult ChangeAccountStatusTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            _userPreferencesService.ChangeAccountStatus(Guid.Parse(clientIdClaim.Value));
+            return View("~/Views/Profiles/Settings.cshtml");
+        }
+
+
 
         // такой подход Надёжно, работает даже при отключённом JavaScript. Безопасно(значение не видно в URL). Минусы: - Требует формы.
         // Есть и другой варик Через параметр в URL (QueryString или Route) Подходит, если второй(т.е. вот этот) метод вызывается через GET.

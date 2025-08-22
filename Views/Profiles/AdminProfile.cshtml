@@ -36,6 +36,7 @@
     <button type="submit">DeleteInfoAboutAllClients </button>
 </form>
 
+
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
@@ -51,13 +52,50 @@
 
 
 
-<form method="post" action="@Url.Action("Griaz")">
+<form method="post" action="@Url.Action("OneMoreDayTest", "Home")">
     <div>
-        <label for="LastName">Логин:</label>
-        <input type="text" id="Login" name="Login" value="@Model.Login" />
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
     </div>
-    <button type="submit">Сделать грязь</button>
+    <button type="submit">OneMoreDayTest</button>
 </form>
+
+<form method="post" action="@Url.Action("ChangeLanguageTest", "Home")">
+    <div>
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
+    </div>
+    <button type="submit">ChangeLanguageTest</button>
+</form>
+
+<form method="post" action="@Url.Action("LastLoginDateTest", "Home")">
+    <div>
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
+    </div>
+    <button type="submit">LastLoginDateTest</button>
+</form>
+
+<form method="post" action="@Url.Action("NotificationsTest", "Home")">
+    <div>
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
+    </div>
+    <button type="submit">NotificationsTest</button>
+</form>
+
+<form method="post" action="@Url.Action("ChangeScreenThemeTest", "Home")">
+    <div>
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
+    </div>
+    <button type="submit">ChangeScreenThemeTest</button>
+</form>
+
+<form method="post" action="@Url.Action("ChangeAccountStatusTest", "Home")">
+    <div>
+        <input type="text" id="Login" name="Login" value="@Model.Id" />
+    </div>
+    <button type="submit">ChangeAccountStatusTest</button>
+</form>
+
+
+
 Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. 
 Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
 

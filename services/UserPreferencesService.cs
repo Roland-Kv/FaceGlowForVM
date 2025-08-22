@@ -1,6 +1,8 @@
 ﻿using FaceApp2.Models;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using System;
+using System.Reflection;
 
 namespace FaceApp2.services
 {
@@ -78,6 +80,7 @@ namespace FaceApp2.services
 
         // меняет последний пройденный день
 
+        
         public async Task<bool> OneMoreDay(Guid ClientId)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
@@ -161,32 +164,54 @@ namespace FaceApp2.services
         //  меняет дату последнего входа
         public async Task<bool> LastLoginDate(Guid ClientId)
         {
-            return false;
+            Console.WriteLine($"Метод LastLoginDate вызван");
+            _logger.LogInformation($"Метод LastLoginDate вызван");
+
+            string userpreferences = "userpreferences"; // Tables name
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                int actualDay = 0;
+
+                await connection.OpenAsync();
+
+                string query = $"UPDATE userpreferences SET last_login_date = {DateTime.UtcNow} WHERE client_id = @client_id";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@client_id", ClientId);
+
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                    if (rowsAffected > 0)
+                    {
+                        Console.WriteLine($"Обновлена дата последнего входа");
+                        _logger.LogWarning($"Обновлена дата последнего входа");
+                        return true;
+                    }
+                }
+                Console.WriteLine($"Не удалось обновить дату последнего входа");
+                _logger.LogWarning($"Не удалось обновить дату последнего входа");
+                return false;
+            }
         }
 
         // меняет настройки уведомлений
         public async Task<bool> Notifications(Guid ClientId)
         {
-            return false;
-        }
+            Console.WriteLine($"Метод Notifications вызван");
+            _logger.LogInformation($"Метод Notifications вызван");
 
-        //  меняет тему обоев 
-        public async Task<bool> ChangeScreenTheme(Guid ClientId)
-        {
-            Console.WriteLine($"Метод ChangeScreenTheme вызван");
-            _logger.LogInformation($"Метод ChangeScreenTheme вызван");
-
-            /*string userpreferences = "userpreferences"; // Tables name
-
+            string userpreferences = "userpreferences"; // Tables name
 
             using (var connection = new NpgsqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET theme " +
+                string query = $"UPDATE userpreferences SET notifications_enabled " +
                     "CASE " +
-                    "WHEN theme = 'light' THEN 'dark' " +
-                    "WHEN theme = 'dark' THEN 'light' " +
+                    "WHEN theme = 'false' THEN 'true'" +
+                    "WHEN theme = 'true' THEN 'false'" +
                     "END" +
                     "WHERE client_id = @client_id";
 
@@ -198,25 +223,43 @@ namespace FaceApp2.services
 
                     if (rowsAffected > 0)
                     {
-                        Console.WriteLine($"Тема сменена");
-                        _logger.LogWarning($"Тема сменена");
+                        Console.WriteLine($"Настройка notifications_enabled успешно обновлена");
+                        _logger.LogWarning($"Настройка notifications_enabled успешно обновлена");
                         return true;
                     }
                 }
-                Console.WriteLine($"Не удалось сменить тему");
-                _logger.LogWarning($"Не удалось сменить тему");
+                Console.WriteLine($"Не удалось обновить настройку notifications_enabled");
+                _logger.LogWarning($"Не удалось обновить настройку notifications_enabled");
                 return false;
-            }*/
-            return false;
+            }
         }
 
-        
-        
+        //  меняет тему обоев 
+        public async Task<bool> ChangeScreenTheme(Guid ClientId)
+        {
+            string MethodName = "ChangeScreenTheme";
+            string columnName = "theme";
+            string value1 = "light";
+            string value2 = "dark";
+            bool isDone = await UpdateSomePreference(ClientId, MethodName, columnName, value1, value2);
+            if (isDone) 
+                return true;
+            else
+                return false;
+        }
 
         //  меняет статус аккаунта
-        public async Task<bool> AccountStatus(Guid ClientId)
+        public async Task<bool> ChangeAccountStatus(Guid ClientId)
         {
-            return false;
+            string MethodName = "ChangeAccountStatus";
+            string columnName = "account_status";
+            string value1 = "active";
+            string value2 = "not active";
+            bool isDone = await UpdateSomePreference(ClientId, MethodName, columnName, value1, value2);
+            if (isDone)
+                return true;
+            else
+                return false;
         }
 
         public async Task<bool> UpdateSomePreference(Guid ClientId, string MethodName, string columnName, string value1, string value2)
