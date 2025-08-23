@@ -235,8 +235,8 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE userpreferences SET notifications_enabled = " +
                         "CASE " +
-                        "WHEN theme = TRUE THEN FALSE " +
-                        "WHEN theme = FALSE THEN TRUE " +
+                        "WHEN notifications_enabled = TRUE THEN FALSE " +
+                        "WHEN notifications_enabled = FALSE THEN TRUE " +
                         "END " +
                         "WHERE client_id = @client_id";
                     // это не текст а булевое значение, поэтому false и true не в одинарных ковычках ''
