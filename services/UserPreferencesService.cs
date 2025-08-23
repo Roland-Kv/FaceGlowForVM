@@ -236,7 +236,7 @@ namespace FaceApp2.services
                     "CASE " +
                     "WHEN theme = 'false' THEN 'true'" +
                     "WHEN theme = 'true' THEN 'false'" +
-                    "END" +
+                    "END " +
                     "WHERE client_id = @client_id";
 
                 using (var command = new NpgsqlCommand(query, connection))
@@ -301,7 +301,7 @@ namespace FaceApp2.services
                     "CASE " +
                     "WHEN theme = @value1 THEN @value2 " +
                     "WHEN theme = @value2 THEN @value1 " +
-                    "END" +
+                    "END " +
                     "WHERE client_id = @client_id";
 
                 using (var command = new NpgsqlCommand(query, connection))
