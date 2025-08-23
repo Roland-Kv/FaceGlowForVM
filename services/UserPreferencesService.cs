@@ -136,7 +136,7 @@ namespace FaceApp2.services
 
 
         // меняет язык приложения
-        public async Task<bool> ChangeLanguage(Guid ClientId)
+        public async Task<bool> ChangeLanguage(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
         {
             Console.WriteLine($"Метод ChangeLanguage вызван");
             _logger.LogInformation($"Метод ChangeLanguage вызван");
