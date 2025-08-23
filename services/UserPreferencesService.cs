@@ -234,8 +234,8 @@ namespace FaceApp2.services
 
                 string query = $"UPDATE userpreferences SET notifications_enabled = " +
                     "CASE " +
-                    "WHEN theme = 'false' THEN 'true'" +
-                    "WHEN theme = 'true' THEN 'false'" +
+                    "WHEN theme = 'false' THEN 'true' " +
+                    "WHEN theme = 'true' THEN 'false' " +
                     "END " +
                     "WHERE client_id = @client_id";
 
