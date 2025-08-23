@@ -152,7 +152,7 @@ namespace FaceApp2.services
                         "CASE " +
                         "WHEN language = 'ru' THEN 'eng' " +
                         "WHEN language = 'eng' THEN 'ru' " +
-                        "END" +
+                        "END " +
                         "WHERE client_id = @client_id";
 
                     using (var command = new NpgsqlCommand(query, connection))
