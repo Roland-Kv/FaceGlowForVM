@@ -135,7 +135,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET language " +
+                string query = $"UPDATE userpreferences SET language = " +
                     "CASE " +
                     "WHEN language = 'ru' THEN 'eng' " +
                     "WHEN language = 'eng' THEN 'ru' " +
@@ -208,7 +208,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET notifications_enabled " +
+                string query = $"UPDATE userpreferences SET notifications_enabled = " +
                     "CASE " +
                     "WHEN theme = 'false' THEN 'true'" +
                     "WHEN theme = 'true' THEN 'false'" +
@@ -273,7 +273,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET {columnName} " +
+                string query = $"UPDATE userpreferences SET {columnName} = " +
                     "CASE " +
                     "WHEN theme = @value1 THEN @value2 " +
                     "WHEN theme = @value2 THEN @value1 " +
