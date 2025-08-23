@@ -34,7 +34,7 @@ namespace FaceApp2.services
             UserPreferences userPref = new UserPreferences
             {
                 ClientId = ClientId,
-                LastCompletedDay = 0, // Начальный день
+                LastCompletedDay = 1, // Начальный день
                 LastWatchedVideoId = null, // Нет просмотренных видео
                 Theme = "light", // Тема по умолчанию
                 Language = "eng", // Язык по умолчанию
@@ -79,8 +79,6 @@ namespace FaceApp2.services
         }
 
         // меняет последний пройденный день
-
-        
         public async Task<bool> OneMoreDay(Guid ClientId)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
@@ -126,6 +124,53 @@ namespace FaceApp2.services
                 return false;
             }
            
+        }
+
+        public async Task<bool> SetDefoultDay(Guid ClientId)
+        {
+            Console.WriteLine($"Метод OneMoreDay вызван");
+            _logger.LogInformation($"Метод OneMoreDay вызван");
+
+            string userpreferences = "userpreferences"; // Tables name
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    int actualDay = 0;
+
+                    await connection.OpenAsync();
+
+                    string query = "UPDATE userpreferences SET last_completed_day = 0 WHERE client_id = @client_id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Успешно пройден еще один день");
+                            _logger.LogWarning($"Успешно пройден еще один день");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось добавить день");
+                            _logger.LogWarning($"Не удалось добавить день");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе OneMoreDay: {ex}");
+                _logger.LogWarning($"Ошибка в методе OneMoreDay: {ex}");
+                return false;
+            }
+
         }
 
         //  меняет последний просмотренный видoc

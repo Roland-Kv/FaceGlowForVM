@@ -32,6 +32,8 @@ namespace FaceApp2.Controllers
         public async Task<IActionResult> ProfileCreate()   // вызываем ProfileCreateServices из сервиса AccountService
         {
             Client client = new Client();
+           // UserPreferences userPreferences = new UserPreferences(); 
+
             Console.WriteLine("Метод ProfileCreate вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
             // Подключение к Postgres (замени строку подключения на свою)
@@ -53,6 +55,7 @@ namespace FaceApp2.Controllers
                 return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
             } // когда нужно вернуть произвольный текст, простое сообщение
             
+
 
             client = await _accountService.ProfileCreateServices(client, "Admin");
             //client = await _accountService.ProfileCreateServices(client);

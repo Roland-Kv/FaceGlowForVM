@@ -66,6 +66,22 @@ namespace FaceApp2.Controllers
             }
         }
 
+        public async Task<IActionResult> SetDefoultDayTest()  // это уже в профиле пользователя
+        {
+            var clientIdClaim = User.FindFirst("ClientId");
+
+            bool result = await _userPreferencesService.SetDefoultDay(Guid.Parse(clientIdClaim.Value));
+
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else
+            {
+                return Content("Что-то пошло не так");
+            }
+        }
+
         public async Task<IActionResult> ChangeLanguageTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
