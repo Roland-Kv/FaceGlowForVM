@@ -235,10 +235,11 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE userpreferences SET notifications_enabled = " +
                         "CASE " +
-                        "WHEN theme = 'false' THEN 'true' " +
-                        "WHEN theme = 'true' THEN 'false' " +
+                        "WHEN theme = false THEN true " +
+                        "WHEN theme = true THEN false " +
                         "END " +
                         "WHERE client_id = @client_id";
+                    // это не текст а булевое значение, поэтому false и true не в одинарных ковычках ''
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
