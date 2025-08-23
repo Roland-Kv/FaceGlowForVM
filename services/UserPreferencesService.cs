@@ -94,7 +94,7 @@ namespace FaceApp2.services
 
                 await connection.OpenAsync();
 
-                string query = "UPDATE userpreferences SET last_completed_day = last_completed_day + 1 WHERE client_id = @client_id";
+                string query = "UPDATE userpreferences SET last_completed_day  last_completed_day + 1 WHERE client_id = @client_id";
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
@@ -135,7 +135,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET language  " +
+                string query = $"UPDATE userpreferences SET = language  " +
                     "CASE " +
                     "WHEN language = 'ru' THEN 'eng' " +
                     "WHEN language = 'eng' THEN 'ru' " +

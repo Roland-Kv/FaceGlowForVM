@@ -17,6 +17,7 @@ namespace FaceApp2.Controllers
             _userPreferencesService = userPreferencesService; // ЭТО ПОТОМ УДАЛИТЬ
         }
 
+        ///////////////////////////////////////////////////////////////СДЕЛАЙ ИХ ВСЕ АСИНГОМ 
         public IActionResult OnMyIndex()
         {
             return View("~/Views/Exercises/MyIndex.cshtml");
@@ -49,24 +50,38 @@ namespace FaceApp2.Controllers
 
         // Затестим функционал
 
-        public IActionResult OneMoreDayTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> OneMoreDayTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.OneMoreDay(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.OneMoreDay(Guid.Parse(clientIdClaim.Value));
 
-            return View("~/Views/Profiles/Settings.cshtml");
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else 
+            {
+                return Content("Что-то пошло не так");
+            }
         }
 
-        public IActionResult ChangeLanguageTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeLanguageTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.ChangeLanguage(Guid.Parse(clientIdClaim.Value));
-            return View("~/Views/Profiles/Settings.cshtml");
+            bool result = await _userPreferencesService.ChangeLanguage(Guid.Parse(clientIdClaim.Value));
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else
+            {
+                return Content("Что-то пошло не так");
+            }
         }
 
-        public IActionResult LastLoginDateTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> LastLoginDateTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
@@ -74,7 +89,7 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
-        public IActionResult NotificationsTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> NotificationsTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
@@ -82,7 +97,7 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
-        public IActionResult ChangeScreenThemeTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeScreenThemeTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
@@ -90,7 +105,7 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
-        public IActionResult ChangeAccountStatusTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeAccountStatusTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
