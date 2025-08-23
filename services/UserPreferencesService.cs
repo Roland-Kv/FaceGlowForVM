@@ -106,8 +106,8 @@ namespace FaceApp2.services
 
                         if (rowsAffected > 0)
                         {
-                            Console.WriteLine($"Пройден еще один день");
-                            _logger.LogWarning($"Пройден еще один день");
+                            Console.WriteLine($"Успешно пройден еще один день");
+                            _logger.LogWarning($"Успешно пройден еще один день");
                             return true;
                         }
                         else
@@ -121,8 +121,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка {ex}");
-                _logger.LogWarning($"Ошибка {ex}");
+                Console.WriteLine($"Ошибка в методе OneMoreDay: {ex}");
+                _logger.LogWarning($"Ошибка в методе OneMoreDay: {ex}");
                 return false;
             }
            
@@ -163,8 +163,8 @@ namespace FaceApp2.services
 
                         if (rowsAffected > 0)
                         {
-                            Console.WriteLine($"Язык сменен");
-                            _logger.LogWarning($"Язык сменен");
+                            Console.WriteLine($"Язык успешно сменен");
+                            _logger.LogWarning($"Язык успешно сменен");
                             return true;
                         }
                         else
@@ -178,8 +178,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка {ex}");
-                _logger.LogWarning($"Ошибка {ex}");
+                Console.WriteLine($"Ошибка в методе ChangeLanguage: {ex}");
+                _logger.LogWarning($"Ошибка в методе ChangeLanguage: {ex}");
                 return false;
             }
         }
@@ -192,32 +192,45 @@ namespace FaceApp2.services
             _logger.LogInformation($"Метод LastLoginDate вызван");
 
             string userpreferences = "userpreferences"; // Tables name
-
-            using (var connection = new NpgsqlConnection(_connectionString))
+            try
             {
-                int actualDay = 0;
-
-                await connection.OpenAsync();
-
-                string query = $"UPDATE userpreferences SET last_login_date = {DateTime.UtcNow} WHERE client_id = @client_id";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@client_id", ClientId);
+                    int actualDay = 0;
 
-                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    await connection.OpenAsync();
 
-                    if (rowsAffected > 0)
+                    string query = $"UPDATE userpreferences SET last_login_date = {DateTime.UtcNow} WHERE client_id = @client_id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        Console.WriteLine($"Обновлена дата последнего входа");
-                        _logger.LogWarning($"Обновлена дата последнего входа");
-                        return true;
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($" Дата последнего входа успешно обновлена");
+                            _logger.LogWarning($" Дата последнего входа успешно обновлена");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось обновить дату последнего входа");
+                            _logger.LogWarning($"Не удалось обновить дату последнего входа");
+                            return false;
+                        }
                     }
+                   
                 }
-                Console.WriteLine($"Не удалось обновить дату последнего входа");
-                _logger.LogWarning($"Не удалось обновить дату последнего входа");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе LastLoginDate: {ex}");
+                _logger.LogWarning($"Ошибка в методе LastLoginDate: {ex}");
                 return false;
             }
+            
         }
 
         // меняет настройки уведомлений
@@ -249,20 +262,23 @@ namespace FaceApp2.services
 
                         if (rowsAffected > 0)
                         {
-                            Console.WriteLine($"Настройка notifications_enabled успешно обновлена");
-                            _logger.LogWarning($"Настройка notifications_enabled успешно обновлена");
+                            Console.WriteLine($"Настройка notifications_enabled(уведомления) успешно обновлена");
+                            _logger.LogWarning($"Настройка notifications_enabled(уведомления) успешно обновлена");
                             return true;
                         }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось обновить настройку notifications_enabled");
+                            _logger.LogWarning($"Не удалось обновить настройку notifications_enabled");
+                            return false;
+                        }
                     }
-                    Console.WriteLine($"Не удалось обновить настройку notifications_enabled");
-                    _logger.LogWarning($"Не удалось обновить настройку notifications_enabled");
-                    return false;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка {ex}");
-                _logger.LogWarning($"Ошибка {ex}");
+                Console.WriteLine($"Ошибка в методе Notifications: {ex}");
+                _logger.LogWarning($"Ошибка в методе Notifications: {ex}");
                 return false;
             }
         }
@@ -302,36 +318,49 @@ namespace FaceApp2.services
 
             string userpreferences = "userpreferences"; // Tables name
 
-            using (var connection = new NpgsqlConnection(_connectionString))
+            try
             {
-                await connection.OpenAsync();
-
-                string query = $"UPDATE userpreferences SET {columnName} = " +
-                    "CASE " +
-                    "WHEN theme = @value1 THEN @value2 " +
-                    "WHEN theme = @value2 THEN @value1 " +
-                    "END " +
-                    "WHERE client_id = @client_id";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@client_id", ClientId);
-                    command.Parameters.AddWithValue("@value1", value1);
-                    command.Parameters.AddWithValue("@value2", value2);
+                    await connection.OpenAsync();
 
-                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    string query = $"UPDATE userpreferences SET {columnName} = " +
+                        "CASE " +
+                        $"WHEN {columnName} = @value1 THEN @value2 " +
+                        $"WHEN {columnName} = @value2 THEN @value1 " +
+                        "END " +
+                        "WHERE client_id = @client_id";
 
-                    if (rowsAffected > 0)
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        Console.WriteLine($"Настройка '{columnName}' успешно обновлена");
-                        _logger.LogWarning($"Настройка '{columnName}' успешно обновлена");
-                        return true;
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+                        command.Parameters.AddWithValue("@value1", value1);
+                        command.Parameters.AddWithValue("@value2", value2);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Настройка '{columnName}' успешно обновлена");
+                            _logger.LogWarning($"Настройка '{columnName}' успешно обновлена");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось обновить настройку '{columnName}'");
+                            _logger.LogWarning($"Не удалось обновить настройку '{columnName}'");
+                            return false;
+                        }
                     }
                 }
-                Console.WriteLine($"Не удалось обновить настройку '{columnName}'");
-                _logger.LogWarning($"Не удалось обновить настройку '{columnName}'");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка при обработке методом UpdateSomePreference, данных из метода {MethodName}: {ex}");
+                _logger.LogWarning($"Ошибка при обработке методом UpdateSomePreference, данных из метода {MethodName}: {ex}");
                 return false;
             }
+            
         }
     }
 
