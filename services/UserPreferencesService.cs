@@ -142,37 +142,48 @@ namespace FaceApp2.services
             _logger.LogInformation($"Метод ChangeLanguage вызван");
 
             string userpreferences = "userpreferences"; // Tables name
-
-
-            using (var connection = new NpgsqlConnection(_connectionString))
+            try
             {
-                await connection.OpenAsync();
-
-                string query = $"UPDATE userpreferences SET language = " +
-                    "CASE " +
-                    "WHEN language = 'ru' THEN 'eng' " +
-                    "WHEN language = 'eng' THEN 'ru' " +
-                    "END" +
-                    "WHERE client_id = @client_id";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@client_id", ClientId);
+                    await connection.OpenAsync();
 
-                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    string query = $"UPDATE userpreferences SET language  " +
+                        "CASE " +
+                        "WHEN language = 'ru' THEN 'eng' " +
+                        "WHEN language = 'eng' THEN 'ru' " +
+                        "END" +
+                        "WHERE client_id = @client_id";
 
-                    if (rowsAffected > 0)
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        Console.WriteLine($"Язык сменен");
-                        _logger.LogWarning($"Язык сменен");
-                        return true;
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Язык сменен");
+                            _logger.LogWarning($"Язык сменен");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось сменить язык");
+                            _logger.LogWarning($"Не удалось сменить язык");
+                            return false;
+                        }
                     }
                 }
-                Console.WriteLine($"Не удалось сменить язык");
-                _logger.LogWarning($"Не удалось сменить язык");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка {ex}");
+                _logger.LogWarning($"Ошибка {ex}");
                 return false;
             }
         }
+
 
         //  меняет дату последнего входа
         public async Task<bool> LastLoginDate(Guid ClientId)
