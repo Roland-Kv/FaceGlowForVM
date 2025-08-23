@@ -85,7 +85,7 @@ namespace FaceApp2.Controllers
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.LastLoginDate(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.LastLoginDate(Guid.Parse(clientIdClaim.Value));
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
@@ -93,24 +93,50 @@ namespace FaceApp2.Controllers
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.Notifications(Guid.Parse(clientIdClaim.Value));
-            return View("~/Views/Profiles/Settings.cshtml");
+            bool result = await _userPreferencesService.Notifications(Guid.Parse(clientIdClaim.Value));
+
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else
+            {
+                return Content("Что-то пошло не так");
+            }
+
+            
         }
 
         public async Task<IActionResult> ChangeScreenThemeTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.ChangeScreenTheme(Guid.Parse(clientIdClaim.Value));
-            return View("~/Views/Profiles/Settings.cshtml");
+            bool result = await _userPreferencesService.ChangeScreenTheme(Guid.Parse(clientIdClaim.Value));
+
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else
+            {
+                return Content("Что-то пошло не так");
+            }
         }
 
         public async Task<IActionResult> ChangeAccountStatusTest()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            _userPreferencesService.ChangeAccountStatus(Guid.Parse(clientIdClaim.Value));
-            return View("~/Views/Profiles/Settings.cshtml");
+            bool result = await _userPreferencesService.ChangeAccountStatus(Guid.Parse(clientIdClaim.Value));
+
+            if (result == true)
+            {
+                return View("~/Views/Profiles/Settings.cshtml");
+            }
+            else
+            {
+                return Content("Что-то пошло не так");
+            }
         }
 
 
