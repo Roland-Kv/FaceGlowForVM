@@ -135,7 +135,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"UPDATE userpreferences SET = language  " +
+                string query = $"UPDATE userpreferences SET language = " +
                     "CASE " +
                     "WHEN language = 'ru' THEN 'eng' " +
                     "WHEN language = 'eng' THEN 'ru' " +
