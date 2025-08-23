@@ -227,33 +227,41 @@ namespace FaceApp2.services
             _logger.LogInformation($"Метод Notifications вызван");
 
             string userpreferences = "userpreferences"; // Tables name
-
-            using (var connection = new NpgsqlConnection(_connectionString))
+            try
             {
-                await connection.OpenAsync();
-
-                string query = $"UPDATE userpreferences SET notifications_enabled = " +
-                    "CASE " +
-                    "WHEN theme = 'false' THEN 'true' " +
-                    "WHEN theme = 'true' THEN 'false' " +
-                    "END " +
-                    "WHERE client_id = @client_id";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@client_id", ClientId);
+                    await connection.OpenAsync();
 
-                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    string query = $"UPDATE userpreferences SET notifications_enabled = " +
+                        "CASE " +
+                        "WHEN theme = 'false' THEN 'true' " +
+                        "WHEN theme = 'true' THEN 'false' " +
+                        "END " +
+                        "WHERE client_id = @client_id";
 
-                    if (rowsAffected > 0)
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        Console.WriteLine($"Настройка notifications_enabled успешно обновлена");
-                        _logger.LogWarning($"Настройка notifications_enabled успешно обновлена");
-                        return true;
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Настройка notifications_enabled успешно обновлена");
+                            _logger.LogWarning($"Настройка notifications_enabled успешно обновлена");
+                            return true;
+                        }
                     }
+                    Console.WriteLine($"Не удалось обновить настройку notifications_enabled");
+                    _logger.LogWarning($"Не удалось обновить настройку notifications_enabled");
+                    return false;
                 }
-                Console.WriteLine($"Не удалось обновить настройку notifications_enabled");
-                _logger.LogWarning($"Не удалось обновить настройку notifications_enabled");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка {ex}");
+                _logger.LogWarning($"Ошибка {ex}");
                 return false;
             }
         }
