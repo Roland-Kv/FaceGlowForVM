@@ -150,8 +150,8 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE userpreferences SET language  = " +
                         "CASE " +
-                        "WHEN language  'ru' THEN 'eng' " +
-                        "WHEN language  'eng' THEN 'ru' " +
+                        "WHEN language = 'ru' THEN 'eng' " +
+                        "WHEN language = 'eng' THEN 'ru' " +
                         "END" +
                         "WHERE client_id = @client_id";
 
