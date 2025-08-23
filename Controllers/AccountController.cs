@@ -399,8 +399,18 @@ namespace FaceApp2.Controllers
                 return RedirectToAction("Authentication", "Account");
             }
 
-            // Передаем найденный объект client в представление.
-            return View("~/Views/Profiles/AdminProfile.cshtml", client); // здесь редиректик и скажи, этот уже будет пост методом? 
+            if (client.Role == "Admin") 
+            {
+                return View("~/Views/Profiles/AdminProfile.cshtml", client); 
+            }
+            else if (client.Role == "Moderator") 
+            {
+                return View("~/Views/Profiles/ModeratorProfile.cshtml", client); 
+            }
+            else  
+            {
+                return View("~/Views/Profiles/UserProfile.cshtml", client); 
+            }
         }
 
 
