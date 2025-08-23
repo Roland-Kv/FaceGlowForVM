@@ -88,31 +88,44 @@ namespace FaceApp2.services
 
             string userpreferences = "userpreferences"; // Tables name
 
-            using (var connection = new NpgsqlConnection(_connectionString))
+            try
             {
-                int actualDay = 0; 
-
-                await connection.OpenAsync();
-
-                string query = "UPDATE userpreferences SET last_completed_day  last_completed_day + 1 WHERE client_id = @client_id";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@client_id", ClientId);
+                    int actualDay = 0;
 
-                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    await connection.OpenAsync();
 
-                    if (rowsAffected > 0)
+                    string query = "UPDATE userpreferences SET last_completed_day  last_completed_day + 1 WHERE client_id = @client_id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        Console.WriteLine($"Пройден еще один день");
-                        _logger.LogWarning($"Пройден еще один день");
-                        return true;
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Пройден еще один день");
+                            _logger.LogWarning($"Пройден еще один день");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось добавить день");
+                            _logger.LogWarning($"Не удалось добавить день");
+                            return false;
+                        }
                     }
                 }
-                Console.WriteLine($"Не удалось добавить день");
-                _logger.LogWarning($"Не удалось добавить день");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка {ex}");
+                _logger.LogWarning($"Ошибка {ex}");
                 return false;
             }
+           
         }
 
         //  меняет последний просмотренный видoc
