@@ -303,7 +303,7 @@ namespace FaceApp2.services
             string MethodName = "ChangeAccountStatus";
             string columnName = "account_status";
             string value1 = "active";
-            string value2 = "not_active";
+            string value2 = "not active";
             bool isDone = await UpdateSomePreference(ClientId, MethodName, columnName, value1, value2);
             if (isDone)
                 return true;
