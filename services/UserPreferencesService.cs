@@ -326,6 +326,7 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE userpreferences SET {columnName} = " +
                         "CASE " +
+                        $"WHEN {columnName} = IS NULL THEN @value1 " +
                         $"WHEN {columnName} = @value1 THEN @value2 " +
                         $"WHEN {columnName} = @value2 THEN @value1 " +
                         "END " +
