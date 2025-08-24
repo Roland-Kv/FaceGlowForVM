@@ -25,7 +25,7 @@ namespace FaceApp2.services
             _userPreferencesService = userPreferencesService;
         }
 
-        public async Task<Client> ProfileCreateServices(Client client, string role = "User")   
+        public async Task<Client> ProfileCreateServices(Client client, UserPreferences userPreferences, string role = "User")   
         {
             // ТАК ЧТО НАМ НАДО ТУТ РЕАЛИЗОВАТЬ НА СТОРОНЕ КЛИЕНТА, И НЕ ТОЛЬКО, КАКИЕ ТЕМЫ: 
             // 1. при регистрации, чтоб все поля были заполнены, и только так профиль создавался СДЕЛАНО
@@ -114,17 +114,18 @@ namespace FaceApp2.services
 
                             // Вставляем данные в таблицу UserPreferences
                             string insertPrefQuery = $@" INSERT INTO {userPreferencesTable} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language,@notifications_enabled, @last_login_date, @account_status)";
-                            
+
+                            userPreferences.ClientId = client.Id; // связываем предпочтения с клиентом
                             using (var insertPrefCommand = new NpgsqlCommand(insertPrefQuery, connection, transaction))
                             {
-                                insertPrefCommand.Parameters.AddWithValue("@client_id", client.Id);
-                                insertPrefCommand.Parameters.AddWithValue("@last_completed_day", 0);
-                                insertPrefCommand.Parameters.AddWithValue("@last_watched_video_id", (object)null ?? DBNull.Value);
-                                insertPrefCommand.Parameters.AddWithValue("@theme", "light");
-                                insertPrefCommand.Parameters.AddWithValue("@language", "eng");
-                                insertPrefCommand.Parameters.AddWithValue("@notifications_enabled", true);
-                                insertPrefCommand.Parameters.AddWithValue("@last_login_date", DateTime.UtcNow);
-                                insertPrefCommand.Parameters.AddWithValue("@account_status", "active");
+                                insertPrefCommand.Parameters.AddWithValue("@client_id", userPreferences.ClientId);
+                                insertPrefCommand.Parameters.AddWithValue("@last_completed_day", userPreferences.LastCompletedDay);
+                                insertPrefCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPreferences.LastWatchedVideoId ?? DBNull.Value);
+                                insertPrefCommand.Parameters.AddWithValue("@theme", userPreferences.Theme);
+                                insertPrefCommand.Parameters.AddWithValue("@language", userPreferences.Language);
+                                insertPrefCommand.Parameters.AddWithValue("@notifications_enabled", userPreferences.NotificationsEnabled);
+                                insertPrefCommand.Parameters.AddWithValue("@last_login_date", userPreferences.LastLoginDate);
+                                insertPrefCommand.Parameters.AddWithValue("@account_status", userPreferences.AccountStatus);
                                 await insertPrefCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertPrefCommand.ExecuteNonQuery
                                 // ExecuteNonQueryAsync() говорит БДшке: "Выполни этот запрос и скажи мне, сколько строк было затронуто".
                                 // Используется для INSERT, UPDATE, DELETE запросов, которые не возвращают данные, а только изменяют состояние БД.

@@ -32,7 +32,7 @@ namespace FaceApp2.Controllers
         public async Task<IActionResult> ProfileCreate()   // вызываем ProfileCreateServices из сервиса AccountService
         {
             Client client = new Client();
-           // UserPreferences userPreferences = new UserPreferences(); 
+            UserPreferences userPreferences = new UserPreferences(); 
 
             Console.WriteLine("Метод ProfileCreate вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -54,10 +54,18 @@ namespace FaceApp2.Controllers
             {
                 return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
             } // когда нужно вернуть произвольный текст, простое сообщение
-            
+
+            userPreferences.Theme = "Light"; // по умолчанию
+            userPreferences.Language = "Ru"; // по умолчанию
+            userPreferences.NotificationsEnabled = true; // по умолчанию
+            userPreferences.LastCompletedDay = 1; // по умолчанию
+            userPreferences.LastLoginDate = DateTime.UtcNow; // по умолчанию
+            userPreferences.AccountStatus = "Active"; // по умолчанию
+            userPreferences.LastWatchedVideoId = null; // по умолчанию
 
 
-            client = await _accountService.ProfileCreateServices(client, "Admin");
+
+            client = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
             //client = await _accountService.ProfileCreateServices(client);
             //Console.WriteLine($"client id = {client.Id}");0
 
