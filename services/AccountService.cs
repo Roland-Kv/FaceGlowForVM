@@ -25,7 +25,7 @@ namespace FaceApp2.services
             _userPreferencesService = userPreferencesService;
         }
 
-        public async Task<Client> ProfileCreateServices(Client client, UserPreferences userPreferences, string role = "User")   
+        public async Task<ContainerForModels> ProfileCreateServices(Client client, UserPreferences userPreferences, string role = "User")   
         {
             // ТАК ЧТО НАМ НАДО ТУТ РЕАЛИЗОВАТЬ НА СТОРОНЕ КЛИЕНТА, И НЕ ТОЛЬКО, КАКИЕ ТЕМЫ: 
             // 1. при регистрации, чтоб все поля были заполнены, и только так профиль создавался СДЕЛАНО
@@ -138,7 +138,13 @@ namespace FaceApp2.services
 
                             Console.WriteLine("Пользователь успешно зарегистрирован");
                             _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
-                            return client;
+
+                            ContainerForModels container = new ContainerForModels();
+                            container.client = client;
+                            container.userPreferences = userPreferences;
+                            
+
+                            return container;
                         }
                         catch (Exception ex) 
                         {

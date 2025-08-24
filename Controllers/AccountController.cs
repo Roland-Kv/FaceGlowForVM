@@ -31,6 +31,7 @@ namespace FaceApp2.Controllers
         [HttpPost]
         public async Task<IActionResult> ProfileCreate()   // вызываем ProfileCreateServices из сервиса AccountService
         {
+            
             Client client = new Client();
             UserPreferences userPreferences = new UserPreferences(); 
 
@@ -65,11 +66,11 @@ namespace FaceApp2.Controllers
 
 
 
-            client = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
+            var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
             //client = await _accountService.ProfileCreateServices(client);
             //Console.WriteLine($"client id = {client.Id}");0
 
-            if (client != null)
+            if (container != null)
             {
                 // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
                 // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
@@ -86,7 +87,8 @@ namespace FaceApp2.Controllers
                 {
                    new Claim(ClaimTypes.Name, client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
                    new Claim(ClaimTypes.Role, client.Role), // Критически важно для Authorize(Roles)
-                   new Claim("ClientId", client.Id.ToString())
+                   new Claim("ClientId", client.Id.ToString()),
+                   new Claim(ClaimTypes.Role, container.client.Role),
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
                 // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
