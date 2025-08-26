@@ -202,7 +202,7 @@ namespace FaceApp2.services
                     {
                         if (await reader.ReadAsync()) // Если есть совпадение по логину
                         {
-                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(3)); // Сверяем хэши
+                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(2)); // Сверяем хэши
 
                             if(isСorrectPasswordHash == true)    // хэши паролей соответствуют @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
                             {
@@ -213,7 +213,7 @@ namespace FaceApp2.services
                                     // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
                                     ClientId = reader.GetGuid(0), 
                                     Login = reader.GetString(1),
-                                    Role = reader.GetString(2)
+                                    Role = reader.GetString(3)
                                 };
 
                                 // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
