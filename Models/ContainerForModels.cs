@@ -2,9 +2,9 @@
 {
     public class ContainerForModels
     {
-        public Client client { get; set; }
+        public Client Client { get; set; }
 
-        public UserPreferences userPreferences { get; set; }
+        public UserPreferences UserPreferences { get; set; }
 
         public string ErrorMessage { get; set; }
        

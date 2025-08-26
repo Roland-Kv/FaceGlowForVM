@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using System;
+using System.ComponentModel;
 using System.Data;
 using System.Reflection.Metadata;
 using System.Security.Claims;
@@ -35,7 +36,8 @@ namespace FaceApp2.Controllers
             Client client = new Client();
             UserPreferences userPreferences = new UserPreferences(); 
 
-            Console.WriteLine("Метод ProfileCreate вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            Console.WriteLine("Метод ProfileCreate вызван!");
+            _logger.LogInformation("Метод ProfileCreate вызван!"); 
 
             // Подключение к Postgres (замени строку подключения на свою)
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
@@ -69,7 +71,7 @@ namespace FaceApp2.Controllers
 
 
             var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
-            if (container.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
+            if (container.ErrorMessage != null) // Проверяем, есть ли сообщение об ошибке в контейнере
             {
                 TempData["ErrorMessage"] = container.ErrorMessage;
                 return View("~/Views/Registration.cshtml");
@@ -90,9 +92,9 @@ namespace FaceApp2.Controllers
 
                 var claims = new List<Claim>  
                 {
-                   new Claim(ClaimTypes.Name, container.client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
-                   new Claim(ClaimTypes.Role, container.client.Role), // Критически важно для Authorize(Roles)
-                   new Claim("ClientId", container.client.Id.ToString())
+                   new Claim(ClaimTypes.Name, container.Client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
+                   new Claim(ClaimTypes.Role, container.Client.Role), // Критически важно для Authorize(Roles)
+                   new Claim("ClientId", container.Client.Id.ToString())
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
                 // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
@@ -103,18 +105,18 @@ namespace FaceApp2.Controllers
                 Console.WriteLine("Зарегался и Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 
-                if (container.client.Role == "User")               
+                if (container.Client.Role == "User")               
                 {
                     // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
                     return RedirectToAction("LoginAsUser", "Account");
                 }
 
-                else if (container.client.Role == "Admin")
+                else if (container.Client.Role == "Admin")
                 {
 
                     return RedirectToAction("LoginAsAdmin", "Account");
                 }
-                else if (container.client.Role == "Moderator")
+                else if (container.Client.Role == "Moderator")
                 {
                     return RedirectToAction("LoginAsModerator", "Account");
                 }
@@ -126,6 +128,8 @@ namespace FaceApp2.Controllers
             }
             else
             {
+                Console.WriteLine("Ошибка при создании профиля. Метод ProfileCreate");
+                _logger.LogError("Ошибка при создании профиля. Метод ProfileCreate");
                 return View("~/Views/Registration.cshtml");
             }  // так как просто ASP.NET не может найти представление (View) "Registration" в ожидаемых местах.
 
@@ -254,12 +258,21 @@ namespace FaceApp2.Controllers
         [HttpPost] // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
         public async Task<IActionResult> Authentication()  // вызываем AuthorizationService из сервиса AccountService
         {
+            Console.WriteLine("Метод Authentication вызван!");
+            _logger.LogInformation("Метод Authentication вызван!");
+
             string login = HttpContext.Request.Form["Login"];
             string password = HttpContext.Request.Form["Password"];
 
-            Client client = await _accountService.AuthenticationService(login, password);
+            AuthenticationResult authenticationResult = await _accountService.AuthenticationService(login, password);
 
-            if (client != null)
+            if (authenticationResult.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
+            {
+                TempData["ErrorMessage"] = authenticationResult.ErrorMessage;
+                return View("~/Views/Registration.cshtml");
+            }
+
+            if (authenticationResult != null)
             {
                 // Сохраняем данные в сессию
                 //HttpContext.Session.SetString("UserId", client.Id.ToString());
@@ -268,9 +281,9 @@ namespace FaceApp2.Controllers
 
                 var claims = new List<Claim> 
                 {
-                   new Claim(ClaimTypes.Name, client.Login), // а не ферстнейм должно быть?
-                   new Claim(ClaimTypes.Role, client.Role),
-                   new Claim("ClientId", client.Id.ToString()) // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
+                   new Claim(ClaimTypes.Name, authenticationResult.Login), // а не ферстнейм должно быть?
+                   new Claim(ClaimTypes.Role, authenticationResult.Role),
+                   new Claim("ClientId", authenticationResult.ClientId.ToString()) // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
                    // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
@@ -279,18 +292,18 @@ namespace FaceApp2.Controllers
                 Console.WriteLine("Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 
-                if (client.Role == "User")                 // Определяем куда перенаправить пользователя в зависимости от роли
+                if (authenticationResult.Role == "User")                 // Определяем куда перенаправить пользователя в зависимости от роли
                 {
                     // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
                     return RedirectToAction("LoginAsUser", "Account");
                 }
 
-                else if (client.Role == "Admin")
+                else if (authenticationResult.Role == "Admin")
                 {
 
                     return RedirectToAction("LoginAsAdmin", "Account");
                 }
-                else if (client.Role == "Moderator")
+                else if (authenticationResult.Role == "Moderator")
                 {
                     return RedirectToAction("LoginAsModerator", "Account");
                 }
@@ -302,6 +315,8 @@ namespace FaceApp2.Controllers
             }
             else
             {
+                Console.WriteLine("Ошибка при создании профиля. Метод Authentication");
+                _logger.LogError("Ошибка при создании профиля. Метод Authentication");
                 return View("~/Views/Authentication.cshtml");  // если клиент налл. но это может быть и что хэши разные и логина такого нет, смотри сервис. 
 
                 // TempData для временного хранения данных между двумя последовательными запросами. Идеально для передачи сообщений (например, ошибок) при редиректах.
@@ -330,10 +345,14 @@ namespace FaceApp2.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> LoginAsAdmin()  
         {
+            Console.WriteLine("Метод LoginAsAdmin вызван!");
+            _logger.LogInformation("Метод LoginAsAdmin вызван!");
+
             var clientIdClaim = User.FindFirst("ClientId"); 
             if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId)) 
             {
-                // Если Id не найден или неверный, перенаправляем на страницу входа
+                Console.WriteLine("Id не найден или неверный. Метод LoginAsAdmin");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginAsAdmin");
                 return RedirectToAction("Authentication", "Account");
             }
 
@@ -343,10 +362,13 @@ namespace FaceApp2.Controllers
 
             if (client == null || userPreferences == null)
             {
+                Console.WriteLine("Что то пошло не так. Метод LoginAsAdmin");
+                _logger.LogInformation("Что то пошло не так. Метод LoginAsAdmin");
+
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            ContainerForModels container = new ContainerForModels {client = client, userPreferences = userPreferences };
+            ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
 
             return View("~/Views/Profiles/AdminProfile.cshtml", container);
 
@@ -356,10 +378,14 @@ namespace FaceApp2.Controllers
         [Authorize(Roles = "Moderator")]
         public async Task<IActionResult> LoginAsModerator()
         {
+            Console.WriteLine("Метод LoginAsModerator вызван!");
+            _logger.LogInformation("Метод LoginAsModerator вызван!");
+
             var clientIdClaim = User.FindFirst("ClientId");
             if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
             {
-                // Если Id не найден или неверный, перенаправляем на страницу входа
+                Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
                 return RedirectToAction("Authentication", "Account");
             }
 
@@ -368,36 +394,45 @@ namespace FaceApp2.Controllers
 
             if (client == null || userPreferences == null)
             {
+                Console.WriteLine("Что то пошло не так. Метод LoginAsModerator");
+                _logger.LogInformation("Что то пошло не так. Метод LoginAsModerator");
+
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            ContainerForModels container = new ContainerForModels { client = client, userPreferences = userPreferences };
+            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
 
-            return View("~/Views/Profiles/ModeratorProfile.cshtml", client);
+            return View("~/Views/Profiles/ModeratorProfile.cshtml", container);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
 
         [Authorize(Roles = "User")]
         public async Task<IActionResult> LoginAsUser()
         {
+            Console.WriteLine("Метод LoginAsUser вызван!");
+            _logger.LogInformation("Метод LoginAsUser вызван!");
+
             var clientIdClaim = User.FindFirst("ClientId");
             if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
             {
-                // Если Id не найден или неверный, перенаправляем на страницу входа
+                Console.WriteLine("Id не найден или неверный. Метод LoginAsUser");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginAsUser");
                 return RedirectToAction("Authentication", "Account");
             }
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
             UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
-            if (client == null)
+            if (client == null || userPreferences == null)
             {
+                Console.WriteLine("Что то пошло не так. Метод LoginAsUser");
+                _logger.LogInformation("Что то пошло не так. Метод LoginAsUser");
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            ContainerForModels container = new ContainerForModels { client = client, userPreferences = userPreferences };
+            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
 
-            return View("~/Views/Profiles/UserProfile.cshtml", client);
+            return View("~/Views/Profiles/UserProfile.cshtml", container);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
 

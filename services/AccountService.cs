@@ -47,7 +47,7 @@ namespace FaceApp2.services
 
             // При регистрации JWT не нужен, так как пользователь еще не аутентифицирован. Однако:  Если после регистрации сразу выполняется вход, сервер может вернуть JWT.
 
-            Console.WriteLine("Метод ProfileCreateServices вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            Console.WriteLine("Метод ProfileCreateServices вызван!"); 
             _logger.LogInformation("Метод ProfileCreateServices вызван!");
 
             // Подключение к Postgres (замени строку подключения на свою)
@@ -57,8 +57,9 @@ namespace FaceApp2.services
 
             if (client.Password != client.PasswordRepeat)  //  если 
             {
+                Console.WriteLine("Введенный пароль не равен повторно введенному паролю. Метод ProfileCreateServices");
                 _logger.LogWarning("Введенный пароль не равен повторно введенному паролю. Метод ProfileCreateServices");
-                return null;
+                return new ContainerForModels { ErrorMessage = "Введенный пароль не равен повторно введенному паролю" }; 
             }
 
             string HashedPassword = BCrypt.Net.BCrypt.HashPassword(client.Password, workFactor: 12);  //  метод HashPassword является статическим. Полный путь указал
@@ -85,7 +86,7 @@ namespace FaceApp2.services
                             {
                                 Console.WriteLine("Такой пользователь уже зарегистрирован");
                                 _logger.LogWarning("Пользователь с таким логином уже существует. Метод ProfileCreateServices");
-                                return null;
+                                return new ContainerForModels { ErrorMessage = "Пользователь с таким логином уже существует." }; 
                             }
                         }
                     }
@@ -96,7 +97,7 @@ namespace FaceApp2.services
                         try
                         {
                             // Вставляем данные в таблицу об основных данных клиента
-                            string insertClientQuery = @"INSERT INTO DataOfClients (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+                            string insertClientQuery = $@"INSERT INTO {dataOfClientsTable} (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
 
                             client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
                             using (var insertClientCommand = new NpgsqlCommand(insertClientQuery, connection))
@@ -136,31 +137,31 @@ namespace FaceApp2.services
                             // Если все операции успешны, фиксируем транзакцию
                             await transaction.CommitAsync();
 
-                            Console.WriteLine("Пользователь успешно зарегистрирован");
+                            Console.WriteLine("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
                             _logger.LogInformation("Пользователь успешно зарегистрирован. Метод ProfileCreateServices");
 
                             ContainerForModels container = new ContainerForModels();
-                            container.client = client;
-                            container.userPreferences = userPreferences;
+                            container.Client = client;
+                            container.UserPreferences = userPreferences;
                             
 
                             return container;
                         }
                         catch (Exception ex) 
                         {
-                            // Если что-то пошло не так, откатываем все изменения
-                            await transaction.RollbackAsync();
-                            throw; // Перебрасываем исключение
+                            await transaction.RollbackAsync();  // Если что-то пошло не так, откатываем все изменения
+                            Console.WriteLine($"Произошла ошибка при записи данных в БД:  {ex.Message}");
+                            _logger.LogError($"Произошла ошибка при записи данных в БД:  {ex.Message}");
+                            return new ContainerForModels { ErrorMessage = "Произошла ошибка при регистрации" };
                         }
                     }
-                    // Проверяем, есть ли пользователь с таким логином и паролем
-                        
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка: {ex.Message}");
-                Console.WriteLine($"Стек вызова: {ex.StackTrace}"); 
+                Console.WriteLine($"Стек вызова: {ex.StackTrace}");
+                _logger.LogError($"Произошла ошибка при записи данных в БД:  {ex.Message}");
                 return new ContainerForModels { ErrorMessage = "Произошла ошибка при регистрации"};
                 // Возвращать null из сервисного метода — это не самый лучший способ сигнализировать об ошибке
                 // Это делает ошибку более явной и код более чище. это простой, но очень эффективный паттерн проектирования
@@ -169,10 +170,11 @@ namespace FaceApp2.services
         }
 
 
-        public async Task<Client> AuthenticationService(string login, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
+        public async Task<AuthenticationResult> AuthenticationService(string login, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
         {
 
-            //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+            Console.WriteLine("Метод AuthenticationService вызван!"); 
+            _logger.LogInformation("Метод AuthenticationService вызван!");
             // Подключение к Postgres (замени строку подключения на свою)
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
 
@@ -180,13 +182,13 @@ namespace FaceApp2.services
             // Это чистый ADO.NET, а не Entity Framework. Уровень абстракции Низкий(ручной SQL), а у Entity Framework высокий (LINQ)
             // у чистого ADO.NET(Npgsql) производительность максимальная(быстрая), т.к. нет накладных расходов ORM. Выполняет ровно тот SQL, который написали. Контроль полный
             // у EF Core медленнее, но оптимальная, но с оверхедом из-за абстракций. Откуда оверхед? LINQ → SQL трансляция. Контроль не полный(ограничен ORM), но защищен от инъекций
-
+            string dataOfClientsTable = "dataofclients";
             using (var connection = new NpgsqlConnection(_connectionString)) 
             {
                 await connection.OpenAsync();
 
                 // Проверяем, есть ли пользователь с таким логином и паролем
-                string query = "SELECT id, firstname, lastname, login, password, age, role FROM DataOfClients WHERE login = @login ";
+                string query = $"SELECT id, login, password, role FROM {dataOfClientsTable} WHERE login = @login ";
 
                 //string query2 = "SELECT id FROM DataOfClients WHERE login = @login AND password = @password";
                 
@@ -200,22 +202,18 @@ namespace FaceApp2.services
                     {
                         if (await reader.ReadAsync()) // Если есть совпадение по логину
                         {
-                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(4)); // Сверяем хэши
+                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(3)); // Сверяем хэши
 
                             if(isСorrectPasswordHash == true)    // хэши паролей соответствуют @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
                             {
-                                var client = new Client //Сервис должен возвращать полные данные пользователя
+                                var authenticationResult = new AuthenticationResult //Сервис должен возвращать полные данные пользователя
                                 {
                                     //Id = reader.GetInt32("id"), // для jwt это надо и для сесии тоже.
                                     //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
                                     // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
-                                    Id = reader.GetGuid(0), 
-                                    FirstName = reader.GetString(1),
-                                    LastName = reader.GetString(2),
-                                    Login = reader.GetString(3),
-                                    Password = reader.GetString(4),
-                                    Age = reader.GetInt32(5),
-                                    Role = reader.GetString(6)
+                                    ClientId = reader.GetGuid(0), 
+                                    Login = reader.GetString(1),
+                                    Role = reader.GetString(2)
                                 };
 
                                 // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
@@ -228,21 +226,23 @@ namespace FaceApp2.services
                                 // Если последовательность(IDENTITY или SERIAL) не синхронизирована с таблицей, новые записи могут получать дублирующиеся ID но вроде такое только с SERIAL
                                 // НО ЗДЕСЬ ТЫ НЕ ИЗБЕГАЕШЬ БОКСИНГА И АНБОКСИНГА, ТАК КАК ToString 
 
-                                //AuthResponse authResponse = new AuthResponse();
-                                //authResponse.Client = client;
-                                //authResponse.Token = _generateJWTtokenService.GenerateToken(client.Id.ToString(), client.Login, new List<string> { "User" });
-                                //return authResponse;
+                                Console.WriteLine("Данные пользователя успешно получены. Метод AuthenticationService");
+                                _logger.LogInformation("Данные пользователя успешно получены. Метод AuthenticationService");
 
-                                return client;           // ТАК НУ ВОТ СМОТРИ, МЕТОД ИЗ БД ВЕРНУЛ ДАННЫЕ, Т.Е. ТАКОЙ ЧЕЛОВЕК ЕСТЬ, ОК  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                                return authenticationResult;           
                             }
                             else 
                             {
-                                return null; // Если хэши не совпали @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                                Console.WriteLine("Xэш-коды паролей не совпали. Метод AuthenticationService");
+                                _logger.LogError("Xэш-коды паролей не совпали. Метод AuthenticationService");
+                                return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль"};
                             }
                         }
                         else 
                         {
-                            return null; // Если нет совпадения в базе данных по логину@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            Console.WriteLine("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
+                            _logger.LogError("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
+                            return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль" };
                         }
                     }
                 }

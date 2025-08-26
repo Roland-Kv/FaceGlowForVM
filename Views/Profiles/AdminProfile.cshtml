@@ -4,12 +4,15 @@
 
 
 @using FaceApp2.Models
-@model Client
+@model ContainerForModels
 
 
 
-<h1>Профиль пользователя @Model.Login</h1>
-<h1>Айди @Model.Id</h1>
+<h1>Профиль пользователя @Model.Client.Login</h1>
+<h1>Айди @Model.Client.Id</h1>
+<h1>Айди @Model.UserPreferences.Theme</h1>
+<h1>Айди @Model.UserPreferences.Language</h1>
+<h1>Айди @Model.UserPreferences.AccountStatus</h1>
 
 <form method="get" action="@Url.Action("OnVideos", "Video")">
     <button type="submit">Menu </button>
@@ -54,42 +57,42 @@
 
 <form method="post" action="@Url.Action("OneMoreDayTest", "Home")">
     <div>
-        <input type="text" id="Login" name="Login" value="@Model.Id" />
+        <input type="text" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">OneMoreDayTest</button>
 </form>
 
 <form method="post" action="@Url.Action("ChangeLanguageTest", "Home")">
     <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Id" />
+        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">ChangeLanguageTest</button>
 </form>
 
 <form method="post" action="@Url.Action("LastLoginDateTest", "Home")">
     <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Id" />
+        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">LastLoginDateTest</button>
 </form>
 
 <form method="post" action="@Url.Action("NotificationsTest", "Home")">
     <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Id" />
+        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">NotificationsTest</button>
 </form>
 
 <form method="post" action="@Url.Action("ChangeScreenThemeTest", "Home")">
     <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Id" />
+        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">ChangeScreenThemeTest</button>
 </form>
 
 <form method="post" action="@Url.Action("ChangeAccountStatusTest", "Home")">
     <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Id" />
+        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
     </div>
     <button type="submit">ChangeAccountStatusTest</button>
 </form>
@@ -100,7 +103,7 @@ Cуть в том, что type="hidden"> Не отображается, как t
 Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
 
 <form asp-action="SecondMethod" method="post">
-    <input type="hidden" asp-for="Login" />  <!-- Скрытое поле -->
+    <input type="hidden" asp-for="Client.Login" />  <!-- Скрытое поле -->
     <button type="submit">Отправить в SecondMethod</button>
 </form>
 
