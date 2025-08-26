@@ -27,6 +27,8 @@ namespace FaceApp2.services
 
         public async Task<ContainerForModels> ProfileCreateServices(Client client, UserPreferences userPreferences, string role = "User")   
         {
+            // Возвращать ContainerForModels — это отличное решение, и это не стоит менять. Это делает код в контроллере очень чистым.
+
             // ТАК ЧТО НАМ НАДО ТУТ РЕАЛИЗОВАТЬ НА СТОРОНЕ КЛИЕНТА, И НЕ ТОЛЬКО, КАКИЕ ТЕМЫ: 
             // 1. при регистрации, чтоб все поля были заполнены, и только так профиль создавался СДЕЛАНО
             // 2. если такой логин или пароль уже юзается то должно (всплыть вью/или надпись крассным что это уже есть), или обновить страницу СДЕЛАНО(второе) но надпись добавь
@@ -46,14 +48,12 @@ namespace FaceApp2.services
             // При регистрации JWT не нужен, так как пользователь еще не аутентифицирован. Однако:  Если после регистрации сразу выполняется вход, сервер может вернуть JWT.
 
             Console.WriteLine("Метод ProfileCreateServices вызван!"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-            _logger.LogInformation("Метод ProfileCreateServices вызван!"); 
+            _logger.LogInformation("Метод ProfileCreateServices вызван!");
 
             // Подключение к Postgres (замени строку подключения на свою)
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
             // Для работы с БД можно использовать EF Core и нативный драйвер(Npgsql, SqlClient и т.д.).
             // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
-
-            //Client client = new Client();
 
             if (client.Password != client.PasswordRepeat)  //  если 
             {
@@ -111,7 +111,7 @@ namespace FaceApp2.services
                                 // insertCommand.Parameters.AddWithValue(new NpgsqlParameter("@age", client.Age)); так он тип указать потребует, верхние же методы автоматические
                                 await insertClientCommand.ExecuteNonQueryAsync(); 
                             }
-
+                            
                             // Вставляем данные в таблицу UserPreferences
                             string insertPrefQuery = $@" INSERT INTO {userPreferencesTable} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language,@notifications_enabled, @last_login_date, @account_status)";
 
@@ -160,9 +160,12 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка: {ex.Message}");
-                Console.WriteLine($"Стек вызова: {ex.StackTrace}"); //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                Console.WriteLine($"Стек вызова: {ex.StackTrace}"); 
+                return new ContainerForModels { ErrorMessage = "Произошла ошибка при регистрации"};
+                // Возвращать null из сервисного метода — это не самый лучший способ сигнализировать об ошибке
+                // Это делает ошибку более явной и код более чище. это простой, но очень эффективный паттерн проектирования
             }
-            return null;
+
         }
 
 
@@ -280,6 +283,44 @@ namespace FaceApp2.services
                                 Role = reader.GetString(6)
                             };
                             return client;
+                        }
+                        else
+                        {
+                            return null; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                        }
+                    }
+                }
+            }
+        }
+        public async Task<UserPreferences> GetUserPreferencesByClientIdAsync(Guid guidId)
+        {
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = "SELECT client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM userpreferences WHERE client_id = @guidId ";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@guidId", guidId);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) // Если есть совпадение
+                        {
+                            var userPreferences = new UserPreferences //Сервис должен возвращать полные данные пользователя
+                            {
+                                
+                                ClientId = reader.GetGuid(0),
+                                LastCompletedDay = reader.GetInt32(1),
+                                LastWatchedVideoId = reader.GetInt32(2),
+                                Theme = reader.GetString(3),
+                                Language = reader.GetString(4),
+                                NotificationsEnabled = reader.GetBoolean(5),
+                                LastLoginDate = reader.GetDateTime(6),
+                                AccountStatus = reader.GetString(7)
+                            };
+                            return userPreferences;
                         }
                         else
                         {

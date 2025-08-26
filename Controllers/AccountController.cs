@@ -53,7 +53,9 @@ namespace FaceApp2.Controllers
             bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
             if (isStrongOr == false)
             {
-                return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
+                TempData["ErrorMessage"] = "Слабый пароль.";
+                return View("~/Views/Registration.cshtml");
+                //return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
             } // когда нужно вернуть произвольный текст, простое сообщение
 
             userPreferences.Theme = "Light"; // по умолчанию
@@ -67,8 +69,11 @@ namespace FaceApp2.Controllers
 
 
             var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
-            //client = await _accountService.ProfileCreateServices(client);
-            //Console.WriteLine($"client id = {client.Id}");0
+            if (container.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
+            {
+                TempData["ErrorMessage"] = container.ErrorMessage;
+                return View("~/Views/Registration.cshtml");
+            }
 
             if (container != null)
             {
@@ -85,10 +90,9 @@ namespace FaceApp2.Controllers
 
                 var claims = new List<Claim>  
                 {
-                   new Claim(ClaimTypes.Name, client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
-                   new Claim(ClaimTypes.Role, client.Role), // Критически важно для Authorize(Roles)
-                   new Claim("ClientId", client.Id.ToString()),
-                   new Claim(ClaimTypes.Role, container.client.Role),
+                   new Claim(ClaimTypes.Name, container.client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
+                   new Claim(ClaimTypes.Role, container.client.Role), // Критически важно для Authorize(Roles)
+                   new Claim("ClientId", container.client.Id.ToString())
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
                 // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
@@ -99,18 +103,18 @@ namespace FaceApp2.Controllers
                 Console.WriteLine("Зарегался и Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 
-                if (client.Role == "User")               
+                if (container.client.Role == "User")               
                 {
                     // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
                     return RedirectToAction("LoginAsUser", "Account");
                 }
 
-                else if (client.Role == "Admin")
+                else if (container.client.Role == "Admin")
                 {
 
                     return RedirectToAction("LoginAsAdmin", "Account");
                 }
-                else if (client.Role == "Moderator")
+                else if (container.client.Role == "Moderator")
                 {
                     return RedirectToAction("LoginAsModerator", "Account");
                 }
@@ -335,12 +339,16 @@ namespace FaceApp2.Controllers
 
             // так уже не делаем if (!Guid.TryParse(TempData["ClientId"]?.ToString(), out Guid clientId)) {....}
             Client client = await _accountService.GetClientByIdAsync(clientId);
-            if (client == null)
+            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+
+            if (client == null || userPreferences == null)
             {
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            return View("~/Views/Profiles/AdminProfile.cshtml", client);
+            ContainerForModels container = new ContainerForModels {client = client, userPreferences = userPreferences };
+
+            return View("~/Views/Profiles/AdminProfile.cshtml", container);
 
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
@@ -356,12 +364,15 @@ namespace FaceApp2.Controllers
             }
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
+            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
-            if (client == null)
+            if (client == null || userPreferences == null)
             {
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
+            ContainerForModels container = new ContainerForModels { client = client, userPreferences = userPreferences };
+
             return View("~/Views/Profiles/ModeratorProfile.cshtml", client);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
@@ -377,11 +388,15 @@ namespace FaceApp2.Controllers
             }
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
+            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+
             if (client == null)
             {
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
+            ContainerForModels container = new ContainerForModels { client = client, userPreferences = userPreferences };
+
             return View("~/Views/Profiles/UserProfile.cshtml", client);
             // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
         }
