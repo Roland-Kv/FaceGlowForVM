@@ -313,7 +313,10 @@ namespace FaceApp2.services
                                 
                                 ClientId = reader.GetGuid(0),
                                 LastCompletedDay = reader.GetInt32(1),
-                                LastWatchedVideoId = reader.GetInt32(2),
+                                LastWatchedVideoId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2),
+                                // ИЛИ более современный способ с методом GetFieldValue<T>():
+                                // LastWatchedVideoId = reader.GetFieldValue<int?>(2),
+                                // Просто если в БД NULL, то GetInt32 вызовет ошибку. А так мы проверяем и присваиваем null в свойство, если в БД NULL
                                 Theme = reader.GetString(3),
                                 Language = reader.GetString(4),
                                 NotificationsEnabled = reader.GetBoolean(5),
