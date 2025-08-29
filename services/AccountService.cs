@@ -2,10 +2,12 @@
 using FaceApp2.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using System;
 using System.Data;
 using System.Net.Http;
+using System.Security.Claims;
 
 namespace FaceApp2.services
 {
@@ -169,7 +171,6 @@ namespace FaceApp2.services
 
         }
 
-
         public async Task<AuthenticationResult> AuthenticationService(string login, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
         {
 
@@ -258,6 +259,9 @@ namespace FaceApp2.services
         }
         public async Task<Client> GetClientByIdAsync(Guid guidId) 
         {
+            Console.WriteLine("Метод GetClientByIdAsync вызван!");
+            _logger.LogInformation("Метод GetClientByIdAsync вызван!");
+
             using (var connection = new NpgsqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
@@ -282,11 +286,15 @@ namespace FaceApp2.services
                                 Age = reader.GetInt32(5),
                                 Role = reader.GetString(6)
                             };
+                            Console.WriteLine($"Объект {client} успешно получен Метод GetClientByIdAsync");
+                            _logger.LogInformation($"Объект {client} успешно получен Метод GetClientByIdAsync");
                             return client;
                         }
                         else
                         {
-                            return null; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
+                            _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
+                            return null; 
                         }
                     }
                 }
@@ -294,6 +302,9 @@ namespace FaceApp2.services
         }
         public async Task<UserPreferences> GetUserPreferencesByClientIdAsync(Guid guidId)
         {
+            Console.WriteLine("Метод GetUserPreferencesByClientIdAsync вызван!");
+            _logger.LogInformation("Метод GetUserPreferencesByClientIdAsync вызван!");
+
             using (var connection = new NpgsqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
@@ -323,16 +334,112 @@ namespace FaceApp2.services
                                 LastLoginDate = reader.GetDateTime(6),
                                 AccountStatus = reader.GetString(7)
                             };
+                            Console.WriteLine($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
+                            _logger.LogInformation($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
                             return userPreferences;
                         }
                         else
                         {
-                            return null; // Если нет совпадения @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
+                            _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
+                            return null; 
                         }
                     }
                 }
             }
         }
+
+        public async Task<ContainerForModels> GetFullDataAsync(ClaimsPrincipal user) // ПОКА НЕ ИСПОЛЬЗУЕТСЯ ДЛЯ ПОЛУЧЕНИЯ ПОЛНЫХ ДАННЫХ ПОЛЬЗОВАТЕЛЯ 
+        {
+            Console.WriteLine("Метод GetFullDataAsync вызван!");
+            _logger.LogInformation("Метод GetFullDataAsync вызван!");
+
+            var clientIdClaim = user.FindFirst("ClientId");
+            Guid clientId = Guid.Empty;
+
+            // если нал или не получилось присвоить 
+            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out clientId))
+            {
+                Console.WriteLine("Id не найден или неверный. Метод GetFullDataAsync");
+                _logger.LogInformation("Id не найден или неверный. Метод GetFullDataAsync");
+                return new ContainerForModels { ErrorMessage = "Id не найден или неверный" };
+            }
+
+            Client client = await GetClientByIdAsync(clientId);
+            UserPreferences userPreferences = await GetUserPreferencesByClientIdAsync(clientId);
+
+            if (client == null || userPreferences == null)
+            {
+                Console.WriteLine("Что то пошло не так. Метод GetFullDataAsync");
+                _logger.LogInformation("Что то пошло не так. Метод GetFullDataAsync");
+            }
+            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
+
+            return container;
+        }
+
+
+        public async Task<bool> IsPasswordStrongOrNot(string password) // Проверка пароля на валидацию
+        {
+            //Такую логику проверки пароля часто реализуют на клиентской части.
+            //чтобы сразу давать пользователю обратную связь о надежности пароля. Как это обычно делают?
+            // 1.Валидация в реальном времени(при вводе пароля).
+            // 2.Визуальная индикация(цвет, шкала сложности, подсказки).
+            // 3.Блокировка отправки формы, если пароль слабый.
+            // На бэкенде обязательно нужно дублировать проверку пароля на надежность, даже если она уже есть на фронтенде
+            // Клиентскую валидацию можно отключить (например, отправив запрос напрямую через curl/Postman). 
+
+            if (string.IsNullOrEmpty(password) || password.Length < 6 || password.Length > 12)
+                return false;
+
+            bool hasDigit = password.Any(char.IsDigit);
+            if (!hasDigit)
+                return false;
+
+            bool hasSpecialChar = password.Any(c => !char.IsLetterOrDigit(c));
+            bool hasUpper = password.Any(char.IsUpper);
+
+            if (hasSpecialChar || hasUpper)  // это просто проверяем ли Высокой ли сложности пароль
+                return true;
+
+            return true;   // а так, если он средний по сложности то возвращаем тоже true
+        }
+
+        public async Task  DeleteAccountService(string clientLogin)
+        {
+            if (string.IsNullOrEmpty(clientLogin))
+            {
+                _logger.LogError("Error: Login is not specified!");
+                throw new ArgumentException("Login cannot be null or empty.");
+            }
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+                    string query = "DELETE FROM dataofclients WHERE login = @login";
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@login", clientLogin);
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected == 0)
+                        {
+                            _logger.LogWarning($"User {clientLogin} not found");
+                            throw new InvalidOperationException("User not found.");
+                        }
+                    }
+                }
+                _logger.LogInformation($"User deleted: {clientLogin}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"An error occurred while deleting user: {clientLogin}.");
+                throw; // Перебрасываем исключение наверх, чтобы контроллер мог его обработать в блоке трай кэтч
+            }
+        }
+
 
         /////// дальше идет вся логика для сброса пароля/////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -341,7 +448,7 @@ namespace FaceApp2.services
         {
             // Добавьте CancellationToken для отмены операций (например, если пользователь закрыл страницу):
 
-            if (!string.IsNullOrEmpty(login)) 
+            if (!string.IsNullOrEmpty(login))
             {
                 string code = await _sendCodeOnMale.GenerateAndCacheCode(login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
                 bool isSent = await _sendCodeOnMale.SendCodeByEmail(login, code); // Отправляем код на почту login
@@ -360,12 +467,6 @@ namespace FaceApp2.services
 
             return false;
         }
-
-
-
-
-
-
 
         //[HttpPost]
         public async Task<bool> CallServiceSendCodeOnMaleService2(string login, string? userInputCode = null)
@@ -402,7 +503,7 @@ namespace FaceApp2.services
         }
 
         //[HttpPost]
-        public async Task<bool> ResetPasswordService(string login, string? newPassword = null, string? codeFromUser = null) 
+        public async Task<bool> ResetPasswordService(string login, string? newPassword = null, string? codeFromUser = null)
         {
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";
             // Вариант (лучший): Внедрять строку подключения через IOptions (рекомендуемый способ в ASP.NET Core)
@@ -426,7 +527,7 @@ namespace FaceApp2.services
                     return false; // "Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
                 }
             }
-           
+
 
             var result2 = await CallServiceSendCodeOnMaleService2(login, codeFromUser);  // тут проверяем код на валидность 
             if (result2 == false)
@@ -501,76 +602,5 @@ namespace FaceApp2.services
             // warn - операцию выполняли, но она сильно больше потребовала ресурсов. 
             // И потом напишем код, пропускающий в elasticsearch все логи, кроме debug, пользовватели много клацают, и все эти оги не ососбо нужны нам 
         }
-
-       
-        public async Task<bool> IsPasswordStrongOrNot(string password) // Проверка пароля на валидацию
-        {
-            //Такую логику проверки пароля часто реализуют на клиентской части.
-            //чтобы сразу давать пользователю обратную связь о надежности пароля. Как это обычно делают?
-            // 1.Валидация в реальном времени(при вводе пароля).
-            // 2.Визуальная индикация(цвет, шкала сложности, подсказки).
-            // 3.Блокировка отправки формы, если пароль слабый.
-            // На бэкенде обязательно нужно дублировать проверку пароля на надежность, даже если она уже есть на фронтенде
-            // Клиентскую валидацию можно отключить (например, отправив запрос напрямую через curl/Postman). 
-
-            if (string.IsNullOrEmpty(password) || password.Length < 6 || password.Length > 12)
-                return false;
-
-            bool hasDigit = password.Any(char.IsDigit);
-            if (!hasDigit)
-                return false;
-
-            bool hasSpecialChar = password.Any(c => !char.IsLetterOrDigit(c));
-            bool hasUpper = password.Any(char.IsUpper);
-
-            if (hasSpecialChar || hasUpper)  // это просто проверяем ли Высокой ли сложности пароль
-                return true;
-
-            return true;   // а так, если он средний по сложности то возвращаем тоже true
-        }
-
-        public async Task<bool> DeleteAccountService(string clientLogin)
-        {
-            if (string.IsNullOrEmpty(clientLogin))
-            {
-                Console.WriteLine("Ошибка: логин не указан!"); //@@@@@@@ЛОООООООООООООООГГ@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-                return false; 
-                //return View("~/Views/Exercises/MyIndex.cshtml");
-            }
-
-            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";
-
-            using (var connection = new NpgsqlConnection(_connectionString))
-            {
-                connection.Open();
-
-                //string currentUserLogin = HttpContext.Request.Query["Login"].ToString(); // но не HttpContext.Request.Form["Login"];
-
-                string query = "DELETE FROM DataOfClients WHERE login = @login";
-
-
-                using (var command = new NpgsqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@login", clientLogin);
-                    // Защита от SQL-инъекций (злоумышленник не сможет подменить логин на вредоносный код).
-                    // Корректная обработка строк (кавычки, спецсимволы, Unicode — всё работает).
-
-                    int rowsAffected = command.ExecuteNonQuery(); // Вот это критически важно! И должно быть после верхней строки( которая command.Parameters.)
-
-                    if (rowsAffected > 0)
-                    {
-                        Console.WriteLine($"Удален пользователь: {clientLogin}");
-                        return true;
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Пользователь {clientLogin} не найден");
-                        return false;
-                    }
-                    
-                }
-            }
-        }
-        
     }
 }

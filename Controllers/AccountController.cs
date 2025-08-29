@@ -102,29 +102,7 @@ namespace FaceApp2.Controllers
                 // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
                 // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
 
-                Console.WriteLine("Зарегался и Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-
-                if (container.Client.Role == "User")               
-                {
-                    // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
-                    return RedirectToAction("LoginAsUser", "Account");
-                }
-
-                else if (container.Client.Role == "Admin")
-                {
-
-                    return RedirectToAction("LoginAsAdmin", "Account");
-                }
-                else if (container.Client.Role == "Moderator")
-                {
-                    return RedirectToAction("LoginAsModerator", "Account");
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Походу не правильная роль ";
-                    return RedirectToAction("Authentication", "Account");
-                }
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
             else
             {
@@ -287,31 +265,10 @@ namespace FaceApp2.Controllers
                    // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
-               
 
-                Console.WriteLine("Зашел"); //""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+                // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
 
-
-                if (authenticationResult.Role == "User")                 // Определяем куда перенаправить пользователя в зависимости от роли
-                {
-                    // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
-                    return RedirectToAction("LoginAsUser", "Account");
-                }
-
-                else if (authenticationResult.Role == "Admin")
-                {
-
-                    return RedirectToAction("LoginAsAdmin", "Account");
-                }
-                else if (authenticationResult.Role == "Moderator")
-                {
-                    return RedirectToAction("LoginAsModerator", "Account");
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Походу не правильная роль ";
-                    return RedirectToAction("Authentication", "Account");
-                }
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
             else
             {
@@ -331,7 +288,7 @@ namespace FaceApp2.Controllers
                 // HTTP-редиректы предназначены для перенаправления браузера на новый URL, и сложные объекты не могут быть сериализованы в параметры URL напрямую.
 
                 
-                //Лооооооог@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
+                
             }
         }
 
@@ -342,99 +299,132 @@ namespace FaceApp2.Controllers
         // Браузер сохраняет этот cookie. При каждом новом запросе к нашему сайту он автоматически отправляет этот cookie обратно на сервер. middleware перехватывает входящий запрос,
         // считывает cookie, расшифровывает его и восстанавливает объект ClaimsPrincipal
 
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> LoginAsAdmin()  
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> LoginGoOnProfile()  
         {
-            Console.WriteLine("Метод LoginAsAdmin вызван!");
-            _logger.LogInformation("Метод LoginAsAdmin вызван!");
+            Console.WriteLine("Метод LoginGoOnProfile вызван!");
+            _logger.LogInformation("Метод LoginGoOnProfile вызван!");
 
-            var clientIdClaim = User.FindFirst("ClientId"); 
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId)) 
+            var clientIdClaim = User.FindFirst("ClientId");
+            Guid clientId = Guid.Empty;
+
+            // если нал или не получилось присвоить 
+            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out clientId)) 
             {
-                Console.WriteLine("Id не найден или неверный. Метод LoginAsAdmin");
-                _logger.LogInformation("Id не найден или неверный. Метод LoginAsAdmin");
+                Console.WriteLine("Id не найден или неверный. Метод LoginGoOnProfile");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginGoOnProfile");
                 return RedirectToAction("Authentication", "Account");
             }
 
-            // так уже не делаем if (!Guid.TryParse(TempData["ClientId"]?.ToString(), out Guid clientId)) {....}
+           
             Client client = await _accountService.GetClientByIdAsync(clientId);
             UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
             if (client == null || userPreferences == null)
             {
-                Console.WriteLine("Что то пошло не так. Метод LoginAsAdmin");
-                _logger.LogInformation("Что то пошло не так. Метод LoginAsAdmin");
+                Console.WriteLine("Что то пошло не так. Метод LoginGoOnProfile");
+                _logger.LogInformation("Что то пошло не так. Метод LoginGoOnProfile");
 
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
             ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
 
-            return View("~/Views/Profiles/AdminProfile.cshtml", container);
+            if (client.Role == "Admin")
+                return View("~/Views/Profiles/AdminProfile.cshtml", container);
 
-            // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
-        }
+            else if (client.Role == "Moderator")
+                return View("~/Views/Profiles/ModeratorProfile.cshtml", container);
 
-        [Authorize(Roles = "Moderator")]
-        public async Task<IActionResult> LoginAsModerator()
-        {
-            Console.WriteLine("Метод LoginAsModerator вызван!");
-            _logger.LogInformation("Метод LoginAsModerator вызван!");
+            else if (client.Role == "User")
+                return View("~/Views/Profiles/UserProfile.cshtml", container);
 
-            var clientIdClaim = User.FindFirst("ClientId");
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+            else
             {
-                Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
-                _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
+                Console.WriteLine("Не правильная роль. Метод LoginGoOnProfile");
+                _logger.LogInformation("Не правильная роль. Метод LoginGoOnProfile");
                 return RedirectToAction("Authentication", "Account");
             }
 
-            Client client = await _accountService.GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
-            if (client == null || userPreferences == null)
+        }
+
+       
+
+        [HttpPost]
+        public async Task<IActionResult> LogOut()
+        {
+            Console.WriteLine("Метод LogOut вызван!");
+            _logger.LogInformation("Метод LogOut вызван!");
+
+            // Получаем логин текущего пользователя из Claims 
+            var userLoginClaim = User.FindFirst(ClaimTypes.Name);
+
+            if (userLoginClaim != null)
             {
-                Console.WriteLine("Что то пошло не так. Метод LoginAsModerator");
-                _logger.LogInformation("Что то пошло не так. Метод LoginAsModerator");
+                await HttpContext.SignOutAsync("Cookies");
+            }
 
+            return RedirectToAction("OnMyIndex", "Home");
+            // Логаут — это действие, которое изменяет состояние пользователя на сервере (вы удаляете его аутентификационные данные) поэтому RedirectToAction и поэтому [HttpPost]
+            // При изменении данных на сервере стоит делать редирект, чтобы избежать повторной отправки формы при обновлении страницы.
+            // Использование RedirectToAction() после POST-запроса — это реализация стандартного паттерна Post-Redirect-Get (PRG).
+            // Браузер отправляет новый GET-запрос на указанный в редиректе адрес. Если обновить страницу, то просто она перезагрузится, так как get. 
+
+            //return View("~/Views/Exercises/MyIndex.cshtml");
+            // ЭТО РАНЬШЕ БЫЛО HttpContext.Session.Clear();
+            //Response.Cookies.Delete(".AspNetCore.Session"); //.AspNetCore.Session стандартное название сессионной куки.
+        }
+
+        // Удаление клиента
+        [HttpPost]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            _logger.LogInformation("Метод DeleteAccount вызван!");
+
+            string loginToDelete = User.FindFirst(ClaimTypes.Name)?.Value;
+
+            if (string.IsNullOrEmpty(loginToDelete))
+            {
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
 
-            return View("~/Views/Profiles/ModeratorProfile.cshtml", container);
-            // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
-        }
-
-        [Authorize(Roles = "User")]
-        public async Task<IActionResult> LoginAsUser()
-        {
-            Console.WriteLine("Метод LoginAsUser вызван!");
-            _logger.LogInformation("Метод LoginAsUser вызван!");
-
-            var clientIdClaim = User.FindFirst("ClientId");
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+            try
             {
-                Console.WriteLine("Id не найден или неверный. Метод LoginAsUser");
-                _logger.LogInformation("Id не найден или неверный. Метод LoginAsUser");
-                return RedirectToAction("Authentication", "Account");
-            }
+                // Вызываем сервис, который не возвращает ничего
+                await _accountService.DeleteAccountService(loginToDelete);
 
-            Client client = await _accountService.GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
-
-            if (client == null || userPreferences == null)
-            {
-                Console.WriteLine("Что то пошло не так. Метод LoginAsUser");
-                _logger.LogInformation("Что то пошло не так. Метод LoginAsUser");
+                // Если метод завершился без ошибок, разлогиниваем пользователя
                 await HttpContext.SignOutAsync("Cookies");
-                return RedirectToAction("Authentication", "Account");
+                return RedirectToAction("OnMyIndex", "Home");
             }
-            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
-
-            return View("~/Views/Profiles/UserProfile.cshtml", container);
-            // а почему нет элс типо нет такого id@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Login to delete account was null or empty.");
+                // Обрабатываем конкретный тип исключения
+                TempData["ErrorMessage"] = "Ошибка в данных для удаления.";
+                return RedirectToAction("Error", "Home");
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogError(ex, "User to delete was not found.");
+                // Обрабатываем другой тип исключения
+                TempData["ErrorMessage"] = "Не удалось найти пользователя для удаления.";
+                return RedirectToAction("Error", "Home");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                // Обрабатываем все остальные исключения
+                TempData["ErrorMessage"] = "Произошла непредвиденная ошибка. Попробуйте снова.";
+                return RedirectToAction("Error", "Home");
+            }
         }
+
+
+
 
         [HttpGet]   //  Этот метод получился не обязательным, я просто настроил Паттерн Post-Redirect-Get, и кнопка "Назад" и в браузере и моя работает норм.
         public async Task<IActionResult> GoOnProfile() // ПРОСТО ПРОВЕРЯЕМ, ПОЛУЧИТСЯ ЛИ ЗАЙТИ НА ПРОФИЛЬ БЕЗ ЛОГИНА И ПАРОЛЯ. 
@@ -572,71 +562,7 @@ namespace FaceApp2.Controllers
 
         }
 
-        [HttpPost] 
-        public async Task<IActionResult> LogOut() 
-        {
-            await HttpContext.SignOutAsync("Cookies");
-
-
-            return RedirectToAction("OnMyIndex", "Home");
-            // Логаут — это действие, которое изменяет состояние пользователя на сервере (вы удаляете его аутентификационные данные) поэтому RedirectToAction и поэтому [HttpPost]
-            // При изменении данных на сервере стоит делать редирект, чтобы избежать повторной отправки формы при обновлении страницы.
-            // Использование RedirectToAction() после POST-запроса — это реализация стандартного паттерна Post-Redirect-Get (PRG).
-            // Браузер отправляет новый GET-запрос на указанный в редиректе адрес. Если обновить страницу, то просто она перезагрузится, так как get. 
-
-            ///////////////@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛОООООООООООООООООООГГГГГГГГГГГГГГГГГ
-
-            //return View("~/Views/Exercises/MyIndex.cshtml");
-            // ЭТО РАНЬШЕ БЫЛО HttpContext.Session.Clear();
-            //Response.Cookies.Delete(".AspNetCore.Session"); //.AspNetCore.Session стандартное название сессионной куки.
-
-        }
-
-        // Удаление клиента
-        [HttpPost]
-        public async Task<IActionResult> DeleteAccount()
-        {
-            string loginToDelete = null;
-
-            // Получаем логин текущего пользователя из Claims для сравнения
-            var userLoginClaim = User.FindFirst(ClaimTypes.Name);
-         
-
-            // Берём логин только из Claims. Т.к. в таком случае передавать логин в форме не безопасно. В форму можно любой логин ввести и удалить чужой аккаунт.
-            // Но админ должен мочь удалить чужой аккаунт, поэтому ему логин передаем через форму.
-
-            if (userLoginClaim != null)
-            {
-                loginToDelete = userLoginClaim?.Value;
-            }
-
-            if (string.IsNullOrEmpty(loginToDelete))
-            {
-                // Если логин не удалось определить, выходим
-                await HttpContext.SignOutAsync("Cookies");
-                return RedirectToAction("Authentication", "Account");
-
-            }
-
-            bool deleteResult = await _accountService.DeleteAccountService(loginToDelete);
-
-            if (deleteResult)
-            {
-                // После удаления своего аккаунта, пользователю нужно разлогиниться
-                await HttpContext.SignOutAsync("Cookies");
-
-                return RedirectToAction("OnMyIndex", "Home");
-            }
-            else
-            {
-                // В случае ошибки
-                return View("Error");
-            }
-        }
-
-       
-
-       
+        
     }
 
 

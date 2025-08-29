@@ -33,6 +33,9 @@ namespace FaceApp2.Controllers
    
     public class VideoController : Controller
     {
+        private readonly AccountService _accountService;
+        private readonly ILogger<VideoController> _logger;
+
         public List<string> urls = new List<string>();
         public List<string> videoPaths = new List<string>();
         
@@ -43,10 +46,11 @@ namespace FaceApp2.Controllers
         public string url2 = "https://drive.google.com/uc?export=download&id=15EMbHhn3F4xIu_1x2JwbAfTKEjTk7OfS";
         public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
 
-        private readonly ILogger<VideoController> _logger;
-        public VideoController(ILogger<VideoController> logger)
+       
+        public VideoController(ILogger<VideoController> logger, AccountService accountService)
         {
-            _logger = logger;
+            this._logger = logger;
+            this._accountService = accountService;
 
             urls.Add(url);
             urls.Add(url2);
@@ -117,7 +121,7 @@ namespace FaceApp2.Controllers
         }
 
         //КНОПКИ НА ГЛАВНОЙ
-        public IActionResult OnVideos()          // ОСТАВИТЬ ТУТ
+        public async Task<IActionResult> OnVideos()          // ОСТАВИТЬ ТУТ
         {
             int counter = 1;
             foreach (var thisurl in urls)
@@ -125,6 +129,17 @@ namespace FaceApp2.Controllers
                 videoPaths.Add($"/MyVideos/video{counter}.mp4");
                 counter++;
             }
+
+            var clientIdClaim = User.FindFirst("ClientId");
+            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+            {
+                Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
+                return RedirectToAction("Authentication", "Account");
+            }
+
+            Client client = await _accountService.GetClientByIdAsync(clientId);
+            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
             ViewData["VideoPaths"] = videoPaths;
             return View("~/Views/Exercises/Days.cshtml");
