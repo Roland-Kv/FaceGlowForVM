@@ -140,9 +140,10 @@ namespace FaceApp2.Controllers
 
             Client client = await _accountService.GetClientByIdAsync(clientId);
             UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
 
-            ViewData["VideoPaths"] = videoPaths;
-            return View("~/Views/Exercises/Days.cshtml");
+            ViewData["VideoPaths"] = videoPaths;              // а почему мы видео передаем через ViewData, а не через модель?
+            return View("~/Views/Exercises/Days.cshtml", container);
         }
 
 
