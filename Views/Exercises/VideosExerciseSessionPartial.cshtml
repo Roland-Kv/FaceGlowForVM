@@ -63,6 +63,13 @@
                 ← Назад
             </button>
 
+            <button x-show="currentExerciseIndex = exercises.length - 1"
+                    x-on:click="prevExercise()"
+                    class="btn btn-secondary"
+                    style="padding: 10px 20px; font-size: 16px;">
+                 Завершить тренировку
+            </button>
+
         </div>
 
         
