@@ -79,7 +79,7 @@ namespace FaceApp2.services
         }
 
         // меняет последний пройденный день
-        public async Task<bool> OneMoreDay(Guid ClientId)
+        public async Task<bool> OneMoreDayService(Guid ClientId)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
             _logger.LogInformation($"Метод OneMoreDay вызван");
@@ -126,7 +126,7 @@ namespace FaceApp2.services
            
         }
 
-        public async Task<bool> SetDefoultDay(Guid ClientId)
+        public async Task<bool> SetDefoultDayService(Guid ClientId)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
             _logger.LogInformation($"Метод OneMoreDay вызван");
@@ -174,14 +174,14 @@ namespace FaceApp2.services
         }
 
         //  меняет последний просмотренный видoc
-        public async Task<bool> WatchedAnotherVideo(string login)
+        public async Task<bool> WatchedAnotherVideoService(string login)
         {
             return false;
         }
 
 
         // меняет язык приложения
-        public async Task<bool> ChangeLanguage(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
+        public async Task<bool> ChangeLanguageService(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
         {
             Console.WriteLine($"Метод ChangeLanguage вызван");
             _logger.LogInformation($"Метод ChangeLanguage вызван");
@@ -231,7 +231,7 @@ namespace FaceApp2.services
 
 
         //  меняет дату последнего входа
-        public async Task<bool> LastLoginDate(Guid ClientId)
+        public async Task<bool> LastLoginDateService(Guid ClientId)
         {
             Console.WriteLine($"Метод LastLoginDate вызван");
             _logger.LogInformation($"Метод LastLoginDate вызван");
@@ -279,7 +279,7 @@ namespace FaceApp2.services
         }
 
         // меняет настройки уведомлений
-        public async Task<bool> Notifications(Guid ClientId)
+        public async Task<bool> NotificationsService(Guid ClientId)
         {
             Console.WriteLine($"Метод Notifications вызван");
             _logger.LogInformation($"Метод Notifications вызван");
@@ -329,13 +329,13 @@ namespace FaceApp2.services
         }
 
         //  меняет тему обоев 
-        public async Task<bool> ChangeScreenTheme(Guid ClientId)
+        public async Task<bool> ChangeScreenThemeService(Guid ClientId)
         {
             string MethodName = "ChangeScreenTheme";
             string columnName = "theme";
             string value1 = "light";
             string value2 = "dark";
-            bool isDone = await UpdateSomePreference(ClientId, MethodName, columnName, value1, value2);
+            bool isDone = await UpdateSomePreferenceService(ClientId, MethodName, columnName, value1, value2);
             if (isDone) 
                 return true;
             else
@@ -343,20 +343,20 @@ namespace FaceApp2.services
         }
 
         //  меняет статус аккаунта
-        public async Task<bool> ChangeAccountStatus(Guid ClientId)
+        public async Task<bool> ChangeAccountStatusService(Guid ClientId)
         {
             string MethodName = "ChangeAccountStatus";
             string columnName = "account_status";
             string value1 = "active";
             string value2 = "not active";
-            bool isDone = await UpdateSomePreference(ClientId, MethodName, columnName, value1, value2);
+            bool isDone = await UpdateSomePreferenceService(ClientId, MethodName, columnName, value1, value2);
             if (isDone)
                 return true;
             else
                 return false;
         }
 
-        public async Task<bool> UpdateSomePreference(Guid ClientId, string MethodName, string columnName, string value1, string value2)
+        public async Task<bool> UpdateSomePreferenceService(Guid ClientId, string MethodName, string columnName, string value1, string value2)
         {
             Console.WriteLine($"Метод {MethodName} вызван");
             _logger.LogInformation($"Метод {MethodName} вызван");

@@ -5,14 +5,13 @@
 @using FaceApp2.Models
 @model ContainerForModels
 
+
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
-        
-        <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
-        <button type="submit">Назад</button>
-    </form> *@
-    <button type="button" onclick="history.back()">Назад</button>
+    <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
+        <button type="submit">Назад на профиль Главная кнопка </button>
+    </form>
+
 </div>
 
 <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">

@@ -18,31 +18,31 @@ namespace FaceApp2.Controllers
         }
 
         ///////////////////////////////////////////////////////////////СДЕЛАЙ ИХ ВСЕ АСИНГОМ 
-        public IActionResult OnMyIndex()
+        public async Task<IActionResult> OnMyIndex()
         {
             return View("~/Views/Exercises/MyIndex.cshtml");
         }
-        public IActionResult OnAboutUs()
+        public async Task<IActionResult> OnAboutUs()
         {
             return View("~/Views/AboutUs.cshtml");
         }
 
-        public IActionResult OnServices()
+        public async Task<IActionResult> OnServices()
         {
             return View("~/Views/Services.cshtml");
         }
 
-        public IActionResult OnRegistration()
+        public async Task<IActionResult> OnRegistration()
         {
             return View("~/Views/Registration.cshtml");
         }
 
-        public IActionResult OnAuthentication()
+        public async Task<IActionResult> OnAuthentication()
         {
             return View("~/Views/Authentication.cshtml");
         }
 
-        public IActionResult OnSettings()  // это уже в профиле пользователя
+        public async Task<IActionResult> OnSettings()  // это уже в профиле пользователя
         {
             return View("~/Views/Profiles/Settings.cshtml");
         }
@@ -50,11 +50,11 @@ namespace FaceApp2.Controllers
 
         // Затестим функционал
 
-        public async Task<IActionResult> OneMoreDayTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> OneMoreDay()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.OneMoreDay(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.OneMoreDayService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {
@@ -66,11 +66,11 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> SetDefoultDayTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> SetDefoultDay()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.SetDefoultDay(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.SetDefoultDayService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {
@@ -82,11 +82,11 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> ChangeLanguageTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeLanguage()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.ChangeLanguage(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeLanguageService(Guid.Parse(clientIdClaim.Value));
             if (result == true)
             {
                 return View("~/Views/Profiles/Settings.cshtml");
@@ -97,19 +97,19 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> LastLoginDateTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> LastLoginDate()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.LastLoginDate(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.LastLoginDateService(Guid.Parse(clientIdClaim.Value));
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
-        public async Task<IActionResult> NotificationsTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> Notifications()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.Notifications(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.NotificationsService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {
@@ -123,11 +123,11 @@ namespace FaceApp2.Controllers
             
         }
 
-        public async Task<IActionResult> ChangeScreenThemeTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeScreenTheme()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.ChangeScreenTheme(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeScreenThemeService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {
@@ -139,11 +139,11 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> ChangeAccountStatusTest()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeAccountStatus()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.ChangeAccountStatus(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeAccountStatusService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {
