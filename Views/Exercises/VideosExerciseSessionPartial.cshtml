@@ -63,16 +63,15 @@
                 ← Назад
             </button>
 
-            <button x-show="currentExerciseIndex == exercises.length - 1"
-                    x-on:click="prevExercise()"
-                    class="btn btn-secondary"
-                    style="padding: 10px 20px; font-size: 16px;">
-                 Завершить тренировку
-            </button>
+            <form method="post" action="@Url.Action("OneMoreDayTest", "Home")">
+                <button x-show="currentExerciseIndex == exercises.length - 1"
+                        style="padding: 10px 20px; font-size: 16px;">
+                    Завершить тренировку
+                </button>
+            </form>
+            
 
         </div>
-
-        
 
     </div>
      

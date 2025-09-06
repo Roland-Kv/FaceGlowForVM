@@ -20,7 +20,7 @@
     </div>
 }
 
-<form method="post" action="@Url.Action("LogOut")">
+<form method="post" action="@Url.Action("LogOut", "Account")">
     <input type="hidden" id="Login" name="Login" value="@Model.Client.Login" />
     <button type="submit">LogOut </button>
 </form>
