@@ -58,7 +58,7 @@ namespace FaceApp2.Controllers
 
             if (result == true)
             {
-                return View("~/Views/Profiles/Settings.cshtml");
+                return RedirectToAction("OnVideos", "Video");
             }
             else 
             {
