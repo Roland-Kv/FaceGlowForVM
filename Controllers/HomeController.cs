@@ -66,7 +66,7 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> SetDefoultDay()  // это уже в профиле пользователя
+        public async Task<IActionResult> SetDefoultDay()  
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
