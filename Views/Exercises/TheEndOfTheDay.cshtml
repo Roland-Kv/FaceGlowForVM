@@ -4,7 +4,7 @@
 
 
 <form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
-    <input type="hidden" name="dayNumber" :value="@Model" />
+    <input type="hidden" name="dayNumber" value="@Model" />
     <button x-show="currentExerciseIndex == exercises.length - 1"
             class="btn btn-secondary"
             style="padding: 10px 20px; font-size: 16px;">
