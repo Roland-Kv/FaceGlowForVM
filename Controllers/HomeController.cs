@@ -47,14 +47,21 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
+        
+
+        public async Task<IActionResult> OnTheEndOfTheDay()  // это уже в профиле пользователя
+        {
+            return View("~/Views/Exercises/TheEndOfTheDay.cshtml");
+        }
+
 
         // Затестим функционал
 
-        public async Task<IActionResult> OneMoreDay()  // это уже в профиле пользователя
+        public async Task<IActionResult> PlusOneMoreDay()  // это уже в профиле пользователя
         {
             var clientIdClaim = User.FindFirst("ClientId");
 
-            bool result = await _userPreferencesService.OneMoreDayService(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.PlusOneMoreDayService(Guid.Parse(clientIdClaim.Value));
 
             if (result == true)
             {

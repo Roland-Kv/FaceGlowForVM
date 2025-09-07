@@ -79,7 +79,7 @@ namespace FaceApp2.services
         }
 
         // меняет последний пройденный день
-        public async Task<bool> OneMoreDayService(Guid ClientId)
+        public async Task<bool> PlusOneMoreDayService(Guid ClientId)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
             _logger.LogInformation($"Метод OneMoreDay вызван");

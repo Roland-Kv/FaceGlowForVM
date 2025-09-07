@@ -1,0 +1,13 @@
+﻿
+
+<h2>День пройден: @Model.DayId</h2>
+<p>День пройден: @Model.DayId</p>
+
+
+<form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
+    <button x-show="currentExerciseIndex == exercises.length - 1"
+            class="btn btn-secondary"
+            style="padding: 10px 20px; font-size: 16px;">
+        Далее
+    </button>
+</form>
