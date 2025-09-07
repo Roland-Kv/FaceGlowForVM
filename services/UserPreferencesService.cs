@@ -83,7 +83,7 @@ namespace FaceApp2.services
         {
             Console.WriteLine($"Метод PlusOneMoreDayService вызван");
             _logger.LogInformation($"Метод PlusOneMoreDayService вызван");
-            Console.WriteLine($"dayNumber: {dayNumber}");
+            Console.WriteLine($"Передалось число: {dayNumber}, метод PlusOneMoreDayService");
 
             string userpreferences = "userpreferences"; // Tables name
 
