@@ -94,7 +94,7 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE userpreferences SET last_completed_day = " +
                                    "CASE " +
-                                   "WHEN @dayNumber = last_completed_day THEN @dayNumber + 1" +
+                                   "WHEN @dayNumber = last_completed_day THEN @dayNumber + 1 " +
                                    "ELSE last_completed_day " +
                                    "END " +
                                    "WHERE client_id = @client_id";
