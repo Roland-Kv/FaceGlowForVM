@@ -24,10 +24,10 @@ namespace FaceApp2.services
         // МЕТОДЫ, КОТОРЫЕ МЕНЯЮТ ЧТО -ТО В БАЗЕ ДАННЫХ
 
         // 0 меняет последний пройденный день
-        public async Task<bool> SetDefoultValues(Guid ClientId)
+        public async Task<bool> SetDefoultValuesService(Guid ClientId) 
         {
-            Console.WriteLine($"Метод SetDefoultValues вызван");
-            _logger.LogInformation($"Метод SetDefoultValues вызван");
+            Console.WriteLine($"Метод SetDefoultValuesService вызван");
+            _logger.LogInformation($"Метод SetDefoultValuesService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
 
@@ -64,14 +64,14 @@ namespace FaceApp2.services
 
                     if (rowsAffected > 0)
                     {
-                        Console.WriteLine($"Запись в таблице {userpreferences} создана. Метод SetDefoultValues");
-                        _logger.LogInformation($"Запись в таблице {userpreferences} создана. Метод SetDefoultValues");
+                        Console.WriteLine($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
+                        _logger.LogInformation($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
                         return true;
                     }
                     else
                     {
-                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValues"); 
-                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValues");
+                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService"); 
+                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService");
                         return false;
                     }
                 }
@@ -81,8 +81,8 @@ namespace FaceApp2.services
         // меняет последний пройденный день
         public async Task<bool> PlusOneMoreDayService(Guid ClientId, int dayNumber)
         {
-            Console.WriteLine($"Метод OneMoreDay вызван");
-            _logger.LogInformation($"Метод OneMoreDay вызван");
+            Console.WriteLine($"Метод PlusOneMoreDayService вызван");
+            _logger.LogInformation($"Метод PlusOneMoreDayService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
 
@@ -123,8 +123,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка в методе OneMoreDay: {ex}");
-                _logger.LogWarning($"Ошибка в методе OneMoreDay: {ex}");
+                Console.WriteLine($"Ошибка в методе PlusOneMoreDayService: {ex}");
+                _logger.LogWarning($"Ошибка в методе PlusOneMoreDayService: {ex}");
                 return false;
             }
            
@@ -132,8 +132,8 @@ namespace FaceApp2.services
 
         public async Task<bool> SetDefoultDayService(Guid ClientId)
         {
-            Console.WriteLine($"Метод OneMoreDay вызван");
-            _logger.LogInformation($"Метод OneMoreDay вызван");
+            Console.WriteLine($"Метод SetDefoultDayService вызван");
+            _logger.LogInformation($"Метод SetDefoultDayService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
 
@@ -171,8 +171,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка в методе OneMoreDay: {ex}");
-                _logger.LogWarning($"Ошибка в методе OneMoreDay: {ex}");
+                Console.WriteLine($"Ошибка в методе SetDefoultDayService: {ex}");
+                _logger.LogWarning($"Ошибка в методе SetDefoultDayService: {ex}");
                 return false;
             }
 
@@ -188,8 +188,8 @@ namespace FaceApp2.services
         // меняет язык приложения. Здесь языков может быть несколько, поэтому в этом методе свой запрос
         public async Task<bool> ChangeLanguageService(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
         {
-            Console.WriteLine($"Метод ChangeLanguage вызван");
-            _logger.LogInformation($"Метод ChangeLanguage вызван");
+            Console.WriteLine($"Метод ChangeLanguageService вызван");
+            _logger.LogInformation($"Метод ChangeLanguageService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
             try
@@ -228,8 +228,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка в методе ChangeLanguage: {ex}");
-                _logger.LogWarning($"Ошибка в методе ChangeLanguage: {ex}");
+                Console.WriteLine($"Ошибка в методе ChangeLanguageService: {ex}");
+                _logger.LogWarning($"Ошибка в методе ChangeLanguageService: {ex}");
                 return false;
             }
         }
@@ -238,8 +238,8 @@ namespace FaceApp2.services
         //  меняет дату последнего входа
         public async Task<bool> LastLoginDateService(Guid ClientId)
         {
-            Console.WriteLine($"Метод LastLoginDate вызван");
-            _logger.LogInformation($"Метод LastLoginDate вызван");
+            Console.WriteLine($"Метод LastLoginDateService вызван");
+            _logger.LogInformation($"Метод LastLoginDateService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
             try
@@ -276,8 +276,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка в методе LastLoginDate: {ex}");
-                _logger.LogWarning($"Ошибка в методе LastLoginDate: {ex}");
+                Console.WriteLine($"Ошибка в методе LastLoginDateService: {ex}");
+                _logger.LogWarning($"Ошибка в методе LastLoginDateService: {ex}");
                 return false;
             }
             
@@ -286,8 +286,8 @@ namespace FaceApp2.services
         // меняет настройки уведомлений.Здесь булевое значение, поэтому в этом методе свой запрос
         public async Task<bool> NotificationsService(Guid ClientId)
         {
-            Console.WriteLine($"Метод Notifications вызван");
-            _logger.LogInformation($"Метод Notifications вызван");
+            Console.WriteLine($"Метод NotificationsService вызван");
+            _logger.LogInformation($"Метод NotificationsService вызван");
 
             string userpreferences = "userpreferences"; // Tables name
             try
@@ -327,8 +327,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка в методе Notifications: {ex}");
-                _logger.LogWarning($"Ошибка в методе Notifications: {ex}");
+                Console.WriteLine($"Ошибка в методе NotificationsService: {ex}");
+                _logger.LogWarning($"Ошибка в методе NotificationsService: {ex}");
                 return false;
             }
         }
@@ -336,7 +336,7 @@ namespace FaceApp2.services
         //  меняет тему обоев 
         public async Task<bool> ChangeScreenThemeService(Guid ClientId)
         {
-            string MethodName = "ChangeScreenTheme";
+            string MethodName = "ChangeScreenThemeService";
             string columnName = "theme";
             string value1 = "light";
             string value2 = "dark";
@@ -350,7 +350,7 @@ namespace FaceApp2.services
         //  меняет статус аккаунта
         public async Task<bool> ChangeAccountStatusService(Guid ClientId)
         {
-            string MethodName = "ChangeAccountStatus";
+            string MethodName = "ChangeAccountStatusService";
             string columnName = "account_status";
             string value1 = "active";
             string value2 = "not active";
@@ -407,8 +407,8 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Ошибка при обработке методом UpdateSomePreference, данных из метода {MethodName}: {ex}");
-                _logger.LogWarning($"Ошибка при обработке методом UpdateSomePreference, данных из метода {MethodName}: {ex}");
+                Console.WriteLine($"Ошибка при обработке методом UpdateSomePreferenceService, данных из метода {MethodName}: {ex}");
+                _logger.LogWarning($"Ошибка при обработке методом UpdateSomePreferenceService, данных из метода {MethodName}: {ex}");
                 return false;
             }
             
