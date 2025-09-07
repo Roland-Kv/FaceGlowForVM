@@ -102,7 +102,7 @@ namespace FaceApp2.services
                     using (var command = new NpgsqlCommand(query, connection))
                     {
                         command.Parameters.AddWithValue("@client_id", ClientId);
-                        command.Parameters.AddWithValue("@new_day", dayNumber);
+                        command.Parameters.AddWithValue("@dayNumber", dayNumber);
 
                         int rowsAffected = await command.ExecuteNonQueryAsync();
 
