@@ -1,10 +1,10 @@
-﻿
-
-<h2>День пройден</h2>
-<p>День пройден</p>
+﻿@model int
+<h2>Тренировка завершена!</h2>
+<p>Вы завершили день: <strong>@Model</strong></p>
 
 
 <form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
+    <input type="hidden" name="dayNumber" :value="@Model" />
     <button x-show="currentExerciseIndex == exercises.length - 1"
             class="btn btn-secondary"
             style="padding: 10px 20px; font-size: 16px;">

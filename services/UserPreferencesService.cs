@@ -79,7 +79,7 @@ namespace FaceApp2.services
         }
 
         // меняет последний пройденный день
-        public async Task<bool> PlusOneMoreDayService(Guid ClientId)
+        public async Task<bool> PlusOneMoreDayService(Guid ClientId, int dayNumber)
         {
             Console.WriteLine($"Метод OneMoreDay вызван");
             _logger.LogInformation($"Метод OneMoreDay вызван");
@@ -90,15 +90,19 @@ namespace FaceApp2.services
             {
                 using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    int actualDay = 0;
-
                     await connection.OpenAsync();
 
-                    string query = "UPDATE userpreferences SET last_completed_day = last_completed_day + 1 WHERE client_id = @client_id";
+                    string query = $"UPDATE userpreferences SET last_completed_day = " +
+                                   "CASE " +
+                                   "WHEN @new_day > last_completed_day THEN @new_day " +
+                                   "ELSE last_completed_day " +
+                                   "END " +
+                                   "WHERE client_id = @client_id";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
                         command.Parameters.AddWithValue("@client_id", ClientId);
+                        command.Parameters.AddWithValue("@new_day", dayNumber);
 
                         int rowsAffected = await command.ExecuteNonQueryAsync();
 
@@ -141,6 +145,7 @@ namespace FaceApp2.services
 
                     await connection.OpenAsync();
 
+
                     string query = "UPDATE userpreferences SET last_completed_day = 0 WHERE client_id = @client_id";
 
                     using (var command = new NpgsqlCommand(query, connection))
@@ -180,7 +185,7 @@ namespace FaceApp2.services
         }
 
 
-        // меняет язык приложения
+        // меняет язык приложения. Здесь языков может быть несколько, поэтому в этом методе свой запрос
         public async Task<bool> ChangeLanguageService(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
         {
             Console.WriteLine($"Метод ChangeLanguage вызван");
@@ -278,7 +283,7 @@ namespace FaceApp2.services
             
         }
 
-        // меняет настройки уведомлений
+        // меняет настройки уведомлений.Здесь булевое значение, поэтому в этом методе свой запрос
         public async Task<bool> NotificationsService(Guid ClientId)
         {
             Console.WriteLine($"Метод Notifications вызван");

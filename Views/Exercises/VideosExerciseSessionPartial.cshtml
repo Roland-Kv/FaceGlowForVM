@@ -64,6 +64,7 @@
             </button>
 
             <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")">
+                <input type="hidden" name="dayNumber" :value="dayId" />
                 <button x-show="currentExerciseIndex == exercises.length - 1"
                         class="btn btn-secondary"
                         style="padding: 10px 20px; font-size: 16px;">
