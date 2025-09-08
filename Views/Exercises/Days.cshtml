@@ -24,6 +24,7 @@
     </div>
     @* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
     @* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
+    @* HTML-код шкалы прогресса должень быть внутри <div id="app" x-data="daysList()">. так как альпин код по шлкале и отображении дней в методе function daysList()  *@
 
     <div id="daysListContainer" x-show="!exercisesLoaded">
         @for (int i = 1; i <= @Model.ContainerForModels.UserPreferences.LastCompletedDay; i++) // Предположим, у вас 6 дней
