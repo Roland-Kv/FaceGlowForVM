@@ -51,7 +51,7 @@
         document.addEventListener('alpine:init', function() { Alpine.data('exerciseSession', function(exercises, dayId) {
         return {
             exercises: exercises,     // Массив упражнений (без изменений). Вообще он из модели
-            dayId: dayId,             // ID дня (без изменений).              Вообще он из модели
+            dayId: dayId,             // ID дня (без изменений). Браузер сам сюда число подставляет, то есть айдишник кнопки дня которую ты нажал 
             currentExerciseIndex: 0,  // индекс текущего упражнения
             currentExercise: null,    // Текущее упражнение (без изменений)
             trainingStarted: false,   // ПОЛЕ: Флаг, указывающий начата ли тренировка. По умолчанию false - тренировка не начата
