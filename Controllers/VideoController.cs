@@ -142,8 +142,14 @@ namespace FaceApp2.Controllers
             UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
             ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
 
-            ViewData["VideoPaths"] = videoPaths;              // а почему мы видео передаем через ViewData, а не через модель?
-            return View("~/Views/Exercises/Days.cshtml", container);
+            DaysViewModel daysViewModel = new DaysViewModel
+            {
+                ContainerForModels = container,
+                VideoPaths = videoPaths
+            };
+
+            //ViewData["VideoPaths"] = videoPaths;              // а почему мы видео передаем через ViewData, а не через модель?
+            return View("~/Views/Exercises/Days.cshtml", daysViewModel);
         }
 
 
@@ -365,14 +371,7 @@ namespace FaceApp2.Controllers
             return PartialView("~/Views/Exercises/VideosExerciseSessionPartial.cshtml", model);
         }
 
-
-
-
-
     }
-
-
-   
 
 
 }
