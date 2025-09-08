@@ -14,6 +14,13 @@
 
 </div>
 
+<div style="width: 80%; background-color: green; border-radius: 5px; margin: 20px auto; overflow: hidden;">
+    <div x-bind:style="'width: ' + progressPercentage + '%; background-color: white; height: 20px; transition: width 0.5s ease-in-out;'">
+    </div>
+</div>
+@* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
+@* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
+
 <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
 
     <div id="daysListContainer" x-show="!exercisesLoaded">
@@ -168,6 +175,19 @@
             return {
                 exercisePartialContent: '',   // HTML-контент для блока упражнений (VideosExerciseSessionPartial.cshtml)
                 exercisesLoaded: false,       // Флаг: загружены ли упражнения для выбранного дня
+
+                        
+                totalDays: 30, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА
+                completedDays: @(Math.Max(0, Model.ContainerForModels.UserPreferences.LastCompletedDay - 1)), // Используем LastCompletedDay - 1
+                progressPercentage: 0,
+
+                init() {
+                    // Расчет процента завершения
+                    this.progressPercentage = (this.completedDays / this.totalDays) * 100;
+                    if (this.progressPercentage > 100) {
+                         this.progressPercentage = 100;
+                    }
+                },
 
                 // Загружает упражнения для выбранного дня через AJAX и вставляет частичное представление
                 loadDayExercises: async function(dayId) {
