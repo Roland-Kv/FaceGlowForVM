@@ -93,12 +93,20 @@ namespace FaceApp2.services
                 {
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET last_completed_day = " +
-                                   "CASE " +
-                                   "WHEN @dayNumber = last_completed_day THEN @dayNumber + 1 " +
-                                   "ELSE last_completed_day " +
-                                   "END " +
-                                   "WHERE client_id = @client_id";
+                    string query;
+                    if (dayNumber >= 30)
+                    {
+                        query = $"UPDATE userpreferences SET last_completed_day = 30 WHERE client_id = @client_id ";
+                    }
+                    else
+                    {
+                        query = $"UPDATE userpreferences SET last_completed_day = " +
+                                "CASE " +
+                                "WHEN @dayNumber = last_completed_day THEN @dayNumber + 1 " +
+                                "ELSE last_completed_day " +
+                                "END " +
+                                "WHERE client_id = @client_id";
+                    }
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
