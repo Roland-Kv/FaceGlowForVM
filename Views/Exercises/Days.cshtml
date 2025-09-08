@@ -14,14 +14,16 @@
 
 </div>
 
-<div style="width: 80%; background-color: green; border-radius: 5px; margin: 20px auto; overflow: hidden;">
-    <div x-bind:style="'width: ' + progressPercentage + '%; background-color: white; height: 20px; transition: width 0.5s ease-in-out;'">
-    </div>
-</div>
-@* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
-@* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
+
 
 <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
+
+    <div style="width: 80%; background-color: green; border-radius: 5px; margin: 20px auto; overflow: hidden;">
+        <div x-bind:style="'width: ' + progressPercentage + '%; background-color: white; height: 20px; transition: width 0.5s ease-in-out;'">
+        </div>
+    </div>
+    @* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
+    @* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
 
     <div id="daysListContainer" x-show="!exercisesLoaded">
         @for (int i = 1; i <= @Model.ContainerForModels.UserPreferences.LastCompletedDay; i++) // Предположим, у вас 6 дней
