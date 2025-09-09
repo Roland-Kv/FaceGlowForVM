@@ -32,7 +32,7 @@
     <div id="daysListContainer" x-show="!exercisesLoaded">
         @for (int i = 1; i <= @Model.ContainerForModels.UserPreferences.LastCompletedDay; i++) // Предположим, у вас 6 дней
         {
-            <div style="border:1px solid black; padding:10px; display:flex; justify-content:space-between; width:200px; font-family:Arial; align-items:center; margin-bottom: 10px;">
+            <div style="padding:10px; display:flex; justify-content:space-between; width:200px; font-family:Arial; align-items:center; margin-bottom: 10px;">
                 <div>
                     @* 1. Убрал <form>, так как AJAX-запросы будут отправляться JavaScript'ом. Т.к. когда <button> внутри <form>, то нажатие на кнопку отправляет форму на URL, указанный в атрибуте action.
                 2. Добавил type="button". Типо для <button> сделали type="button". Т.к. если кнопка не внутри тега <form>, то она ведет себя как type="submit". Тип явно указали.
@@ -47,8 +47,8 @@
                         <div>6 exercises</div> @* Количество упражнений может быть динамическим *@
                     </button>
                 </div>
-                @* Чекбокс пока без динамической логики, но уже с data-day-id *@
-                <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none">
+                @* Чекбокс пока без динамической логики, <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none"> но уже с data-day-id *@
+                @* border:1px solid black; это поставит рамку вокруг чего угодно, просто засунь в стайл *@
             </div>
         }
     </div>
