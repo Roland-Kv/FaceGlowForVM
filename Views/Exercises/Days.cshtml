@@ -183,10 +183,23 @@
                 exercisesLoaded: false,       // Флаг: загружены ли упражнения для выбранного дня
 
                         
-                totalDays: 30, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА
-                completedDays: @(Model.ContainerForModels.UserPreferences.LastCompletedDay == 1 ? Model.ContainerForModels.UserPreferences.LastCompletedDay - 0 : Math.Max(0, Model.ContainerForModels.UserPreferences.LastCompletedDay )),
-                // Если LastCompletedDay больше 1, вычитаем единицу, иначе - 0.
+                totalDays: 31, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА
+                completedDays:0
                 progressPercentage: 0,
+
+                init() {
+                    // ЛОГИКА ДЛЯ completedDays ПЕРЕНЕСЕНА СЮДА
+                    const lastCompletedDay = @Model.ContainerForModels.UserPreferences.LastCompletedDay;
+                    if (lastCompletedDay == 1) {
+                        this.completedDays = 0;
+                    } 
+                    else if (lastCompletedDay == 30){
+                        this.completedDays = this.lastCompletedDay - 1;
+                    } 
+                    else {
+                        this.completedDays = lastCompletedDay;
+                    }
+                },
 
                 init() {
                     // Расчет процента завершения
