@@ -184,7 +184,7 @@
 
                         
                 totalDays: 30, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА
-                completedDays: @(Model.ContainerForModels.UserPreferences.LastCompletedDay == 30 ? Model.ContainerForModels.UserPreferences.LastCompletedDay : Math.Max(0, Model.ContainerForModels.UserPreferences.LastCompletedDay - 1)),
+                completedDays: @(Model.ContainerForModels.UserPreferences.LastCompletedDay == 29 ? Model.ContainerForModels.UserPreferences.LastCompletedDay - 2 : Math.Max(0, Model.ContainerForModels.UserPreferences.LastCompletedDay - 1)),
                 // Если LastCompletedDay больше 1, вычитаем единицу, иначе - 0.
                 progressPercentage: 0,
 
