@@ -6,44 +6,49 @@
 <h1>Home page</h1>
 <p>Вы можете добавить сюда любой контент.</p>
 
-<div style="font-family: Arial; padding: 10px;">
+@* <div style="font-family: Arial; padding: 10px;">
     <label for="language-select">Выберите язык:</label>
     <select id="language-select" name="language">
         <option value="en">English</option>
         <option value="ru">Русский</option>
         <option value="es">Español</option>
     </select>
-</div>
+</div> *@
 
 Самый простой способ — использовать тег <select>. Это стандартный HTML-элемент
 
-<form method="get" action="@Url.Action("OnAboutUs", "Home")">
-    <button type="submit">Кнопка раздела 1 AboutUs</button>
-</form>
+@* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS.  *@
+    <div class="my-button-group">
+        <form method="get" action="@Url.Action("OnAboutUs", "Home")">
+            <button type="submit">Кнопка раздела 1 AboutUs</button>
+        </form>
 
-<form method="post" action="@Url.Action("OnServices", "Home")">
-    <button type="submit">Кнопка раздела 2 Services</button>
-</form>
+        <form method="post" action="@Url.Action("OnServices", "Home")">
+            <button type="submit">Кнопка раздела 2 Services</button>
+        </form>
 
-<form method="get" action="@Url.Action("OnRegistration", "Home")">
-    <button type="submit">Кнопка раздела 3 Registration </button>
-</form>
+        <form method="get" action="@Url.Action("OnRegistration", "Home")">
+            <button type="submit">Кнопка раздела 3 Registration </button>
+        </form>
 
-<form method="get" action="@Url.Action("OnAuthentication", "Home")">
-    <button type="submit">Кнопка раздела 4 Authentication</button>
-</form>
+        <form method="get" action="@Url.Action("OnAuthentication", "Home")">
+            <button type="submit">Кнопка раздела 4 Authentication</button>
+        </form>
 
-<form method="get" action="@Url.Action("OnVideos", "Video")">
-    <button type="submit">Видос чут чут смотрет </button>
-</form>
+        <form method="get" action="@Url.Action("OnVideos", "Video")">
+            <button type="submit">Видос чут чут смотрет </button>
+        </form>
 
-<form method="get" action="@Url.Action("OnArticles", "Video")">
-    <button type="submit">Articles </button>
-</form>
+        <form method="get" action="@Url.Action("OnArticles", "Video")">
+            <button type="submit">Articles </button>
+        </form>
 
-<form method="get" action="@Url.Action("GoOnProfile", "Account")">
-    <button type="submit">АдминПрофиль </button>
-</form>
+        <form method="get" action="@Url.Action("GoOnProfile", "Account")">
+            <button type="submit">АдминПрофиль </button>
+        </form>
+    </div>
+
+
 
 что сюда ставить, геты или посты???
 
