@@ -183,25 +183,25 @@
                 exercisesLoaded: false,       // Флаг: загружены ли упражнения для выбранного дня
 
                         
-                totalDays: 30, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА
+                totalDays: 30, // НОВЫЕ ТРИ ПЕРЕМЕННЫЕ ДЛЯ ШКАЛЫ ПРОГРЕССА 
                 completedDays: 0,
-                        init() {
-                        // Получаем значение из модели, которое указывает на следующий день
-                        const lastCompletedDayFromDb = @(Model.ContainerForModels.UserPreferences.LastCompletedDay);
+                init() {
+                // Получаем значение из модели, которое указывает на следующий день
+                const lastCompletedDayFromDb = @(Model.ContainerForModels.UserPreferences.LastCompletedDay);
 
-                        // Если из БД пришло 1, считаем, что пройдено 0 дней.
-                        if (lastCompletedDayFromDb === 1) {
-                            this.completedDays = 0;
-                        } else {
-                            // Во всех остальных случаях количество пройденных дней
-                            // равно значению из БД минус 1.
-                            this.completedDays = lastCompletedDayFromDb - 1;
-                        }
+                // Если из БД пришло 1, считаем, что пройдено 0 дней.
+                if (lastCompletedDayFromDb === 1) {
+                    this.completedDays = 0;
+                } else {
+                    // Во всех остальных случаях количество пройденных дней
+                    // равно значению из БД минус 1.
+                    this.completedDays = lastCompletedDayFromDb - 1;
+                }
 
-                        // Убедимся, что количество пройденных дней не превышает общее
-                        if (this.completedDays > this.totalDays) {
-                            this.completedDays = this.totalDays;
-                        }
+                // Убедимся, что количество пройденных дней не превышает общее
+                if (this.completedDays > this.totalDays) {
+                    this.completedDays = this.totalDays;
+                }
 
 
                 // Если LastCompletedDay больше 1, вычитаем единицу, иначе - 0.
