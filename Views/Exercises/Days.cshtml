@@ -193,7 +193,7 @@
                     if (lastCompletedDayFromDb === 1) {
                         this.completedDays = 0;
                     } else if (lastCompletedDayFromDb !== 1) {
-                        this.completedDays = this.lastCompletedDayFromDb -1 ; 
+                        this.completedDays = lastCompletedDayFromDb -1 ; 
                     } 
 
                     this.progressPercentage = (this.completedDays / this.totalDays) * 100;
