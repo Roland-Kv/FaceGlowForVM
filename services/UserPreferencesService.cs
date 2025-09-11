@@ -94,7 +94,7 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
                     string query;
-                    if (dayNumber >= 31)
+                    if (dayNumber >= 31) // 31 просто чтоб шкала прогресса доходила до конца, все равно в цикле вью она до 30 обрезается и больше 30 кнопок не покажет
                     {
                         query = $"UPDATE userpreferences SET last_completed_day = 31 WHERE client_id = @client_id ";
                     }

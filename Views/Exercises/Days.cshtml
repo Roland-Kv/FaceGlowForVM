@@ -15,8 +15,8 @@
 </div>
 
 
-@*это главный div и в нем слушатели событий, daysList, backToDays и updateFinalProgress(последний смотрит на 30 ли день нажато Завершить треню, и шкалу до 100% доводит *@
-<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()" x-on:day-30-completed.window="updateFinalProgress()"> 
+@*это главный div и в нем слушатели событий, daysList, backToDays  *@
+<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()"> 
 
     <div style="width: 80%; background-color: white; border-radius: 5px; margin: 20px auto; padding: 10px; border: 2px solid grey;">
         <div style="text-align: center; font-family: sans-serif; color: grey;">Прогресс</div>
@@ -178,22 +178,7 @@
                     });
                 }
             },
-            // НОВЫЙ МЕТОД: Специальная логика для завершения тренировки
-            endTraining: function(dayId) {
-                // Если это 30-й день, отправляем специальное событие
-                console.log('Текущий день:', dayId); // Добавьте эту строку
-                if (dayId === 30) {
-                    this.$dispatch('day-30-completed');
-                }
-                // Добавляем задержку в 500 миллисекунд перед отправкой формы
-                // Это дает время для срабатывания слушателя и визуального обновления шкалы
-                setTimeout(() => {
-                this.$refs.endForm.submit();
-                }, 1000);
-                        
-                // Отправляем форму на сервер
-                this.$refs.endForm.submit();
-            }
+            
 
         };
     });
@@ -212,7 +197,7 @@
 
                 init() {
                     const lastCompletedDayFromDb = @(Model.ContainerForModels.UserPreferences.LastCompletedDay);
-
+                    // Здесь максимум будет число 31, иначе шкала не будет работать 
                     if (lastCompletedDayFromDb === 1) {
                         this.completedDays = 0;
                     }   else if (lastCompletedDayFromDb !== 1) {
@@ -227,12 +212,8 @@
                     }
                 },
 
-                // НОВЫЙ МЕТОД: Обновляет прогресс после завершения 30-го дня когда мы нажимаем завершить тренировку на 30й день, поэтому надо еще и слушатель поставить. 
-                updateFinalProgress() {
-                    console.log('Событие day-30-completed получено. Обновляю прогресс...');
-                    this.completedDays = this.totalDays;
-                    this.progressPercentage = 100;
-                },
+               
+                
 
                 // Загружает упражнения для выбранного дня через AJAX и вставляет частичное представление
                 loadDayExercises: async function(dayId) {

@@ -63,11 +63,11 @@
                 ← Назад
             </button>
 
-            <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")" x-ref="endForm">
+            <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")"> @*x-ref="endForm"*@
                 <input type="hidden" name="dayNumber" :value="dayId" />
                 <button x-show="currentExerciseIndex == exercises.length - 1"
-                        x-on:click="endTraining(dayId)"
-                        type="button"
+                        @*x-on:click="endTraining(dayId)" *@
+                        @*type="button" *@
                         @*x-ref="endForm" создаёт ссылку на HTML-элемент, чтобы вы могли легко получить к нему доступ из вашего Alpine.js-компонента *@
                         @*type="button" если кнопка внутри тега <form> и у неё не указан тип, браузер считает её type="submit" и пытается отправить форму. *@
                         @*type="button"  чтобы отменить стандартное поведение отправки формы. при нажатии ничего не произойдёт, пока явно не вызовете отправку формы в JS-коде*@
