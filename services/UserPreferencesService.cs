@@ -94,9 +94,9 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
                     string query;
-                    if (dayNumber >= 30)
+                    if (dayNumber >= 31)
                     {
-                        query = $"UPDATE userpreferences SET last_completed_day = 30 WHERE client_id = @client_id ";
+                        query = $"UPDATE userpreferences SET last_completed_day = 31 WHERE client_id = @client_id ";
                     }
                     else
                     {
