@@ -15,8 +15,8 @@
 </div>
 
 
-
-<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
+@*это главный div и в нем слушатели событий, daysList, backToDays и updateFinalProgress(последний смотрит на 30 ли день нажато Завершить треню, и шкалу до 100% доводит *@
+<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()" x-on:day-30-completed.window="updateFinalProgress()"> 
 
     <div style="width: 80%; background-color: white; border-radius: 5px; margin: 20px auto; padding: 10px; border: 2px solid grey;">
         <div style="text-align: center; font-family: sans-serif; color: grey;">Прогресс</div>
@@ -202,6 +202,12 @@
                     if (this.progressPercentage > 100) {
                          this.progressPercentage = 100;
                     }
+                },
+
+                // НОВЫЙ МЕТОД: Обновляет прогресс после завершения 30-го дня когда мы нажимаем завершить тренировку на 30й день, поэтому надо еще и слушатель поставить. 
+                updateFinalProgress() {
+                    this.completedDays = this.totalDays;
+                    this.progressPercentage = 100;
                 },
 
                 // Загружает упражнения для выбранного дня через AJAX и вставляет частичное представление
