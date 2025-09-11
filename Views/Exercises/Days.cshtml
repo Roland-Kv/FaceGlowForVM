@@ -175,13 +175,12 @@
                 if (dayId === 30) {
                     this.$dispatch('day-30-completed');
                 }
-                        
-                // Отправляем форму на сервер
-                this.$refs.endForm.submit();
-
                 setTimeout(() => {
                 this.$refs.endForm.submit();
                 }, 500);
+                        
+                // Отправляем форму на сервер
+                this.$refs.endForm.submit();
             }
 
         };
