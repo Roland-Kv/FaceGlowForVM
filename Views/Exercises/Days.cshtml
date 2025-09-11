@@ -216,7 +216,7 @@
                     if (lastCompletedDayFromDb === 1) {
                         this.completedDays = 0;
                     }   else if (lastCompletedDayFromDb !== 1) {
-                        this.completedDays = lastCompletedDayFromDb; 
+                        this.completedDays = lastCompletedDayFromDb - 1; 
                     }  
                     // lastCompletedDayFromDb без this, так как тогда он бы относился к return, а переменная объявлена не в нутри return, а внутри  init()
                     // ведь const lastCompletedDayFromDb это локальная константа
