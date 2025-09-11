@@ -194,9 +194,7 @@
                         this.completedDays = 0;
                     } else if (lastCompletedDayFromDb !== 1) {
                         this.completedDays = this.lastCompletedDayFromDb -1 ; 
-                    } else if (lastCompletedDayFromDb !== 1) {
-                        this.completedDays = Math.max(0, lastCompletedDayFromDb - 1);
-                    }
+                    } 
 
                     this.progressPercentage = (this.completedDays / this.totalDays) * 100;
                     if (this.progressPercentage > 100) {
