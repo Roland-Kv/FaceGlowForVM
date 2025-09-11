@@ -178,6 +178,10 @@
                         
                 // Отправляем форму на сервер
                 this.$refs.endForm.submit();
+
+                setTimeout(() => {
+                this.$refs.endForm.submit();
+                }, 500);
             }
 
         };
