@@ -120,8 +120,14 @@
   <data name="Authentication" xml:space="preserve">
     <value>Authentication</value>
   </data>
+  <data name="CreateAprofile" xml:space="preserve">
+    <value>Create a profile </value>
+  </data>
   <data name="FirstName" xml:space="preserve">
     <value> FirstName</value>
+  </data>
+  <data name="HomePage" xml:space="preserve">
+    <value>Home page</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>LastName</value>
