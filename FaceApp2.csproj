@@ -31,12 +31,16 @@
     <Folder Include="wwwroot\MyVideos\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="Sources\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
 	<ItemGroup>
-		<EmbeddedResource Update="Sources\Resources.en.resx">
-			<Generator>PublicResXFileCodeGenerator</Generator>
-			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Sources\Resources.ru.resx">
+		<EmbeddedResource Update="Sources\Resources.resx">
 			<Generator>PublicResXFileCodeGenerator</Generator>
 			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
