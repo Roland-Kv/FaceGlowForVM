@@ -1,4 +1,7 @@
-﻿@using FaceApp2.Sources
+﻿@using FaceApp2.Sources 
+@*Такая тема: Чтоб ресурсный xml файл(resx) работал, надо не только порой создать его, но и добавить его название в в файл .csproj. По самому проекту ПКМ -> Выгрузить -> *@
+@*-> ПКМ по выгруженному проекту(который серым цветом стал обозначен -> Изменить файл проекта -> Внести инфу о новом (resx) файле*@
+@*Файл .csproj — это основной файл проекта. В нем перечислены все файлы исходного кода.  (.cs, .cshtml), файлы ресурсов (.resx) и другие элементы, которые входят в ваш проект.*@
 
 <!-- Кнопка для воспроизведения видео -->
 {
@@ -18,15 +21,15 @@
         </form>
 
         <form method="post" action="@Url.Action("OnServices", "Home")">
-            <button type="submit">Кнопка раздела 2 Services</button>
+        <button type="submit">@Resources.Services</button>
         </form>
 
         <form method="get" action="@Url.Action("OnRegistration", "Home")">
-            <button type="submit">Кнопка раздела 3 Registration </button>
+        <button type="submit">@Resources.Registration </button>
         </form>
 
         <form method="get" action="@Url.Action("OnAuthentication", "Home")">
-            <button type="submit">Кнопка раздела 4 Authentication</button>
+        <button type="submit">@Resources.Authentication</button>
         </form>
 
         <form method="get" action="@Url.Action("OnVideos", "Video")">
