@@ -30,6 +30,8 @@ namespace FaceApp2
 
             builder.Services.AddMemoryCache(); // Добавляем MemoryCache
 
+            builder.Services.AddLocalization(options => options.ResourcesPath = "Sources"); // Добавляем локализацию и указываем папку с ресурсами
+
             // Регистрируем конфигурацию DatabaseSettingsService
             builder.Services.Configure<DatabaseSettingsService>(builder.Configuration.GetSection("ConnectionStrings")); // Секция из appsettings.json
             builder.Services.AddScoped<SendCodeOnMale>(); // Регистрируем генерацию кода. ASP.NET Core автоматически внедрит IMemoryCache в конструктор SendCodeOnMale
@@ -95,6 +97,8 @@ namespace FaceApp2
             
 
             var app = builder.Build();
+
+            app.UseRequestLocalization(); // Включаем локализацию
 
             // это пример Middleware. Это не кэш, а скорее "цепочка фильтров" для запросов. Middleware-глобально(все запросы). Атрибуты(Authorize)-конкретные контроллеры/методы
             // Запрос → Middleware 1 → Middleware 2 → Контроллер → Middleware 2 → Middleware 1 → Ответ. 
