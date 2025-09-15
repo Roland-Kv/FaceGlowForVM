@@ -70,7 +70,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на რეგისტრაცია.
+        ///   Ищет локализованную строку, похожую на Registration.
         /// </summary>
         public static string Registration {
             get {
