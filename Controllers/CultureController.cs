@@ -1,0 +1,47 @@
+﻿using FaceApp2.Models;
+using FaceApp2.services;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Npgsql;
+using System;
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
+
+namespace FaceApp2.Controllers
+{
+    // DI (Dependency Injection) внедрение зависимостей - мы нигде явно не создаем экземплекр контроллера, и не передаем ему параметры. ASP.NET Core делает это за нас
+  
+
+
+    
+    public class CultureController : Controller
+    {
+        private readonly ILogger<CultureController> _logger;
+        private readonly CultureService _cultureService;
+
+        public CultureController(ILogger<CultureController> logger, CultureService cultureService)
+        {
+            _logger = logger;
+            _cultureService = cultureService;
+        }
+
+        // не нужно явно писать HttpContext.Request.Form в контроллере, потому что ASP.NET Core делает это за вас.  Когда вы создаёте метод контроллера,
+        // ASP.NET Core автоматически ищет значение для параметра lan в теле запроса(в том числе и в форме). Это называется модель-связывание(model binding).
+        [HttpPost]
+        public IActionResult SetLanguage(string lan)
+        {
+            if (string.IsNullOrEmpty(lan))
+            {
+                // Вернуть ошибку или перенаправить на главную
+                return RedirectToAction("OnMyIndex", "Home");
+
+            }
+            _cultureService.SetLanguegeServece(lan);
+
+            return Redirect(Request.Headers["Referer"].ToString()); // перенаправляет пользователя обратно на ту же страницу, с которой он пришел
+        }
+    }
+}

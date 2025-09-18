@@ -20,34 +20,28 @@ namespace FaceApp2.services
         // IHttpContextAccessor — это способ получить данные из веб-запроса, а событие — это способ уведомить другие части приложения о том, что что-то произошло.
         // Это два разных инструмента для разных задач. то есть событие может реагировать на то, что пришло в IHttpContextAccessor это не взаимоисключающее
         // Это это принципиальное архитектурное решение - создать событие если надо, чтобы несколько методов реагировали на полученное из IHttpContextAccessor
+        // Но даже при IHttpContextAccessor контроллер нужем. Просто если HttpContext доступен в контроллере, это не означает, что его нужно передавать дальше.
+        // тТакой подход нужно применять со многими сервисами НО тем сервисам, которым действительно нужен доступ к данным из HTTP-запроса или
+        // которые должны что-то записать в HTTP-ответ (например, куки).
+        // Юзай IHttpContextAccessor когда надо записать что в куки получить инфу о пользователе из HTTP-контекста.
+        // Не юзай IHttpContextAccessor когда работа с БД, сендишь электронные письма.
+        // В контроллере можно использовать HttpContext.Request.Form, а в сервисе — IHttpContextAccessor. Эти два подхода не исключают друг друга.
+        // Контроллер использует HttpContext.Request.Form для получения. Сервис использует IHttpContextAccessor для доступа к контексту,(напр, чеб сохранить эти данные в куках).
+
+
+
+
         private IHttpContextAccessor _HttpContextAccessor;
         public CultureService(IHttpContextAccessor httpContextAccessor)
         {
             _HttpContextAccessor = httpContextAccessor;
         }
 
-        public void SetLanguege(string languege)
+        public void  SetLanguegeServece(string languege)
         {
             try
             {
-                /*if (string.IsNullOrEmpty(languege))
-                {
-                    languege = "en"; // по умолчанию английский
-                }
-                var supportedCultures = new[] { "en", "ru", "fr", "de", "es", "it", "zh", "ja" }; // поддерживаемые языки
-                if (!supportedCultures.Contains(languege))
-                {
-                    languege = "en"; // если пришел неподдерживаемый язык, ставим по умолчанию английский
-                }
-                var cultureInfo = new CultureInfo(languege);
-                CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
-                CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
-                // Устанавливаем куку с выбранным языком на 30 дней
-                _HttpContextAccessor.HttpContext.Response.Cookies.Append(
-                    "AppLang",
-                    languege,
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddDays(30) }
-                );*/
+               
 
                 var httpContext = _HttpContextAccessor.HttpContext;
                 // у IHttpContextAccessor есть доступ к HttpContext, который содержит информацию о текущем HTTP-запросе 
@@ -65,12 +59,22 @@ namespace FaceApp2.services
                     // return; просто прекращает выполнение метода без отправки ответа клиенту.
                 }
 
-                // Эта строка записывает куки с выбранным языком //////////////////////////////////////////////////////////
-                httpContext.Response.Cookies.Append( // а почмему тут не в сессию. Что это тут за куки такой?
+                //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную. Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
+                httpContext.Response.Cookies.Append( 
                     CookieRequestCultureProvider.DefaultCookieName,
                     CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(languege)),
                     new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
                 );
+                // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
+                // При следующем запросе браузер автоматически отправит эти куки обратно на сервер, включая в заголовки запроса новые куки.
+                // Middleware-компонент локализации ASP.NET Core перехватывает этот запрос, считывая установленные вами куки.
+                // На основе значения из куки (ru-RU или en-US) middleware автоматически устанавливает CurrentCulture и CurrentUICulture для потока этого запроса.
+                // И представления или контроллеры  автоматически загружают соответствующий .resx-файл для культуры. Но почему не сессии HttpContext.Session.SetString()
+                // Прсто HttpContext.Session.SetString() и httpContext.Response.Cookies.Append() — это разные вещи. А куки для языка норма подход.
+                // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
+                // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
+                // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
+
             }
             catch (Exception ex)
             {
