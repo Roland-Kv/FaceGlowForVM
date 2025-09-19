@@ -40,7 +40,7 @@ namespace FaceApp2
 
             builder.Services.AddHttpContextAccessor();  // теперь контейнер DI сможет найти и предоставить IHttpContextAccessor вашему CultureService
 
-            builder.Services.AddSingleton<CultureService>(); // Сервис для управления культурой (локализацией) приложения. Singleton, т.к. не хранит состояние на пользователя.
+            builder.Services.AddScoped<CultureService>(); // Сервис для управления культурой (локализацией) приложения. Singleton, т.к. не хранит состояние на пользователя.
 
             builder.Services.AddScoped<GenerateJWTtokenService>();
             // builder.Services.AddSingleton<GenerateJWTtokenService>(); если сервис не будет иметь состояния то быть синглтоном(Сервис не хранит данных между вызовами методов)
