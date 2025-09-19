@@ -14,9 +14,6 @@ namespace FaceApp2.Controllers
 {
     // DI (Dependency Injection) внедрение зависимостей - мы нигде явно не создаем экземплекр контроллера, и не передаем ему параметры. ASP.NET Core делает это за нас
   
-
-
-    
     public class CultureController : Controller
     {
         private readonly ILogger<CultureController> _logger;
@@ -31,15 +28,15 @@ namespace FaceApp2.Controllers
         // не нужно явно писать HttpContext.Request.Form в контроллере, потому что ASP.NET Core делает это за вас.  Когда вы создаёте метод контроллера,
         // ASP.NET Core автоматически ищет значение для параметра lan в теле запроса(в том числе и в форме). Это называется модель-связывание(model binding).
         [HttpPost]
-        public IActionResult SetLanguage(string lan)
+        public IActionResult SetLanguage(string language)
         {
-            if (string.IsNullOrEmpty(lan))
+            if (string.IsNullOrEmpty(language))
             {
                 // Вернуть ошибку или перенаправить на главную
                 return RedirectToAction("OnMyIndex", "Home");
 
             }
-            _cultureService.SetLanguegeServece(lan);
+            _cultureService.SetLanguegeServece(language);
 
             return Redirect(Request.Headers["Referer"].ToString()); // перенаправляет пользователя обратно на ту же страницу, с которой он пришел
         }

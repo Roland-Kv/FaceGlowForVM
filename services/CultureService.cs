@@ -40,7 +40,7 @@ namespace FaceApp2.services
             _scopeFactory = scopeFactory;
         }
 
-        public void  SetLanguegeServece(string languege)
+        public void  SetLanguegeServece(string language)
         {
 
             using (var scope = _scopeFactory.CreateScope()) // создаем новый скоуп - область видимости для текущего запроса
@@ -69,7 +69,7 @@ namespace FaceApp2.services
                     //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную. Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
                     httpContext.Response.Cookies.Append(
                         CookieRequestCultureProvider.DefaultCookieName,
-                        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(languege)),
+                        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
                         new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
                     );
                     // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
