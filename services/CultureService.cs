@@ -50,7 +50,6 @@ namespace FaceApp2.services
     public class CultureService 
     {
         
-
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public CultureService(IHttpContextAccessor httpContextAccessor)  // Внедряем только IServiceScopeFactory 
@@ -109,11 +108,6 @@ namespace FaceApp2.services
                 // Логируем ошибку, если нужно
                 Console.WriteLine($"Error setting language: {ex.Message}");
             }
-            /*using (var scope = _scopeFactory.CreateScope()) // создаем новый скоуп - область видимости для текущего запроса
-            {
-                
-            }*/
-            
         }
     }
 }
