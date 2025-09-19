@@ -54,7 +54,7 @@ namespace FaceApp2.services
 
         public CultureService(IHttpContextAccessor httpContextAccessor)  // Внедряем только IServiceScopeFactory 
         {
-            httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
+            _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
             //_scopeFactory = scopeFactory;
         }
 
