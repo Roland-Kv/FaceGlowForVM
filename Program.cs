@@ -6,12 +6,14 @@ using FaceApp2.wwwroot;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using OfficeOpenXml.FormulaParsing.LexicalAnalysis;
 using System;
+using System.Globalization;
 using System.Net;
 
 namespace FaceApp2
@@ -32,7 +34,27 @@ namespace FaceApp2
 
             builder.Services.AddLocalization(options => options.ResourcesPath = "Sources"); // Добавляем локализацию и указываем папку с ресурсами
 
+            // Настройка поддержки культур
+            builder.Services.Configure<RequestLocalizationOptions>(options =>
+            {
+                var supportedCultures = new[]
+                {
+                    new CultureInfo("en"),
+                    new CultureInfo("ru")
+                    // добавьте другие культуры по необходимости
+                };
 
+                options.DefaultRequestCulture = new RequestCulture("ru");
+                options.SupportedCultures = supportedCultures;
+                options.SupportedUICultures = supportedCultures;
+
+                options.RequestCultureProviders = new List<IRequestCultureProvider>
+                {
+                    new CookieRequestCultureProvider(),
+                    new QueryStringRequestCultureProvider(),
+                    new AcceptLanguageHeaderRequestCultureProvider()
+                };
+            });
 
             // Регистрируем конфигурацию DatabaseSettingsService
             builder.Services.Configure<DatabaseSettingsService>(builder.Configuration.GetSection("ConnectionStrings")); // Секция из appsettings.json
@@ -103,6 +125,9 @@ namespace FaceApp2
             
 
             var app = builder.Build();
+
+            // Добавьте middleware для локализации ДО других middleware
+            app.UseRequestLocalization(app.Services.GetService<IOptions<RequestLocalizationOptions>>()?.Value);
 
             app.UseRequestLocalization(); // Включаем локализацию
 

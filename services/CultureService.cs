@@ -73,10 +73,15 @@ namespace FaceApp2.services
                 {
                     try
                     {
+                        var culture = new CultureInfo(language);
+                        CultureInfo.DefaultThreadCurrentCulture = culture;
+                        CultureInfo.DefaultThreadCurrentUICulture = culture;
+
                         httpContext.Response.Cookies.Append(
                             CookieRequestCultureProvider.DefaultCookieName,
                             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
-                            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
+                            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1),
+                            IsEssential = true} // Важно для GDPR 
                         );
                         Console.WriteLine("Сервис отработал нормально");
                         //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную.
@@ -90,6 +95,8 @@ namespace FaceApp2.services
                         // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
                         // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
                         // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
+
+                        
                     }
                     catch (Exception ex)
                     {
