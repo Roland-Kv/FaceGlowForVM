@@ -18,6 +18,10 @@
     </select>
 </form> 
 
+<form asp-controller="Culture" asp-action="SetLanguage" method="post">
+    <input type="hidden" name="language" value="en-US" />
+    <button type="submit">English</button>
+</form>
 
 
 @* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS.  *@
