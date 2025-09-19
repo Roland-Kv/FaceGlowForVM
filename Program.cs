@@ -38,6 +38,8 @@ namespace FaceApp2
                                                           // Ведь IMemoryCache уже зарегистрирован в DI-контейнере по умолчанию. DI сделает это за тебя автоматически. 
             builder.Services.AddScoped<MyDatabaseService>(); //Регистрируем MyDatabaseService(если он зависит от конфигурации)  Или Transient/Singleton, в зависимости от логики
 
+            builder.Services.AddHttpContextAccessor();  // теперь контейнер DI сможет найти и предоставить IHttpContextAccessor вашему CultureService
+
             builder.Services.AddSingleton<CultureService>(); // Сервис для управления культурой (локализацией) приложения. Singleton, т.к. не хранит состояние на пользователя.
 
             builder.Services.AddScoped<GenerateJWTtokenService>();
