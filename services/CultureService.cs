@@ -40,7 +40,7 @@ namespace FaceApp2.services
             _scopeFactory = scopeFactory;
         }
 
-        public void  SetLanguegeServece(string language)
+        public void SetLanguageService(string language)
         {
 
             using (var scope = _scopeFactory.CreateScope()) // создаем новый скоуп - область видимости для текущего запроса

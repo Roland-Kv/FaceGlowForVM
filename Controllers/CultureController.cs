@@ -36,7 +36,7 @@ namespace FaceApp2.Controllers
                 return RedirectToAction("OnMyIndex", "Home");
 
             }
-            _cultureService.SetLanguegeServece(language);
+            _cultureService.SetLanguageService(language);
 
             return Redirect(Request.Headers["Referer"].ToString()); // перенаправляет пользователя обратно на ту же страницу, с которой он пришел
         }
