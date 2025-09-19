@@ -34,7 +34,9 @@ namespace FaceApp2
 
             builder.Services.AddLocalization(options => options.ResourcesPath = "Sources"); // Добавляем локализацию и указываем папку с ресурсами
 
-            // Настройка поддержки культур
+
+            // Хотя cookie для культуры устанавливается правильно, приложение не использует его автоматически для локализации.
+            // Поэтому надо настроить middleware для обработки культуры в ASP.NET Core. Щас сделаем настройку поддержки культур 
             builder.Services.Configure<RequestLocalizationOptions>(options =>
             {
                 var supportedCultures = new[]

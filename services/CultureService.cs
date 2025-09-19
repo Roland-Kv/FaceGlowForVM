@@ -73,6 +73,7 @@ namespace FaceApp2.services
                 {
                     try
                     {
+                        // Принудительно устанавливаем культуру для текущего потока
                         var culture = new CultureInfo(language);
                         CultureInfo.DefaultThreadCurrentCulture = culture;
                         CultureInfo.DefaultThreadCurrentUICulture = culture;

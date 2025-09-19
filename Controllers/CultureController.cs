@@ -30,6 +30,10 @@ namespace FaceApp2.Controllers
         [HttpPost]
         public IActionResult SetLanguage(string language)
         {
+            var currentCulture = CultureInfo.CurrentCulture.Name;
+            var currentUICulture = CultureInfo.CurrentUICulture.Name;
+            Console.WriteLine($"Current culture: {currentCulture}, UI culture: {currentUICulture}");
+
             if (string.IsNullOrEmpty(language))
             {
                 // Вернуть ошибку или перенаправить на главную
