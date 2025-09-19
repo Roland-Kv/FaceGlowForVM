@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 
 namespace FaceApp2.services
 {
-    public class CultureService
+    public class CultureService //зарегистрирован как Singleton
     {
         // в некоторые в классах-сервисах я просто передаю что то в их методы, а в некоторых классах-сервисах я создаю событие
         // Вызов метода — это прямой способ взаимодействия. Событие — это косвенный - когда нужно, чтобы несколько методов реагировали на одно и то же действие.
@@ -29,61 +29,67 @@ namespace FaceApp2.services
         // Контроллер использует HttpContext.Request.Form для получения. Сервис использует IHttpContextAccessor для доступа к контексту,(напр, чеб сохранить эти данные в куках).
 
 
-
-
-        private IHttpContextAccessor _HttpContextAccessor;
-        public CultureService(IHttpContextAccessor httpContextAccessor)
+        private readonly IServiceScopeFactory _scopeFactory; // не нужно регистрировать вручную в програмс. Он регистрируется автоматически
+        // Если напрямую внедрить Scoped-сервис в Singleton-сервис, возникнет проблема: Scoped-сервис не существует, когда Singleton создаётся.
+        // о сути, ваш Singleton "захватывает" экземпляр Scoped-сервиса, и этот экземпляр становится постоянным.
+        // Это значит, что Singleton-сервис сохраняет ссылку на один-единственный экземпляр. Поэтому надо юзать IServiceScopeFactory
+        // Поэтому не внедряйте Scoped-сервисы в Singleton-сервисы напрямую через конструктор, даже тот же IHttpContextAccessor
+        public CultureService(IServiceScopeFactory scopeFactory)  // Внедряем только IServiceScopeFactory 
         {
-            _HttpContextAccessor = httpContextAccessor;
+            
+            _scopeFactory = scopeFactory;
         }
 
         public void  SetLanguegeServece(string languege)
         {
-            try
-            {
-               
 
-                var httpContext = _HttpContextAccessor.HttpContext;
-                // у IHttpContextAccessor есть доступ к HttpContext, который содержит информацию о текущем HTTP-запросе 
-                if (httpContext == null)
+            using (var scope = _scopeFactory.CreateScope()) // создаем новый скоуп - область видимости для текущего запроса
+            {
+                try
                 {
-                    // Обработка случая, когда нет HTTP-контекста
-                    // это по сути  По сути, это "промолчать" и ничего не вернуть. но это и ошибку не словить при этом
-                    // мы не ловим здесь ошибку в классическом смысле(try-catch). Так как здесь мы ожидаем и обрабатываем некорректные данные
-                    // Ловить исключение (try-catch): Этот механизм предназначен для неожиданных сбоев, например, когда файл не найден или отсутствует подключение к базе данных.
-                    // Использование try-catch для валидации данных считается плохой практикой, потому что это делает код менее читаемым и производительным.
-                    // Но прийти может нал, если форму не выбрали, а кнопку Ок нажали. Но можно сделать Кнопку Ок, чтобы она не отправлялась без выбора/вписанного. И нал не придет
-                    return;
-                    // а если допустить вводить всё что угодно, то набо обрабатывать типо:  return BadRequest("Unsupported culture.");
-                    // return BadRequest("Unsupported culture."); отправляет клиенту ответ HTTP 400 Bad Request с сообщением об ошибке.
-                    // return; просто прекращает выполнение метода без отправки ответа клиенту.
+                    // Получаем IHttpContextAccessor из созданной области видимости
+                    var httpContextAccessor = scope.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
+                    var httpContext = httpContextAccessor.HttpContext;
+                    // у IHttpContextAccessor есть доступ к HttpContext, который содержит информацию о текущем HTTP-запросе 
+
+                    if (httpContext == null)
+                    {
+                        // Обработка случая, когда нет HTTP-контекста
+                        // это по сути  По сути, это "промолчать" и ничего не вернуть. но это и ошибку не словить при этом
+                        // мы не ловим здесь ошибку в классическом смысле(try-catch). Так как здесь мы ожидаем и обрабатываем некорректные данные
+                        // Ловить исключение (try-catch): Этот механизм предназначен для неожиданных сбоев, например, когда файл не найден или отсутствует подключение к базе данных.
+                        // Использование try-catch для валидации данных считается плохой практикой, потому что это делает код менее читаемым и производительным.
+                        // Но прийти может нал, если форму не выбрали, а кнопку Ок нажали. Но можно сделать Кнопку Ок, чтобы она не отправлялась без выбора/вписанного. И нал не придет
+                        return;
+                        // а если допустить вводить всё что угодно, то набо обрабатывать типо:  return BadRequest("Unsupported culture.");
+                        // return BadRequest("Unsupported culture."); отправляет клиенту ответ HTTP 400 Bad Request с сообщением об ошибке.
+                        // return; просто прекращает выполнение метода без отправки ответа клиенту.
+                    }
+
+                    //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную. Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
+                    httpContext.Response.Cookies.Append(
+                        CookieRequestCultureProvider.DefaultCookieName,
+                        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(languege)),
+                        new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
+                    );
+                    // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
+                    // При следующем запросе браузер автоматически отправит эти куки обратно на сервер, включая в заголовки запроса новые куки.
+                    // Middleware-компонент локализации ASP.NET Core перехватывает этот запрос, считывая установленные вами куки.
+                    // На основе значения из куки (ru-RU или en-US) middleware автоматически устанавливает CurrentCulture и CurrentUICulture для потока этого запроса.
+                    // И представления или контроллеры  автоматически загружают соответствующий .resx-файл для культуры. Но почему не сессии HttpContext.Session.SetString()
+                    // Прсто HttpContext.Session.SetString() и httpContext.Response.Cookies.Append() — это разные вещи. А куки для языка норма подход.
+                    // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
+                    // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
+                    // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
+
                 }
-
-                //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную. Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
-                httpContext.Response.Cookies.Append( 
-                    CookieRequestCultureProvider.DefaultCookieName,
-                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(languege)),
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
-                );
-                // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
-                // При следующем запросе браузер автоматически отправит эти куки обратно на сервер, включая в заголовки запроса новые куки.
-                // Middleware-компонент локализации ASP.NET Core перехватывает этот запрос, считывая установленные вами куки.
-                // На основе значения из куки (ru-RU или en-US) middleware автоматически устанавливает CurrentCulture и CurrentUICulture для потока этого запроса.
-                // И представления или контроллеры  автоматически загружают соответствующий .resx-файл для культуры. Но почему не сессии HttpContext.Session.SetString()
-                // Прсто HttpContext.Session.SetString() и httpContext.Response.Cookies.Append() — это разные вещи. А куки для языка норма подход.
-                // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
-                // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
-                // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
-
+                catch (Exception ex)
+                {
+                    // Логируем ошибку, если нужно
+                    Console.WriteLine($"Error setting language: {ex.Message}");
+                }
             }
-            catch (Exception ex)
-            {
-                // Логируем ошибку, если нужно
-                Console.WriteLine($"Error setting language: {ex.Message}");
-            }
+            
         }
-        
-
-        
     }
 }
