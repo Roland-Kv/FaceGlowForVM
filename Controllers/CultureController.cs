@@ -42,11 +42,11 @@ namespace FaceApp2.Controllers
 
             if (!string.IsNullOrEmpty(referer))
             {
+                Console.WriteLine("Контроллер отработал нормально");
                 return Redirect(referer);
             }
 
-            // return RedirectToAction("OnMyIndex", "Home");
-            return Content("что пустой что ли"); 
+            return RedirectToAction("OnMyIndex", "Home");
         }
     }
 }

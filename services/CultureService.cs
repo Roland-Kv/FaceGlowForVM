@@ -78,6 +78,7 @@ namespace FaceApp2.services
                             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
                             new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
                         );
+                        Console.WriteLine("Сервис отработал нормально");
                         //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную.
                         //Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
                         // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
