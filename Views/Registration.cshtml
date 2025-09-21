@@ -63,43 +63,11 @@
             <input type="number" id="Age" name="@Resources.Age" placeholder="@Resources.Age" required />
     </div>
     <div>
-        <button type="submit">@Resources.Age</button>
+        <button type="submit">@Resources.Create_an_account</button>
     </div>
 </form> 
 
-    <script> //ЭЭЭТО JavaScript КОД. ЕГО ПОКА НЕ ШАРЮ
-        // это js код, делающий кнопку не рабочей, пока поля пустые. Пусть будет тут, потом в отдельный js файл перенеси чтоб дублировать код не пришлось когда функционал
-        // егошний еще где то пригодится, с другой кнопкой
-        document.addEventListener('DOMContentLoaded', function () {
-            // Находим все обязательные поля и кнопку
-            const inputs = document.querySelectorAll('input[required]'); // Находит все поля с атрибутом required
-            const submitButton = document.getElementById('submitButton');
-
-            // Функция для проверки заполненности полей
-            function checkForm() 
-            {
-                for (let i = 0; i < inputs.length; i++) 
-                {
-                    if (!inputs[i].value.trim()) 
-                    {
-                        allFilled = false;
-                        break; // Прерываем цикл, если найдено пустое поле
-                    }
-                }
-
-                submitButton.disabled = !allFilled; //Включает или отключает кнопку в зависимости от заполненности полей.
-            }
-
-            // Добавляем обработчик события 'input' для каждого поля
-            inputs.forEach(function (input) {input.addEventListener('input', checkForm);});
-
-            // Проверяем форму при загрузке страницы
-            checkForm();
-        });
-    </script> 
-
-
-
+    
 
     <form method="get" action="@Url.Action("OnMyIndex")">
         <button type="submit">@Resources.Back</button>
