@@ -1,4 +1,5 @@
-﻿<h1>Registration</h1>
+﻿@using FaceApp2.Sources
+<h1>Registration</h1>
 <p>Вы можете добавить сюда любой контент.</p>
 
 @*ЗДЕСЬ ТОЛЬКО POST МЕТОД И РАБОТАЕТ, И ЭТОТ МЕТОД ProfileCreate ПОСЛЕ НАЖАТИЯ КНОПКИ "CОЗДАТЬ" ДЕЙСТВИТЕЛЬНО ОТРАБАТЫВАЕТ, И КЛАСС В ЛИСТ ДОБАВЛЯЕТСЯ Clients.Add(client); А НИЖНИЙ КОД ХЗ*@
@@ -39,30 +40,30 @@
         
     <div>
         <label for="FirstName">Имя:</label>
-            <input type="text" id="FirstName" name="FirstName" placeholder="Введите имя" required />
+            <input type="text" id="FirstName" name="@Resources.First_name" placeholder="@Resources.Enter_your_first_name" required /> 
     </div>
     <div>
         <label for="LastName">Фамилия:</label>
-            <input type="text" id="LastName" name="LastName" placeholder="Введите фамилию" required />
+            <input type="text" id="LastName" name="@Resources.Last_name" placeholder="@Resources.Enter_your_last_name" required />
     </div>
     <div>
         <label for="LastName">Логин:</label>
-            <input type="text" id="Login" name="Login" placeholder="Почта/номер телефона" required /> а здесь логин почему то это текст  type="text"
+            <input type="text" id="Email" name="@Resources.Email" placeholder="@Resources.Email" required />  @* здеь был type="text" почему то *@
     </div>
     <div>
         <label for="Pasword">Пароль:</label>
-            <input type="Password" id="Password" name="Password" placeholder="Придумайте пароль" required /> а здесь пароль type="Password
+            <input type="Password" id="Password" name="@Resources.Password" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
         </div>
     <div>
         <label for="PaswordRepeat">Повторите пароль:</label>
-            <input type="Password" id="PasswordRepeat" name="PasswordRepeat" placeholder="Повторите пароль" required />
+            <input type="Password" id="PasswordRepeat" name=@Resources.Repeat_password" placeholder="@Resources.Repeat_password" required />
     </div>
     <div>
         <label for="Age">Возраст:</label>
-            <input type="number" id="Age" name="Age" placeholder="Возраст" required />
+            <input type="number" id="Age" name="@Resources.Age" placeholder="@Resources.Age" required />
     </div>
     <div>
-        <button type="submit">Создать профиль</button>
+        <button type="submit">@Resources.Age</button>
     </div>
 </form> 
 
@@ -101,7 +102,7 @@
 
 
     <form method="get" action="@Url.Action("OnMyIndex")">
-    <button type="submit">Назад на главную</button>
+        <button type="submit">@Resources.Back</button>
 </form>
     В Razor (на стороне сервера) невозможно напрямую отключить кнопку на основе заполненности полей, 
     так как Razor — это серверная технология, и она не может динамически управлять поведением клиента (браузера) без использования JavaScript.
