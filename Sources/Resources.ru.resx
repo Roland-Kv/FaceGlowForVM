@@ -117,14 +117,53 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Age" xml:space="preserve">
+    <value>Возраст</value>
+  </data>
   <data name="Authentication" xml:space="preserve">
     <value>Аутентификация</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Create_an_account" xml:space="preserve">
+    <value>Создать аккаунт</value>
+  </data>
+  <data name="Create_a_password" xml:space="preserve">
+    <value>Придумайте пароль</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Почта</value>
+  </data>
+  <data name="Enter_your_age" xml:space="preserve">
+    <value>Введите возраст</value>
+  </data>
+  <data name="Enter_your_email" xml:space="preserve">
+    <value>Введите почту</value>
+  </data>
+  <data name="Enter_your_first_name" xml:space="preserve">
+    <value>Введите имя</value>
+  </data>
+  <data name="Enter_your_last_name" xml:space="preserve">
+    <value>Введите фамилию</value>
+  </data>
+  <data name="First_name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Last_name" xml:space="preserve">
+    <value>Фамилия</value>
   </data>
   <data name="login" xml:space="preserve">
     <value>Войти</value>
   </data>
+  <data name="Password" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
   <data name="Registration" xml:space="preserve">
     <value>Регистрация</value>
+  </data>
+  <data name="Repeat_password" xml:space="preserve">
+    <value>Повторите пароль</value>
   </data>
   <data name="Services" xml:space="preserve">
     <value>Сервисы</value>

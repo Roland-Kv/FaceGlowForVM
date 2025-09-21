@@ -61,11 +61,110 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Age.
+        /// </summary>
+        public static string Age {
+            get {
+                return ResourceManager.GetString("Age", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Authentication.
         /// </summary>
         public static string Authentication {
             get {
                 return ResourceManager.GetString("Authentication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Back.
+        /// </summary>
+        public static string Back {
+            get {
+                return ResourceManager.GetString("Back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Create a password.
+        /// </summary>
+        public static string Create_a_password {
+            get {
+                return ResourceManager.GetString("Create_a_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Create an account.
+        /// </summary>
+        public static string Create_an_account {
+            get {
+                return ResourceManager.GetString("Create_an_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Email.
+        /// </summary>
+        public static string Email {
+            get {
+                return ResourceManager.GetString("Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your age.
+        /// </summary>
+        public static string Enter_your_age {
+            get {
+                return ResourceManager.GetString("Enter_your_age", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your email.
+        /// </summary>
+        public static string Enter_your_email {
+            get {
+                return ResourceManager.GetString("Enter_your_email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your first name.
+        /// </summary>
+        public static string Enter_your_first_name {
+            get {
+                return ResourceManager.GetString("Enter_your_first_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your last name.
+        /// </summary>
+        public static string Enter_your_last_name {
+            get {
+                return ResourceManager.GetString("Enter_your_last_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на First name.
+        /// </summary>
+        public static string First_name {
+            get {
+                return ResourceManager.GetString("First_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Last name.
+        /// </summary>
+        public static string Last_name {
+            get {
+                return ResourceManager.GetString("Last_name", resourceCulture);
             }
         }
         
@@ -79,11 +178,29 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Password.
+        /// </summary>
+        public static string Password {
+            get {
+                return ResourceManager.GetString("Password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Registration.
         /// </summary>
         public static string Registration {
             get {
                 return ResourceManager.GetString("Registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Repeat password.
+        /// </summary>
+        public static string Repeat_password {
+            get {
+                return ResourceManager.GetString("Repeat_password", resourceCulture);
             }
         }
         
