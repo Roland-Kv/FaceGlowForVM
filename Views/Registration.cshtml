@@ -38,7 +38,10 @@
     <form method="post" action="@Url.Action("ProfileCreate", "Account")">
         @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) --> 
         
-    @* Он видимо в контроллере по айди элемента узнает, что откуда *@
+    @* Он видимо в контроллере по name элемента узнает, что откуда. name: Это уникальный идентификатор для поля формы, который будет использоваться на сервере*@
+    @* id: Этот атрибут нужен для JavaScript или для связывания <label> с полем. Серверу id не нужен для получения данных.*@
+    @* Это атрибут <label>. Он указывает, к какому полю формы относится данная метка, ссылаясь на его id.*@
+
     <div>
         <label for="FirstName">@Resources.First_name:</label>
             <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
@@ -52,8 +55,8 @@
             <input type="text" id="Email" name="Email" placeholder="@Resources.Email" required />  @* здеь был type="text" почему то *@
     </div>
     <div>
-        <label for="Pasword">@Resources.Password:</label>
-            <input type="Password" id="Password" name="Pasword" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
+        <label for="Password">@Resources.Password:</label>
+            <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
         </div>
     <div>
         <label for="RepeatPassword">@Resources.Repeat_password:</label>

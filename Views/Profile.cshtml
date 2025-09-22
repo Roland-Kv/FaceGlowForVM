@@ -6,12 +6,12 @@
 @using FaceApp2.Models
 @model Client
 
-<h1>Профиль пользователя @Model.Login</h1>
+<h1>Профиль пользователя @Model.Email</h1>
 <h1>Айди @Model.Id</h1>
 
 
 <form method="post" action="@Url.Action("LogOut")">
-    <input type="hidden" id="Login" name="Login" value="@Model.Login" />
+    <input type="hidden" id="Login" name="Login" value="@Model.Email" />
     <button type="submit">LogOut </button>
 </form>
 
@@ -19,7 +19,7 @@
 
 
 <form method="post" action="@Url.Action("DeleteAccount", "Account")">
-    <input type="hidden" id="Login" name="Login" value="@Model.Login" />
+    <input type="hidden" id="Login" name="Login" value="@Model.Email" />
     <button type="submit">DeleteInfoAboutAllClients </button>
 </form>
 
@@ -29,7 +29,7 @@
 <form method="post" action="@Url.Action("Griaz")">
     <div>
         <label for="LastName">Логин:</label>
-        <input type="text" id="Login" name="Login" value="@Model.Login" />
+        <input type="text" id="Login" name="Login" value="@Model.Email" />
     </div>
     <button type="submit">Сделать грязь</button>
 </form>
@@ -37,7 +37,7 @@ Cуть в том, что type="hidden"> Не отображается, как t
 Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
 
 <form asp-action="SecondMethod" method="post">
-    <input type="hidden" asp-for="Login" />  <!-- Скрытое поле -->
+    <input type="hidden" asp-for="Email" />  <!-- Скрытое поле -->
     <button type="submit">Отправить в SecondMethod</button>
 </form>
 

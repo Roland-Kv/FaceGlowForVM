@@ -8,7 +8,7 @@
 
 
 
-<h1>Профиль пользователя @Model.Client.Login</h1>
+<h1>Профиль пользователя @Model.Client.Email</h1>
 <h1>Айди @Model.Client.Id</h1>
 <h1>Айди @Model.UserPreferences.Theme</h1>
 <h1>Айди @Model.UserPreferences.Language</h1>
@@ -103,7 +103,7 @@ Cуть в том, что type="hidden"> Не отображается, как t
 Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
 
 <form asp-action="SecondMethod" method="post">
-    <input type="hidden" asp-for="Client.Login" />  <!-- Скрытое поле -->
+    <input type="hidden" asp-for="Client.Email" />  <!-- Скрытое поле -->
     <button type="submit">Отправить в SecondMethod</button>
 </form>
 

@@ -81,7 +81,7 @@ namespace FaceApp2.services
                     string checkLoginQuery = $"SELECT login FROM {dataOfClientsTable} WHERE login = @login";
                     using (var command = new NpgsqlCommand(checkLoginQuery, connection))
                     {
-                        command.Parameters.AddWithValue("@login", client.Login);
+                        command.Parameters.AddWithValue("@login", client.Email);
                         using (var reader = await command.ExecuteReaderAsync())
                         {
                             if (await reader.ReadAsync())
@@ -107,7 +107,7 @@ namespace FaceApp2.services
                                 insertClientCommand.Parameters.AddWithValue("@Id", client.Id);
                                 insertClientCommand.Parameters.AddWithValue("@firstName", client.FirstName);
                                 insertClientCommand.Parameters.AddWithValue("@lastName", client.LastName);
-                                insertClientCommand.Parameters.AddWithValue("@login", client.Login);
+                                insertClientCommand.Parameters.AddWithValue("@login", client.Email);
                                 insertClientCommand.Parameters.AddWithValue("@password", client.Password);
                                 insertClientCommand.Parameters.AddWithValue("@age", client.Age);
                                 insertClientCommand.Parameters.AddWithValue("@role", client.Role);
@@ -281,7 +281,7 @@ namespace FaceApp2.services
                                 Id = reader.GetGuid(0),
                                 FirstName = reader.GetString(1),
                                 LastName = reader.GetString(2),
-                                Login = reader.GetString(3),
+                                Email = reader.GetString(3),
                                 Password = reader.GetString(4),
                                 Age = reader.GetInt32(5),
                                 Role = reader.GetString(6)

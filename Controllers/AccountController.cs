@@ -32,85 +32,95 @@ namespace FaceApp2.Controllers
         [HttpPost]
         public async Task<IActionResult> ProfileCreate()   // вызываем ProfileCreateServices из сервиса AccountService
         {
-            
-            Client client = new Client();
-            UserPreferences userPreferences = new UserPreferences(); 
-
-            Console.WriteLine("Метод ProfileCreate вызван!");
-            _logger.LogInformation("Метод ProfileCreate вызван!"); 
-
-            // Подключение к Postgres (замени строку подключения на свою)
-            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
-            // Для работы с БД можно использовать EF Core и нативный драйвер(Npgsql, SqlClient и т.д.).
-            // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
-
-            // Заполнение данных клиента
-            client.FirstName = HttpContext.Request.Form["FirstName"];
-            client.LastName = HttpContext.Request.Form["LastName"];
-            client.Login = HttpContext.Request.Form["Email"];
-            client.Password = HttpContext.Request.Form["Password"];
-            client.PasswordRepeat = HttpContext.Request.Form["RepeatPassword"];
-            client.Age = int.Parse(HttpContext.Request.Form["Age"]);
-
-            bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
-            if (isStrongOr == false)
+            try
             {
-                TempData["ErrorMessage"] = "Слабый пароль.";
-                return View("~/Views/Registration.cshtml");
-                //return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
-            } // когда нужно вернуть произвольный текст, простое сообщение
+                Client client = new Client();
+                UserPreferences userPreferences = new UserPreferences();
 
-            userPreferences.Theme = "Light"; // по умолчанию
-            userPreferences.Language = "Ru"; // по умолчанию
-            userPreferences.NotificationsEnabled = true; // по умолчанию
-            userPreferences.LastCompletedDay = 1; // по умолчанию
-            userPreferences.LastLoginDate = DateTime.UtcNow; // по умолчанию
-            userPreferences.AccountStatus = "Active"; // по умолчанию
-            userPreferences.LastWatchedVideoId = null; // по умолчанию
+                Console.WriteLine("Метод ProfileCreate вызван!");
+                _logger.LogInformation("Метод ProfileCreate вызван!");
 
+                // Подключение к Postgres (замени строку подключения на свою)
+                //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
+                // Для работы с БД можно использовать EF Core и нативный драйвер(Npgsql, SqlClient и т.д.).
+                // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
 
+                // Заполнение данных клиента
+                client.FirstName = HttpContext.Request.Form["FirstName"];
+                client.LastName = HttpContext.Request.Form["LastName"];
+                client.Email = HttpContext.Request.Form["Email"];
+                client.Password = HttpContext.Request.Form["Password"];
+                client.PasswordRepeat = HttpContext.Request.Form["RepeatPassword"];
+                client.Age = int.Parse(HttpContext.Request.Form["Age"]);
 
-            var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
-            if (container.ErrorMessage != null) // Проверяем, есть ли сообщение об ошибке в контейнере
-            {
-                TempData["ErrorMessage"] = container.ErrorMessage;
-                return View("~/Views/Registration.cshtml");
-            }
-
-            if (container != null)
-            {
-                // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
-                // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
-               /* HttpContext.Session.SetString("UserId", client.Id.ToString());
-                HttpContext.Session.SetString("UserLogin", client.Login); 
-                HttpContext.Session.SetString("UserRole", client.Role);*/ 
-
-                // Создаем аутентификационные куки (обязательно и для [Authorize]). это не JWT
-                // JWT — это  (JSON Web Token), представляет собой строку в формате xxxxx.yyyyy.zzzzz, содержащую данные в JSON-формате.
-                // Кука в SignInAsync — это зашифрованные/бинарные данные, созданный ASP.NET Core. Её нельзя прочитать на клиенте(в отличие от JWT).
-                // JWT хранится	в Кука/LocalStorage/заголовок, а ASP.NET Cookie Auth хранится только в куке (HttpOnly)
-
-                var claims = new List<Claim>  
+                bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
+                if (isStrongOr == false)
                 {
-                   new Claim(ClaimTypes.Name, container.Client.Login), // Работают даже после перезагрузки страницы (в отличие от сессии)
-                   new Claim(ClaimTypes.Role, container.Client.Role), // Критически важно для Authorize(Roles)
-                   new Claim("ClientId", container.Client.Id.ToString())
-                };
-                await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
-                // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
-                // Смотри - возвращается вью профиля, вроде юзер в систему зашел, но данные сессии доступны только во время текущего взаимодействия (до закрытия браузера).
-                // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
-                // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
+                    Console.WriteLine($"Исключение в методе ProfileCreate: Слабый или пустой пароль");
+                    _logger.LogError($"Исключение в методе ProfileCreate: Слабый или пустой пароль");
+                    return View("~/Views/Registration.cshtml");
+                    //return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
+                } // когда нужно вернуть произвольный текст, простое сообщение
 
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                userPreferences.Theme = "Light"; // по умолчанию
+                userPreferences.Language = "Ru"; // по умолчанию
+                userPreferences.NotificationsEnabled = true; // по умолчанию
+                userPreferences.LastCompletedDay = 1; // по умолчанию
+                userPreferences.LastLoginDate = DateTime.UtcNow; // по умолчанию
+                userPreferences.AccountStatus = "Active"; // по умолчанию
+                userPreferences.LastWatchedVideoId = null; // по умолчанию
+
+
+
+                var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
+                if (container.ErrorMessage != null) // Проверяем, есть ли сообщение об ошибке в контейнере
+                {
+                    TempData["ErrorMessage"] = container.ErrorMessage;
+                    return View("~/Views/Registration.cshtml");
+                }
+
+                if (container != null)
+                {
+                    // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
+                    // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
+                    /* HttpContext.Session.SetString("UserId", client.Id.ToString());
+                     HttpContext.Session.SetString("UserLogin", client.Login); 
+                     HttpContext.Session.SetString("UserRole", client.Role);*/
+
+                    // Создаем аутентификационные куки (обязательно и для [Authorize]). это не JWT
+                    // JWT — это  (JSON Web Token), представляет собой строку в формате xxxxx.yyyyy.zzzzz, содержащую данные в JSON-формате.
+                    // Кука в SignInAsync — это зашифрованные/бинарные данные, созданный ASP.NET Core. Её нельзя прочитать на клиенте(в отличие от JWT).
+                    // JWT хранится	в Кука/LocalStorage/заголовок, а ASP.NET Cookie Auth хранится только в куке (HttpOnly)
+
+                    var claims = new List<Claim> 
+                    {
+                    new Claim(ClaimTypes.Name, container.Client.Email), // Работают даже после перезагрузки страницы (в отличие от сессии)
+                    new Claim(ClaimTypes.Role, container.Client.Role), // Критически важно для Authorize(Roles)
+                    new Claim("ClientId", container.Client.Id.ToString())
+                    };
+                    await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
+                    // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
+                    // Смотри - возвращается вью профиля, вроде юзер в систему зашел, но данные сессии доступны только во время текущего взаимодействия (до закрытия браузера).
+                    // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
+                    // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
+
+                    return RedirectToAction("LoginGoOnProfile", "Account");
+                }
+                else
+                {
+                    Console.WriteLine("Ошибка при создании профиля. Метод ProfileCreate");
+                    _logger.LogError("Ошибка при создании профиля. Метод ProfileCreate");
+                    return View("~/Views/Registration.cshtml");
+                }  // так как просто ASP.NET не может найти представление (View) "Registration" в ожидаемых местах.
+
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("Ошибка при создании профиля. Метод ProfileCreate");
-                _logger.LogError("Ошибка при создании профиля. Метод ProfileCreate");
+                Console.WriteLine($"Исключение в методе ProfileCreate: {ex.Message}");
+                _logger.LogError($"Исключение в методе ProfileCreate: {ex.Message}");
                 return View("~/Views/Registration.cshtml");
-            }  // так как просто ASP.NET не может найти представление (View) "Registration" в ожидаемых местах.
-
+            }
+            
             // Допустим, у сервера 4 потока, и 4 пользователя одновременно вызывают метод, и 5-й пользователь не может обработаться сразу — его запрос ждёт в очереди.
             // Если таких запросов много, сервер начинает лагать. Это и есть блокировка потока, если часть кода не асинг.  Как понять, есть ли блокировка?
             // при нагрузке сервер медленно отвечает, хотя CPU не загружен на 100%.  Добавь логи, Если между сообщениями большой промежуток, но CPU не загружен — возможно, есть синхронная блокировка.
@@ -239,7 +249,7 @@ namespace FaceApp2.Controllers
             Console.WriteLine("Метод Authentication вызван!");
             _logger.LogInformation("Метод Authentication вызван!");
 
-            string login = HttpContext.Request.Form["Login"];
+            string login = HttpContext.Request.Form["Email"];
             string password = HttpContext.Request.Form["Password"];
 
             AuthenticationResult authenticationResult = await _accountService.AuthenticationService(login, password);
@@ -498,7 +508,7 @@ namespace FaceApp2.Controllers
         public async Task<IActionResult> ResetPassword2()
         {
             Client client = new Client();
-            client.Login = HttpContext.Request.Form["Login"];
+            client.Email = HttpContext.Request.Form["Login"];
             string newPassword = HttpContext.Request.Form["NewPassorrd"];
             string codeFromUser = HttpContext.Request.Form["Еnter the code"];
 
@@ -522,9 +532,9 @@ namespace FaceApp2.Controllers
             bool result;
             bool result2;
             // пустые значения ловим тут в контроллере
-            if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Login)) // вдруг юзер что то не то введет// 
+            if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Email)) // вдруг юзер что то не то введет// 
             {
-                result = await _accountService.ResetPasswordService(client.Login); //UI как сделаю хз пока, поэтому пустьтут будет
+                result = await _accountService.ResetPasswordService(client.Email); //UI как сделаю хз пока, поэтому пустьтут будет
                 if (result == true)
                 {
                     okObjectResult = new OkObjectResult(true);
@@ -539,9 +549,9 @@ namespace FaceApp2.Controllers
                     //return Content("Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛЛЛЛЛЛЛЛЛЛЛЛОООООГГГГГ@@@@@@@@@@@@
                 }
             }
-            else if(!string.IsNullOrEmpty(newPassword) && !string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Login))
+            else if(!string.IsNullOrEmpty(newPassword) && !string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Email))
             {
-                result2 = await _accountService.ResetPasswordService(client.Login, newPassword, codeFromUser); //UI как сделаю хз пока, поэтому пустьтут будет
+                result2 = await _accountService.ResetPasswordService(client.Email, newPassword, codeFromUser); //UI как сделаю хз пока, поэтому пустьтут будет
                 if (result2 == true)
                 {
                     okObjectResult = new OkObjectResult(true);

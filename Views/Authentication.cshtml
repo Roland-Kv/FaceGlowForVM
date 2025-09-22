@@ -4,12 +4,12 @@
 <h1>@Resources.Authentication</h1>
 <form method="post" action="@Url.Action("Authentication", "Account")">
     <div>
-        <label for="LastName">@Resources.Email:</label>
+        <label for="Email">@Resources.Email:</label>
         <input type="text" id="Email" name="@Resources.Email" placeholder="@Resources.Email" />
     </div>
     <div>
-        <label for="Password">Пароль:</label>
-        <input type="Password" id="Password" name="@Resources.Password" placeholder="@Resources.Password" />
+        <label for="Password">@Resources.Password:</label>
+        <input type="Password" id="Password" name="Password" placeholder="@Resources.Password" />
     </div>
     <button type="submit">@Resources.login</button>
 </form>
