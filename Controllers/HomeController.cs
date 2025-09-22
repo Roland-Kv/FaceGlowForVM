@@ -115,11 +115,11 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/Settings.cshtml");
         }
 
-        public async Task<IActionResult> Notifications()  // это уже в профиле пользователя
+        public async Task<IActionResult> Notifications(Guid ClientId)  // это уже в профиле пользователя
         {
-            var clientIdClaim = User.FindFirst("ClientId");
+            //var clientIdClaim = User.FindFirst("ClientId");  // вот это нужно будет получить
 
-            bool result = await _userPreferencesService.NotificationsService(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.NotificationsService(ClientId);
 
             if (result == true)
             {
