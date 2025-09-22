@@ -171,7 +171,7 @@ namespace FaceApp2.services
 
         }
 
-        public async Task<AuthenticationResult> AuthenticationService(string login, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
+        public async Task<AuthenticationResult> AuthenticationService(string email, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
         {
 
             Console.WriteLine("Метод AuthenticationService вызван!"); 
@@ -196,7 +196,7 @@ namespace FaceApp2.services
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@login", login);
+                    command.Parameters.AddWithValue("@login", email);
                     //command.Parameters.AddWithValue("@password", password);
 
                     using (var reader = await command.ExecuteReaderAsync())
@@ -213,7 +213,7 @@ namespace FaceApp2.services
                                     //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
                                     // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
                                     ClientId = reader.GetGuid(0), 
-                                    Login = reader.GetString(1),
+                                    Email = reader.GetString(1),
                                     Role = reader.GetString(3)
                                 };
 

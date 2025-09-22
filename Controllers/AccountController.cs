@@ -249,15 +249,15 @@ namespace FaceApp2.Controllers
             Console.WriteLine("Метод Authentication вызван!");
             _logger.LogInformation("Метод Authentication вызван!");
 
-            string login = HttpContext.Request.Form["Email"];
+            string email = HttpContext.Request.Form["Email"];
             string password = HttpContext.Request.Form["Password"];
 
-            AuthenticationResult authenticationResult = await _accountService.AuthenticationService(login, password);
+            AuthenticationResult authenticationResult = await _accountService.AuthenticationService(email, password);
 
             if (authenticationResult.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
             {
                 TempData["ErrorMessage"] = authenticationResult.ErrorMessage;
-                return View("~/Views/Registration.cshtml");
+                return View("~/Views/Authentication.cshtml");
             }
 
             if (authenticationResult != null)
@@ -269,7 +269,7 @@ namespace FaceApp2.Controllers
 
                 var claims = new List<Claim> 
                 {
-                   new Claim(ClaimTypes.Name, authenticationResult.Login), // а не ферстнейм должно быть?
+                   new Claim(ClaimTypes.Name, authenticationResult.Email), // а не ферстнейм должно быть?
                    new Claim(ClaimTypes.Role, authenticationResult.Role),
                    new Claim("ClientId", authenticationResult.ClientId.ToString()) // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
                    // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
