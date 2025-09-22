@@ -41,27 +41,27 @@
     @* Он видимо в контроллере по айди элемента узнает, что откуда *@
     <div>
         <label for="FirstName">@Resources.First_name:</label>
-            <input type="text" id="FirstName" name="@Resources.Enter_your_first_name" placeholder="@Resources.Enter_your_first_name" required />
+            <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
         </div>
     <div>
         <label for="LastName">@Resources.Last_name:</label>
-            <input type="text" id="LastName" name="@Resources.Enter_your_last_name" placeholder="@Resources.Enter_your_last_name" required />
+            <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required />
     </div>
     <div>
         <label for="Email">@Resources.Email:</label>
-            <input type="text" id="Email" name="@Resources.Email" placeholder="@Resources.Email" required />  @* здеь был type="text" почему то *@
+            <input type="text" id="Email" name="Email" placeholder="@Resources.Email" required />  @* здеь был type="text" почему то *@
     </div>
     <div>
         <label for="Pasword">@Resources.Password:</label>
-            <input type="Password" id="Password" name="@Resources.Create_a_password" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
+            <input type="Password" id="Password" name="Pasword" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
         </div>
     <div>
         <label for="RepeatPassword">@Resources.Repeat_password:</label>
-            <input type="Password" id="RepeatPassword" name=@Resources.Repeat_password" placeholder="@Resources.Repeat_password" required />
+            <input type="Password" id="RepeatPassword" name=RepeatPassword" placeholder="@Resources.Repeat_password" required />
     </div>
     <div>
         <label for="Age">@Resources.Age:</label>
-            <input type="number" id="Age" name="@Resources.Age" placeholder="@Resources.Age" required />
+            <input type="number" id="Age" name="Age" placeholder="@Resources.Age" required />
     </div>
     <div>
         <button type="submit">@Resources.Create_an_account</button>
