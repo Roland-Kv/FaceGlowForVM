@@ -38,6 +38,7 @@
     <form method="post" action="@Url.Action("ProfileCreate", "Account")">
         @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) --> 
         
+    @* Он видимо в контроллере по айди элемента узнает, что откуда *@
     <div>
         <label for="FirstName">@Resources.First_name:</label>
             <input type="text" id="FirstName" name="@Resources.Enter_your_first_name" placeholder="@Resources.Enter_your_first_name" required />
@@ -55,8 +56,8 @@
             <input type="Password" id="Password" name="@Resources.Create_a_password" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
         </div>
     <div>
-        <label for="PaswordRepeat">@Resources.Repeat_password:</label>
-            <input type="Password" id="PasswordRepeat" name=@Resources.Repeat_password" placeholder="@Resources.Repeat_password" required />
+        <label for="RepeatPassword">@Resources.Repeat_password:</label>
+            <input type="Password" id="RepeatPassword" name=@Resources.Repeat_password" placeholder="@Resources.Repeat_password" required />
     </div>
     <div>
         <label for="Age">@Resources.Age:</label>

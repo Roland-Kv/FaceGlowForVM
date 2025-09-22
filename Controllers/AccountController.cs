@@ -47,9 +47,9 @@ namespace FaceApp2.Controllers
             // Заполнение данных клиента
             client.FirstName = HttpContext.Request.Form["FirstName"];
             client.LastName = HttpContext.Request.Form["LastName"];
-            client.Login = HttpContext.Request.Form["Login"];
+            client.Login = HttpContext.Request.Form["Email"];
             client.Password = HttpContext.Request.Form["Password"];
-            client.PasswordRepeat = HttpContext.Request.Form["PasswordRepeat"];
+            client.PasswordRepeat = HttpContext.Request.Form["RepeatPassword"];
             client.Age = int.Parse(HttpContext.Request.Form["Age"]);
 
             bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
