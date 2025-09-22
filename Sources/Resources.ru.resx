@@ -150,6 +150,9 @@
   <data name="First_name" xml:space="preserve">
     <value>Имя</value>
   </data>
+  <data name="Forgot_password" xml:space="preserve">
+    <value>Не помню пароль</value>
+  </data>
   <data name="Last_name" xml:space="preserve">
     <value>Фамилия</value>
   </data>

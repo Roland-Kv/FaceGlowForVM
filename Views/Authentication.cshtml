@@ -4,17 +4,17 @@
 <h1>Authentication</h1>
 <form method="post" action="@Url.Action("Authentication", "Account")">
     <div>
-        <label for="LastName">Логин:</label>
-        <input type="text" id="Login" name="Login" placeholder="Почта/номер телефона" />
+        <label for="LastName">@Resources.Email:</label>
+        <input type="text" id="Email" name="@Resources.Email" placeholder="@Resources.Email" />
     </div>
     <div>
         <label for="Password">Пароль:</label>
-        <input type="Password" id="Password" name="Password" placeholder="Пароль" />
+        <input type="Password" id="Password" name="@Resources.Password" placeholder="@Resources.Password" />
     </div>
     <button type="submit">@Resources.login</button>
 </form>
 
 
 <form method="post" action="@Url.Action("ForgotPassword", "Account")">
-    <button type="submit">Не помню пароль</button>
+    <button type="submit">@Resources.Forgot_password</button>
 </form>
