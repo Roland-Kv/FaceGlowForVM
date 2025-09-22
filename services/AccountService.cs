@@ -57,7 +57,7 @@ namespace FaceApp2.services
             // Для работы с БД можно использовать EF Core и нативный драйвер(Npgsql, SqlClient и т.д.).
             // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
 
-            if (client.Password != client.PasswordRepeat)  //  если 
+            if (client.Password != client.RepeatPassword)  //  если 
             {
                 Console.WriteLine("Введенный пароль не равен повторно введенному паролю. Метод ProfileCreateServices");
                 _logger.LogWarning("Введенный пароль не равен повторно введенному паролю. Метод ProfileCreateServices");
