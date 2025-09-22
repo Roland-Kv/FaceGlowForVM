@@ -61,11 +61,29 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Admin account.
+        /// </summary>
+        public static string Admin_account {
+            get {
+                return ResourceManager.GetString("Admin_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Age.
         /// </summary>
         public static string Age {
             get {
                 return ResourceManager.GetString("Age", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Are you sure?.
+        /// </summary>
+        public static string Are_you_sure_ {
+            get {
+                return ResourceManager.GetString("Are_you_sure?", resourceCulture);
             }
         }
         
@@ -88,6 +106,24 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Change language.
+        /// </summary>
+        public static string Change_language {
+            get {
+                return ResourceManager.GetString("Change_language", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Change screen theme.
+        /// </summary>
+        public static string Change_screen_theme {
+            get {
+                return ResourceManager.GetString("Change_screen_theme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Create a password.
         /// </summary>
         public static string Create_a_password {
@@ -106,11 +142,38 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Delete account .
+        /// </summary>
+        public static string Delete_account {
+            get {
+                return ResourceManager.GetString("Delete_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Disable notifications.
+        /// </summary>
+        public static string Disable_notifications {
+            get {
+                return ResourceManager.GetString("Disable_notifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Email.
         /// </summary>
         public static string Email {
             get {
                 return ResourceManager.GetString("Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enable notifications.
+        /// </summary>
+        public static string Enable_notifications {
+            get {
+                return ResourceManager.GetString("Enable_notifications", resourceCulture);
             }
         }
         
@@ -151,6 +214,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Exercises.
+        /// </summary>
+        public static string Exercises {
+            get {
+                return ResourceManager.GetString("Exercises", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на First name.
         /// </summary>
         public static string First_name {
@@ -187,6 +259,33 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Logout.
+        /// </summary>
+        public static string Logout {
+            get {
+                return ResourceManager.GetString("Logout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Menu.
+        /// </summary>
+        public static string Menu {
+            get {
+                return ResourceManager.GetString("Menu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Moderator account.
+        /// </summary>
+        public static string Moderator_account {
+            get {
+                return ResourceManager.GetString("Moderator_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Password.
         /// </summary>
         public static string Password {
@@ -219,6 +318,15 @@ namespace FaceApp2.Sources {
         public static string Services {
             get {
                 return ResourceManager.GetString("Services", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Settings.
+        /// </summary>
+        public static string Settings {
+            get {
+                return ResourceManager.GetString("Settings", resourceCulture);
             }
         }
     }

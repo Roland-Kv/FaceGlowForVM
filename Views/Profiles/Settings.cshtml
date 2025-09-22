@@ -1,18 +1,22 @@
-﻿<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+﻿@using FaceApp2.Sources
+@model UserPreferences
+
+
+<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
         
         <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
         <button type="submit">Назад</button>
-    </form> *@
-    <button type="button" onclick="history.back()">Назад</button>
+    </form>  *@
+    <button type="button" onclick="history.back()">Back</button>
 </div>
 
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
-        <button type="submit">Тема </button>
+        <button type="submit">@Resources.Back </button>
     </form>
 
 </div>
@@ -20,23 +24,36 @@
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     <form method="get" action="@Url.Action("ChangeLanguage", "Home")">
-        <button type="submit">Назад на профиль Главная кнопка </button>
+        <button type="submit">@Resources.Change_language </button>
     </form>
 
 </div>
 
-<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+@if (@Model.NotificationsEnabled != true)
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    <form method="get" action="@Url.Action("Notifications", "Home")">
-        <button type="submit">Назад на профиль Главная кнопка </button>
-    </form>
+        <form method="get" action="@Url.Action("Notifications", "Home")">
+            <button type="submit">@Resources.Enable_notifications </button>
+        </form>
 
-</div>
+    </div>
+}
+else
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+        <form method="get" action="@Url.Action("Notifications", "Home")">
+            <button type="submit">@Resources.Disable_notifications </button>
+        </form>
+
+    </div>
+}
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     <form method="get" action="@Url.Action("ChangeScreenTheme", "Home")">
-        <button type="submit">Назад на профиль Главная кнопка </button>
+        <button type="submit">@Resources.Change_screen_theme </button>
     </form>
 
 </div>

@@ -14,7 +14,7 @@
 @{
     var currentCulture = Context.Request.Cookies[".AspNetCore.Culture"]?.Contains("ru") == true ? "ru" : "en";
 }
-а в базе данных значит не надо ленгвич ставить?
+
 <form asp-controller="Culture" asp-action="SetLanguage" method="post"
       style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
     <select name="language" onchange="this.form.submit();"

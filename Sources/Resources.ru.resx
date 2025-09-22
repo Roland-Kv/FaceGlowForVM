@@ -117,8 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Admin_account" xml:space="preserve">
+    <value>Аккаунт администратора</value>
+  </data>
   <data name="Age" xml:space="preserve">
     <value>Возраст</value>
+  </data>
+  <data name="Are_you_sure?" xml:space="preserve">
+    <value>Вы уверенны?</value>
   </data>
   <data name="Authentication" xml:space="preserve">
     <value>Аутентификация</value>
@@ -126,14 +132,29 @@
   <data name="Back" xml:space="preserve">
     <value>Назад</value>
   </data>
+  <data name="Change_language" xml:space="preserve">
+    <value>Сменить язык</value>
+  </data>
+  <data name="Change_screen_theme" xml:space="preserve">
+    <value>Сменить тему экрана</value>
+  </data>
   <data name="Create_an_account" xml:space="preserve">
     <value>Создать аккаунт</value>
   </data>
   <data name="Create_a_password" xml:space="preserve">
     <value>Придумайте пароль</value>
   </data>
+  <data name="Delete_account" xml:space="preserve">
+    <value>Удалить аккаунт</value>
+  </data>
+  <data name="Disable_notifications" xml:space="preserve">
+    <value>Отключить уведомления</value>
+  </data>
   <data name="Email" xml:space="preserve">
     <value>Почта</value>
+  </data>
+  <data name="Enable_notifications" xml:space="preserve">
+    <value>Включить уведомления</value>
   </data>
   <data name="Enter_your_age" xml:space="preserve">
     <value>Введите возраст</value>
@@ -147,6 +168,9 @@
   <data name="Enter_your_last_name" xml:space="preserve">
     <value>Введите фамилию</value>
   </data>
+  <data name="Exercises" xml:space="preserve">
+    <value>Упражнения</value>
+  </data>
   <data name="First_name" xml:space="preserve">
     <value>Имя</value>
   </data>
@@ -159,6 +183,15 @@
   <data name="login" xml:space="preserve">
     <value>Войти</value>
   </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Меню</value>
+  </data>
+  <data name="Moderator_account" xml:space="preserve">
+    <value>Аккаунт модератора</value>
+  </data>
   <data name="Password" xml:space="preserve">
     <value>Пароль</value>
   </data>
@@ -170,5 +203,8 @@
   </data>
   <data name="Services" xml:space="preserve">
     <value>Сервисы</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Настройки</value>
   </data>
 </root>

@@ -24,6 +24,10 @@
 </form>
 
 <form method="get" action="@Url.Action("OnSettings", "Home")">
+    @{
+        var userPreferencesJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserPreferences); // Сериализация объекта UserPreferences в JSON
+    }
+    <input type="hidden" name="userPreferencesData" value="@userPreferencesJson" />
     <button type="submit">Settings </button>
 </form>
 

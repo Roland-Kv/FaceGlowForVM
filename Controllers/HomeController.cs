@@ -42,9 +42,12 @@ namespace FaceApp2.Controllers
             return View("~/Views/Authentication.cshtml");
         }
 
-        public async Task<IActionResult> OnSettings()  // это уже в профиле пользователя
+        public async Task<IActionResult> OnSettings(string userPreferencesData)  // это уже в профиле пользователя
         {
-            return View("~/Views/Profiles/Settings.cshtml");
+            // Десериализация JSON-строки обратно в объект UserPreferences
+            UserPreferences userPreferences = Newtonsoft.Json.JsonConvert.DeserializeObject<UserPreferences>(userPreferencesData);
+
+            return View("~/Views/Profiles/Settings.cshtml", userPreferences);
         }
 
         
