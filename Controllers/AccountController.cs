@@ -436,47 +436,7 @@ namespace FaceApp2.Controllers
 
 
 
-        [HttpGet]   //  Этот метод получился не обязательным, я просто настроил Паттерн Post-Redirect-Get, и кнопка "Назад" и в браузере и моя работает норм.
-        public async Task<IActionResult> GoOnProfile() // ПРОСТО ПРОВЕРЯЕМ, ПОЛУЧИТСЯ ЛИ ЗАЙТИ НА ПРОФИЛЬ БЕЗ ЛОГИНА И ПАРОЛЯ. 
-        {
-
-            //var userIdString = HttpContext.Session.GetString("UserId");
-
-            var clientIdClaim = User.FindFirst("ClientId");
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
-            {
-                // Если Id не найден или неверный, перенаправляем на страницу входа
-                return RedirectToAction("Authentication", "Account");
-            }
-
-
-            // Здесь тебе нужно получить данные клиента по его ID.
-            // Убедись, что у тебя есть соответствующий метод в _accountService.
-            var client = await _accountService.GetClientByIdAsync(clientId);
-
-            // Проверяем, что клиент найден.
-            if (client == null)
-            {
-                // Если клиент не найден (например, запись удалена), 
-                // тоже перенаправляем на страницу авторизации.
-                return RedirectToAction("Authentication", "Account");
-            }
-
-            if (client.Role == "Admin") 
-            {
-                return View("~/Views/Profiles/AdminProfile.cshtml", client); 
-            }
-            else if (client.Role == "Moderator") 
-            {
-                return View("~/Views/Profiles/ModeratorProfile.cshtml", client); 
-            }
-            else  
-            {
-                return View("~/Views/Profiles/UserProfile.cshtml", client); 
-            }
-        }
-
-
+        
 
         public async Task<IActionResult> ForgotPassword()
         {
