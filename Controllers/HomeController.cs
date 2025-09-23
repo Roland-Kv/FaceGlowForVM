@@ -152,8 +152,8 @@ namespace FaceApp2.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ChangeScreenTheme(Guid ClientId)  // это уже в профиле пользователя
+        [HttpPost] // НИ В КОЕМ СЛУЧАЕ НЕ ОБЪЕДИНЯЙ ЛОГИКУ ЭТОГО МЕТОДА С МЕТОДОМ Notifications. МЕТОД Notifications обращается к своему сервису, так как он БУЛЕВЫЙ
+        public async Task<IActionResult> ChangeScreenTheme(Guid ClientId)  
         {
             Console.WriteLine($"Метод ChangeScreenTheme вызван");
             _logger.LogInformation($"Метод ChangeScreenTheme вызван");
@@ -189,7 +189,11 @@ namespace FaceApp2.Controllers
             
         }
 
-        public async Task<IActionResult> ChangeAccountStatus()  // это уже в профиле пользователя
+
+
+
+        // Пока не знаю что с этим делать, но если придумаю, то в принципе логика такая же как и с ChangeScreenTheme  их сервисы оин метод юзают 
+        public async Task<IActionResult> ChangeAccountStatus()  
         {
             var clientIdClaim = User.FindFirst("ClientId");
 

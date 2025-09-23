@@ -33,6 +33,8 @@
 
 <h1>Айди @Model.ClientId</h1>
 <h1>Айди @Model.NotificationsEnabled</h1>
+<h1>Айди @Model.Theme</h1>
+
 @if (@Model.NotificationsEnabled == false)
 {
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
@@ -56,9 +58,10 @@ else
     </div>
 }
 
+
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    <form method="get" action="@Url.Action("ChangeScreenTheme", "Home")">
+    <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">  
         <button type="submit">@Resources.Change_screen_theme </button>
     </form>
 
