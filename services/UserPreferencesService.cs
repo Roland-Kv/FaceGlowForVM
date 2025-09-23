@@ -78,6 +78,56 @@ namespace FaceApp2.services
             }
         }
 
+        public async Task<UserPreferences> GetSettingValuesService(Guid ClientId)
+        {
+            Console.WriteLine($"Метод GetDefoultValuesService вызван");
+            _logger.LogInformation($"Метод GetDefoultValuesService вызван");
+
+            string userpreferences = "userpreferences";
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = $"client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @ClientId ";
+
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@guidId", ClientId);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync()) // Если есть совпадение
+                        {
+                            var userPreferences = new UserPreferences //Сервис должен возвращать полные данные пользователя
+                            {
+                                Id = reader.GetInt32(0),
+                                ClientId = reader.GetGuid(1),
+                                LastCompletedDay = reader.GetInt32(2),
+                                LastWatchedVideoId = reader.GetInt32(3),
+                                Theme = reader.GetString(4),
+                                Language = reader.GetString(5),
+                                NotificationsEnabled = reader.GetBoolean(6),
+                                LastLoginDate = reader.GetDateTime(7),
+                                AccountStatus = reader.GetString(8)
+
+                            };
+                            Console.WriteLine($"Объект {userPreferences} успешно получен Метод GetDefoultValuesService");
+                            _logger.LogInformation($"Объект {userPreferences} успешно получен Метод GetDefoultValuesService");
+                            return userPreferences;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Нет совпадения в базе данных по client_id, или не правильный запрос в БД. Метод GetDefoultValuesService");
+                            _logger.LogError("Нет совпадения в базе данных по client_id, или не правильный запрос в БД. Метод GetDefoultValuesService");
+                            return null;
+                        }
+                    }
+                }
+            }
+           
+        }
+
         // меняет последний пройденный день
         public async Task<bool> PlusOneMoreDayService(Guid ClientId, int dayNumber)
         {

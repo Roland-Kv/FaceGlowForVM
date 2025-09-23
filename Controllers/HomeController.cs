@@ -118,19 +118,35 @@ namespace FaceApp2.Controllers
         [HttpPost]
         public async Task<IActionResult> Notifications(Guid ClientId)  // это уже в профиле пользователя ClientId
         {
-            //var clientIdClaim = User.FindFirst("ClientId");  // вот это нужно будет получить
+            Console.WriteLine($"Метод Notifications вызван");
+            _logger.LogInformation($"Метод Notifications вызван");
 
             bool result = await _userPreferencesService.NotificationsService(ClientId);
 
+            UserPreferences userPreferences = new UserPreferences(); // создай модель
+
             if (result == true)
             {
-                return View("~/Views/Profiles/Settings.cshtml");
+                Console.WriteLine($"Метод статус Notifications изменен");
+                _logger.LogInformation($"Метод статус Notifications изменен");
+
+                userPreferences = await _userPreferencesService.GetSettingValuesService(ClientId);
+
+                if (userPreferences == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
+                    return RedirectToAction("LoginGoOnProfile", "Account");
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
             }
             else
             {
-                return Content("Что-то пошло не так");
+                Console.WriteLine($"Не удалось изменить статус Notifications");
+                _logger.LogError($"Не удалось изменить статус Notifications");
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
-
             
         }
 
