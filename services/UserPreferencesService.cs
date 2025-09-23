@@ -297,6 +297,7 @@ namespace FaceApp2.services
         // меняет настройки уведомлений.Здесь булевое значение, поэтому в этом методе свой запрос
         public async Task<bool> NotificationsService(Guid ClientId)
         {
+            
             Console.WriteLine($"Метод NotificationsService вызван");
             _logger.LogInformation($"Метод NotificationsService вызван");
 

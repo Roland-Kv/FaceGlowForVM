@@ -133,6 +133,7 @@ namespace FaceApp2.Controllers
                 _logger.LogInformation($"Метод статус Notifications изменен");
 
                 userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+                
 
                 if (userPreferences == null)
                 {
@@ -145,27 +146,47 @@ namespace FaceApp2.Controllers
             }
             else
             {
-                Console.WriteLine($"Не удалось изменить статус Notifications");
-                _logger.LogError($"Не удалось изменить статус Notifications");
+                Console.WriteLine($"Не удалось изменить статус Notifications. Метод Notifications");
+                _logger.LogError($"Не удалось изменить статус Notifications. Метод Notifications");
                 return RedirectToAction("LoginGoOnProfile", "Account");
             }
-            
         }
 
-        public async Task<IActionResult> ChangeScreenTheme()  // это уже в профиле пользователя
+        [HttpPost]
+        public async Task<IActionResult> ChangeScreenTheme(Guid ClientId)  // это уже в профиле пользователя
         {
-            var clientIdClaim = User.FindFirst("ClientId");
+            Console.WriteLine($"Метод ChangeScreenTheme вызван");
+            _logger.LogInformation($"Метод ChangeScreenTheme вызван");
 
-            bool result = await _userPreferencesService.ChangeScreenThemeService(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeScreenThemeService(ClientId);
+
+            UserPreferences userPreferences = new UserPreferences(); // создай модель
 
             if (result == true)
             {
-                return View("~/Views/Profiles/Settings.cshtml");
+                Console.WriteLine($"Метод статус ChangeScreenTheme изменен");
+                _logger.LogInformation($"Метод статус ChangeScreenTheme изменен");
+
+                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+
+
+                if (userPreferences == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения ChangeScreenTheme. Метод ChangeScreenTheme");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения ChangeScreenTheme. Метод ChangeScreenTheme");
+                    return RedirectToAction("LoginGoOnProfile", "Account");
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
             }
             else
             {
-                return Content("Что-то пошло не так");
+                Console.WriteLine($"Не удалось изменить статус ChangeScreenTheme. Метод ChangeScreenTheme");
+                _logger.LogError($"Не удалось изменить статус ChangeScreenTheme. Метод ChangeScreenTheme");
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
+
+            
         }
 
         public async Task<IActionResult> ChangeAccountStatus()  // это уже в профиле пользователя
