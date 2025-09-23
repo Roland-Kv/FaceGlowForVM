@@ -116,7 +116,7 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Notifications(Guid ClientId)  // это уже в профиле пользователя
+        public async Task<IActionResult> Notifications(Guid ClientId)  // это уже в профиле пользователя ClientId
         {
             //var clientIdClaim = User.FindFirst("ClientId");  // вот это нужно будет получить
 
