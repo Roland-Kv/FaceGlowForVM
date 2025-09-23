@@ -93,7 +93,7 @@ namespace FaceApp2.services
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@guidId", ClientId);
+                    command.Parameters.AddWithValue("@ClientId", ClientId);
 
                     using (var reader = await command.ExecuteReaderAsync())
                     {
