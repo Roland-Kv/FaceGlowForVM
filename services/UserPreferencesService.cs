@@ -89,7 +89,7 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = $"client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @ClientId ";
+                string query = $"SELECT id, client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @ClientId ";
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
