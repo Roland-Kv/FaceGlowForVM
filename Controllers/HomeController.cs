@@ -10,11 +10,13 @@ namespace FaceApp2.Controllers
     {
         private readonly ILogger<HomeController> _logger;
 
-        private readonly UserPreferencesService _userPreferencesService; // ЭТО ПОТОМ УДАЛИТЬ
-        public HomeController(ILogger<HomeController> logger, UserPreferencesService userPreferencesService) // ЗДЕСЬ ТОЖЕ УДАЛИТЬ
+        private readonly UserPreferencesService _userPreferencesService; 
+        private readonly AccountService _accountService; 
+        public HomeController(ILogger<HomeController> logger, UserPreferencesService userPreferencesService, AccountService accountService) 
         {
             _logger = logger;
-            _userPreferencesService = userPreferencesService; // ЭТО ПОТОМ УДАЛИТЬ
+            _userPreferencesService = userPreferencesService; 
+            _accountService = accountService;
         }
 
         ///////////////////////////////////////////////////////////////СДЕЛАЙ ИХ ВСЕ АСИНГОМ 
@@ -130,7 +132,7 @@ namespace FaceApp2.Controllers
                 Console.WriteLine($"Метод статус Notifications изменен");
                 _logger.LogInformation($"Метод статус Notifications изменен");
 
-                userPreferences = await _userPreferencesService.GetSettingValuesService(ClientId);
+                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
 
                 if (userPreferences == null)
                 {
