@@ -6,7 +6,29 @@
 @using FaceApp2.Models
 @model ContainerForModels
 
+<html>
+<head>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
 
+        .light-theme {
+            background: white;
+            color: black;
+        }
+
+        .dark-theme {
+            background: black;
+            color: white;
+        }
+    </style>
+</head>
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+</body>
+</html>
 
 <h1>Профиль пользователя @Model.Client.Email</h1>
 <h1>Айди @Model.Client.Id</h1>
@@ -55,67 +77,19 @@
 </div>
 
 
+@*Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. *@
+@*Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.*@
 
-
-
-
-<form method="post" action="@Url.Action("OneMoreDayTest", "Home")">
-    <div>
-        <input type="text" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">OneMoreDayTest</button>
-</form>
-
-<form method="post" action="@Url.Action("ChangeLanguageTest", "Home")">
-    <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">ChangeLanguageTest</button>
-</form>
-
-<form method="post" action="@Url.Action("LastLoginDateTest", "Home")">
-    <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">LastLoginDateTest</button>
-</form>
-
-<form method="post" action="@Url.Action("NotificationsTest", "Home")">
-    <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">NotificationsTest</button>
-</form>
-
-<form method="post" action="@Url.Action("ChangeScreenThemeTest", "Home")">
-    <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">ChangeScreenThemeTest</button>
-</form>
-
-<form method="post" action="@Url.Action("ChangeAccountStatusTest", "Home")">
-    <div>
-        <input type="hidden" id="Login" name="Login" value="@Model.Client.Id" />
-    </div>
-    <button type="submit">ChangeAccountStatusTest</button>
-</form>
-
-
-
-Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. 
-Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.
 
 <form asp-action="SecondMethod" method="post">
     <input type="hidden" asp-for="Client.Email" />  <!-- Скрытое поле -->
     <button type="submit">Отправить в SecondMethod</button>
 </form>
 
-// asp-for="Login" автоматически связывает поле с свойством Login модели, которая передана во View.
-Не нужно вручную указывать name и id — они генерируются на основе модели.
-В первом варианте @Url.Action() тоже работает, но требует больше кода.
 
- Вариант с ручной формой (если Model не используется)
+@*asp-for="Login" автоматически связывает поле с свойством Login модели, которая передана во View. Не нужно вручную указывать name и id — они генерируются на основе модели.*@
+@*В первом варианте @Url.Action() тоже работает, но требует больше кода. Вариант с ручной формой (если Model не используется)*@
+
 
 <form method="post" action="/Controller/SecondMethod">
     <input type="hidden" name="Login" value="Admin" />

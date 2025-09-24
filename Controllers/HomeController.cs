@@ -50,6 +50,8 @@ namespace FaceApp2.Controllers
             // Десериализация JSON-строки обратно в объект UserPreferences
             UserPreferences userPreferences = Newtonsoft.Json.JsonConvert.DeserializeObject<UserPreferences>(userPreferencesData);
 
+            // здесь мы устанавливаем культуру. Была БЫ нужна сессия, если бы каждый раз пришлось бы обращаться в БД за языком. 
+            // Так как производительность иначе страдает. Но у нас язык передается в модели с пом json строки, поэтому сессию не надо. 
             if (!string.IsNullOrEmpty(userPreferences.Language))
             {
                 var culture = new CultureInfo(userPreferences.Language);
