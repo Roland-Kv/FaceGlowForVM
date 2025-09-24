@@ -94,18 +94,38 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> ChangeLanguage()  // это уже в профиле пользователя
+        public async Task<IActionResult> ChangeLanguage(Guid ClientId, string language)  // это уже в профиле пользователя
         {
-            var clientIdClaim = User.FindFirst("ClientId");
+            
+            Console.WriteLine($"Метод ChangeLanguage вызван");
+            _logger.LogInformation($"Метод ChangeLanguage вызван");
 
-            bool result = await _userPreferencesService.ChangeLanguageService(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeLanguageService(ClientId, language);
+
+            UserPreferences userPreferences = new UserPreferences(); // создай модель
+
             if (result == true)
             {
-                return View("~/Views/Profiles/Settings.cshtml");
+                Console.WriteLine($"Метод ChangeLanguage. статус language изменен");
+                _logger.LogInformation($"Метод ChangeLanguage. статус language изменен");
+
+                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+
+
+                if (userPreferences == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
+                    return RedirectToAction("LoginGoOnProfile", "Account");
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
             }
             else
             {
-                return Content("Что-то пошло не так");
+                Console.WriteLine($"Не удалось изменить статус language. Метод ChangeLanguage");
+                _logger.LogError($"Не удалось изменить статус language. Метод ChangeLanguage");
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
         }
 
@@ -172,8 +192,8 @@ namespace FaceApp2.Controllers
 
                 if (userPreferences == null)
                 {
-                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения ChangeScreenTheme. Метод ChangeScreenTheme");
-                    _logger.LogError($"Не удалось получить настройки пользователя после изменения ChangeScreenTheme. Метод ChangeScreenTheme");
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
                     return RedirectToAction("LoginGoOnProfile", "Account");
                 }
                 else
@@ -181,8 +201,8 @@ namespace FaceApp2.Controllers
             }
             else
             {
-                Console.WriteLine($"Не удалось изменить статус ChangeScreenTheme. Метод ChangeScreenTheme");
-                _logger.LogError($"Не удалось изменить статус ChangeScreenTheme. Метод ChangeScreenTheme");
+                Console.WriteLine($"Не удалось изменить статус theme. Метод ChangeScreenTheme");
+                _logger.LogError($"Не удалось изменить статус theme. Метод ChangeScreenTheme");
                 return RedirectToAction("LoginGoOnProfile", "Account");
             }
 
@@ -193,21 +213,42 @@ namespace FaceApp2.Controllers
 
 
         // Пока не знаю что с этим делать, но если придумаю, то в принципе логика такая же как и с ChangeScreenTheme  их сервисы оин метод юзают 
-        public async Task<IActionResult> ChangeAccountStatus()  
+        public async Task<IActionResult> ChangeAccountStatus(Guid ClientId)  
         {
-            var clientIdClaim = User.FindFirst("ClientId");
+            Console.WriteLine($"Метод ChangeAccountStatus вызван");
+            _logger.LogInformation($"Метод ChangeAccountStatus вызван");
 
-            bool result = await _userPreferencesService.ChangeAccountStatusService(Guid.Parse(clientIdClaim.Value));
+            bool result = await _userPreferencesService.ChangeAccountStatusService(ClientId);
+
+            UserPreferences userPreferences = new UserPreferences(); // создай модель
 
             if (result == true)
             {
-                return View("~/Views/Profiles/Settings.cshtml");
+                Console.WriteLine($"Метод ChangeAccountStatus. статус account_status изменен");
+                _logger.LogInformation($"Метод ChangeAccountStatus. статус account_status изменен");
+
+                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+
+
+                if (userPreferences == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
+                    return RedirectToAction("LoginGoOnProfile", "Account");
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
             }
             else
             {
-                return Content("Что-то пошло не так");
+                Console.WriteLine($"Не удалось изменить статус account_status. Метод ChangeAccountStatus");
+                _logger.LogError($"Не удалось изменить статус account_status. Метод ChangeScrChangeAccountStatuseenTheme");
+                return RedirectToAction("LoginGoOnProfile", "Account");
             }
+
         }
+
+
 
 
 

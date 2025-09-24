@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Activate_account" xml:space="preserve">
+    <value>Активировать аккаунт </value>
+  </data>
   <data name="Admin_account" xml:space="preserve">
     <value>Аккаунт администратора</value>
   </data>
@@ -135,14 +138,20 @@
   <data name="Change_language" xml:space="preserve">
     <value>Сменить язык</value>
   </data>
-  <data name="Change_screen_theme" xml:space="preserve">
-    <value>Сменить тему экрана</value>
+  <data name="Change_screen_theme_to_dark" xml:space="preserve">
+    <value>Сменить тему экрана на темную</value>
+  </data>
+  <data name="Change_screen_theme_to_light" xml:space="preserve">
+    <value>Сменить тему экрана на светлую</value>
   </data>
   <data name="Create_an_account" xml:space="preserve">
     <value>Создать аккаунт</value>
   </data>
   <data name="Create_a_password" xml:space="preserve">
     <value>Придумайте пароль</value>
+  </data>
+  <data name="Deactivate_account" xml:space="preserve">
+    <value>Деактивировать аккаунт</value>
   </data>
   <data name="Delete_account" xml:space="preserve">
     <value>Удалить аккаунт</value>

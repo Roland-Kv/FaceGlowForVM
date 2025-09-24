@@ -61,6 +61,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Activate account .
+        /// </summary>
+        public static string Activate_account {
+            get {
+                return ResourceManager.GetString("Activate_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Admin account.
         /// </summary>
         public static string Admin_account {
@@ -115,11 +124,20 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Change screen theme.
+        ///   Ищет локализованную строку, похожую на Change screen theme to dark.
         /// </summary>
-        public static string Change_screen_theme {
+        public static string Change_screen_theme_to_dark {
             get {
-                return ResourceManager.GetString("Change_screen_theme", resourceCulture);
+                return ResourceManager.GetString("Change_screen_theme_to_dark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Change the screen theme to light.
+        /// </summary>
+        public static string Change_screen_theme_to_light {
+            get {
+                return ResourceManager.GetString("Change_screen_theme_to_light", resourceCulture);
             }
         }
         
@@ -138,6 +156,15 @@ namespace FaceApp2.Sources {
         public static string Create_an_account {
             get {
                 return ResourceManager.GetString("Create_an_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Deactivate account.
+        /// </summary>
+        public static string Deactivate_account {
+            get {
+                return ResourceManager.GetString("Deactivate_account", resourceCulture);
             }
         }
         

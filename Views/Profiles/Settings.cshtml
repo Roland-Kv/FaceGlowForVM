@@ -29,11 +29,25 @@
 
 </div>
 
+<form asp-controller="Home" asp-action="ChangeLanguage" method="post"
+      style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+    <input type="hidden" name="ClientId" value="@Model.ClientId" />
+    <select name="language" onchange="this.form.submit();"
+            style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
+        <option value="en" selected="@(Model.Language == "en")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
+        <option value="ru" selected="@(Model.Language == "ru")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
+    </select>
+</form>
+
 @*NullReferenceException: Object reference not set to an instance of an object.: Это классическая ошибка, которая говорит о том, что переменная, на которую вы ссылаетесь, не указывает ни на какой объект.*@
 
 <h1>Айди @Model.ClientId</h1>
 <h1>Айди @Model.NotificationsEnabled</h1>
 <h1>Айди @Model.Theme</h1>
+<h1>Айди @Model.AccountStatus</h1>
+<h1>Айди @Model.Language</h1>
 
 @if (@Model.NotificationsEnabled == false)
 {
@@ -59,10 +73,49 @@ else
 }
 
 
-<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">  
-        <button type="submit">@Resources.Change_screen_theme </button>
-    </form>
+@if (@Model.Theme == "dark")
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-</div>
+        <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
+            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <button type="submit">@Resources.Change_screen_theme_to_light </button>
+        </form>
+
+    </div>
+}
+else
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+        <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
+            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <button type="submit">@Resources.Change_screen_theme_to_dark </button>
+        </form>
+
+    </div>
+}
+
+@if (@Model.AccountStatus != "active")
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+        <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
+            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <button type="submit">@Resources.Activate_account </button>
+        </form>
+
+    </div>
+}
+else
+{
+    <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+
+        <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
+            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <button type="submit">@Resources.Deactivate_account </button>
+        </form>
+
+    </div>
+}

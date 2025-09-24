@@ -197,7 +197,7 @@ namespace FaceApp2.services
 
 
         // меняет язык приложения. Здесь языков может быть несколько, поэтому в этом методе свой запрос
-        public async Task<bool> ChangeLanguageService(Guid ClientId)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
+        public async Task<bool> ChangeLanguageService(Guid ClientId, string language)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
         {
             Console.WriteLine($"Метод ChangeLanguageService вызван");
             _logger.LogInformation($"Метод ChangeLanguageService вызван");
@@ -209,16 +209,13 @@ namespace FaceApp2.services
                 {
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET language  = " +
-                        "CASE " +
-                        "WHEN language = 'ru' THEN 'eng' " +
-                        "WHEN language = 'eng' THEN 'ru' " +
-                        "END " +
-                        "WHERE client_id = @client_id";
+                    string query = $"UPDATE userpreferences SET language = @language WHERE client_id = @client_id;";
+                        
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
                         command.Parameters.AddWithValue("@client_id", ClientId);
+                        command.Parameters.AddWithValue("@language", language);  // мы делаем это так, чтобы избежать SQL инъекций
 
                         int rowsAffected = await command.ExecuteNonQueryAsync();
 
