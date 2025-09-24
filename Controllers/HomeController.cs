@@ -2,6 +2,7 @@
 using FaceApp2.services;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace FaceApp2.Controllers
@@ -48,6 +49,13 @@ namespace FaceApp2.Controllers
         {
             // Десериализация JSON-строки обратно в объект UserPreferences
             UserPreferences userPreferences = Newtonsoft.Json.JsonConvert.DeserializeObject<UserPreferences>(userPreferencesData);
+
+            if (!string.IsNullOrEmpty(userPreferences.Language))
+            {
+                var culture = new CultureInfo(userPreferences.Language);
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = culture;
+            }
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
         }
@@ -111,7 +119,6 @@ namespace FaceApp2.Controllers
 
                 userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
 
-
                 if (userPreferences == null)
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
@@ -119,7 +126,13 @@ namespace FaceApp2.Controllers
                     return RedirectToAction("LoginGoOnProfile", "Account");
                 }
                 else
+                {
+                    /*var culture = new CultureInfo(userPreferences.Language);
+                    CultureInfo.CurrentCulture = culture;
+                    CultureInfo.CurrentUICulture = culture;*/
+
                     return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                } 
             }
             else
             {
