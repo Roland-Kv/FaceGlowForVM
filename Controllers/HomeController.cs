@@ -57,6 +57,8 @@ namespace FaceApp2.Controllers
                 var culture = new CultureInfo(userPreferences.Language);
                 CultureInfo.CurrentCulture = culture;
                 CultureInfo.CurrentUICulture = culture;
+                Thread.CurrentThread.CurrentCulture = culture;
+                Thread.CurrentThread.CurrentUICulture = culture;
             }
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
