@@ -58,16 +58,19 @@ namespace FaceApp2.Controllers
                 // Полностью переопределяем культуру для этого запроса. Нам надо игнорировать куки и RequestLocalizationMiddleware для этого конкретного действия и использовать только язык из модели.
 
                 var culture = new CultureInfo(userPreferences.Language);
-                CultureInfo.CurrentCulture = culture;
+                CultureInfo.DefaultThreadCurrentCulture = culture;
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+                /*CultureInfo.CurrentCulture = culture;
                 CultureInfo.CurrentUICulture = culture;
                 Thread.CurrentThread.CurrentCulture = culture;
-                Thread.CurrentThread.CurrentUICulture = culture;
+                Thread.CurrentThread.CurrentUICulture = culture;*/
 
                 // ВАЖНО: Удаляем влияние middleware, устанавливая культуру в HttpContext
-                HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
+               /* HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
                     new RequestCulture(culture),
                     null
-                ));
+                ));*/
             }
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
