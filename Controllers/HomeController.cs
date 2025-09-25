@@ -58,19 +58,25 @@ namespace FaceApp2.Controllers
                 // Полностью переопределяем культуру для этого запроса. Нам надо игнорировать куки и RequestLocalizationMiddleware для этого конкретного действия и использовать только язык из модели.
 
                 var culture = new CultureInfo(userPreferences.Language);
-                CultureInfo.DefaultThreadCurrentCulture = culture;
-                CultureInfo.DefaultThreadCurrentUICulture = culture;
-
-                /*CultureInfo.CurrentCulture = culture;
+                
+                CultureInfo.CurrentCulture = culture;
                 CultureInfo.CurrentUICulture = culture;
                 Thread.CurrentThread.CurrentCulture = culture;
-                Thread.CurrentThread.CurrentUICulture = culture;*/
+                Thread.CurrentThread.CurrentUICulture = culture;
+                // эти строки устанавливают культуру только для текущего потока (Thread). Действует только на текущий HTTP-запрос. Не влияет на другие потоки или будущие запросы.
+                // Изменения теряются после завершения запроса в отличие от установки DefaultThreadCurrentCulture, которая сохраняется для всех будущих потоков.
 
-                // ВАЖНО: Удаляем влияние middleware, устанавливая культуру в HttpContext
-               /* HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
-                    new RequestCulture(culture),
-                    null
-                ));*/
+                // Принудительно обновляем контекст HTTP
+                HttpContext.Response.Headers["Content-Language"] = culture.Name;
+
+                // Сбрасываем любые установки middleware
+                if (HttpContext.Features.Get<IRequestCultureFeature>() is RequestCultureFeature existingFeature)
+                {
+                    HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
+                        new RequestCulture(culture),
+                        existingFeature.Provider
+                    ));
+                }
             }
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
