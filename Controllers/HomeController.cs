@@ -1,5 +1,6 @@
 ﻿using FaceApp2.Models;
 using FaceApp2.services;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using System.Globalization;
@@ -54,11 +55,19 @@ namespace FaceApp2.Controllers
             // Так как производительность иначе страдает. Но у нас язык передается в модели с пом json строки, поэтому сессию не надо. 
             if (!string.IsNullOrEmpty(userPreferences.Language))
             {
+                // Полностью переопределяем культуру для этого запроса. Нам надо игнорировать куки и RequestLocalizationMiddleware для этого конкретного действия и использовать только язык из модели.
+
                 var culture = new CultureInfo(userPreferences.Language);
                 CultureInfo.CurrentCulture = culture;
                 CultureInfo.CurrentUICulture = culture;
                 Thread.CurrentThread.CurrentCulture = culture;
                 Thread.CurrentThread.CurrentUICulture = culture;
+
+                // ВАЖНО: Удаляем влияние middleware, устанавливая культуру в HttpContext
+                HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
+                    new RequestCulture(culture),
+                    null
+                ));
             }
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
