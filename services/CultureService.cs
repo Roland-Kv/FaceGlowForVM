@@ -1,4 +1,5 @@
-﻿using FaceApp2.Models;
+﻿using FaceApp2.Controllers;
+using FaceApp2.Models;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
@@ -51,10 +52,12 @@ namespace FaceApp2.services
     {
         
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<CultureService> _logger;
 
-        public CultureService(IHttpContextAccessor httpContextAccessor)  // Внедряем только IServiceScopeFactory 
+        public CultureService(IHttpContextAccessor httpContextAccessor, ILogger<CultureService> logger)  // Внедряем только IServiceScopeFactory  
         {
             _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
+            _logger = logger as ILogger<CultureService> ?? throw new ArgumentNullException(nameof(logger));
             //_scopeFactory = scopeFactory;
         }
 
@@ -84,7 +87,10 @@ namespace FaceApp2.services
                             new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1),
                             IsEssential = true} // Важно для GDPR 
                         );
-                        Console.WriteLine("Сервис отработал нормально");
+                        // этот код устанавливает cookie с культурой (языком). ASP.NET Core автоматически подхватывает нужный язык через CookieRequestCultureProvider.
+
+                        Console.WriteLine($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
+                        _logger.LogInformation($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
                         //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную.
                         //Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
                         // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
@@ -96,26 +102,26 @@ namespace FaceApp2.services
                         // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
                         // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
                         // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
-
-                        
                     }
                     catch (Exception ex)
                     {
                         // Логирование ошибки, если что-то пошло не так
-                        Console.WriteLine($"Error setting language: {ex.Message}");
+                        Console.WriteLine($"Error setting language in CultureService:: {ex.Message}");
+                        _logger.LogError($"Error setting language in CultureService: {ex.Message}");
                     }
                 }
                 else
                 {
-                    
                     // если HttpContext был null
                     Console.WriteLine("HttpContext is null. Cannot set language cookie.");
+                    _logger.LogWarning("HttpContext is null. Cannot set language cookie.");
                 }
             }
             catch (Exception ex)
             {
                 // Логируем ошибку, если нужно
                 Console.WriteLine($"Error setting language: {ex.Message}");
+                _logger.LogError($"Error setting language: {ex.Message}");
             }
         }
     }

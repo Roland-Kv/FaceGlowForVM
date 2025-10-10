@@ -1,5 +1,7 @@
-﻿using FaceApp2.Models;
+﻿using FaceApp2.Filters;
+using FaceApp2.Models;
 using FaceApp2.services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -13,12 +15,14 @@ namespace FaceApp2.Controllers
         private readonly ILogger<HomeController> _logger;
 
         private readonly UserPreferencesService _userPreferencesService; 
-        private readonly AccountService _accountService; 
-        public HomeController(ILogger<HomeController> logger, UserPreferencesService userPreferencesService, AccountService accountService) 
+        private readonly AccountService _accountService;
+        private readonly CultureService _cultureService;
+        public HomeController(ILogger<HomeController> logger, UserPreferencesService userPreferencesService, AccountService accountService, CultureService cultureService) 
         {
             _logger = logger;
             _userPreferencesService = userPreferencesService; 
             _accountService = accountService;
+            _cultureService = cultureService;
         }
 
         ///////////////////////////////////////////////////////////////СДЕЛАЙ ИХ ВСЕ АСИНГОМ 
@@ -46,6 +50,7 @@ namespace FaceApp2.Controllers
             return View("~/Views/Authentication.cshtml");
         }
 
+        //[OverrideCultureAttribute]
         public async Task<IActionResult> OnSettings(string userPreferencesData)  // это уже в профиле пользователя
         {
             // Десериализация JSON-строки обратно в объект UserPreferences
@@ -53,36 +58,31 @@ namespace FaceApp2.Controllers
 
             // здесь мы устанавливаем культуру. Была БЫ нужна сессия, если бы каждый раз пришлось бы обращаться в БД за языком. 
             // Так как производительность иначе страдает. Но у нас язык передается в модели с пом json строки, поэтому сессию не надо. 
-            if (!string.IsNullOrEmpty(userPreferences.Language))
+
+            if (!string.IsNullOrEmpty(userPreferences?.Language))
             {
-                // Полностью переопределяем культуру для этого запроса. Нам надо игнорировать куки и RequestLocalizationMiddleware для этого конкретного действия и использовать только язык из модели.
+                var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
+                // делает то же самое, что и внедрение через конструктор, только вручную и локально. Т.е. можно не передавать CultureService в конструктор(если сервис не часто юзается в контроллере)
+                // Это получение зарегистрированного в DI (Dependency Injection) контейнере сервиса CultureService из текущего HTTP-контекста.
 
-                var culture = new CultureInfo(userPreferences.Language);
-                
-                CultureInfo.CurrentCulture = culture;
-                CultureInfo.CurrentUICulture = culture;
-                Thread.CurrentThread.CurrentCulture = culture;
-                Thread.CurrentThread.CurrentUICulture = culture;
-                // эти строки устанавливают культуру только для текущего потока (Thread). Действует только на текущий HTTP-запрос. Не влияет на другие потоки или будущие запросы.
-                // Изменения теряются после завершения запроса в отличие от установки DefaultThreadCurrentCulture, которая сохраняется для всех будущих потоков.
+                HttpContext.Response.Cookies.Delete(CookieRequestCultureProvider.DefaultCookieName); // надо удалять куки при выходе из приложения
 
-                // Принудительно обновляем контекст HTTP
-                HttpContext.Response.Headers["Content-Language"] = culture.Name;
+                cultureService.SetLanguageService(userPreferences.Language);
 
-                // Сбрасываем любые установки middleware
-                if (HttpContext.Features.Get<IRequestCultureFeature>() is RequestCultureFeature existingFeature)
-                {
-                    HttpContext.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(
-                        new RequestCulture(culture),
-                        existingFeature.Provider
-                    ));
-                }
+                var cookie = HttpContext.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName];
+                var culture = CookieRequestCultureProvider.ParseCookieValue(cookie);
+                var lang = culture?.Cultures.FirstOrDefault().Value ?? "en";
+
+                return View("~/Views/Profiles/Settings.cshtml", userPreferences);
             }
+            else 
+            {
+                Console.WriteLine($"Метод OnSettings. Значение {userPreferences.Language} пустое"); 
+                _logger.LogError($"Метод OnSettings. Значение {userPreferences.Language} пустое");
 
-            return View("~/Views/Profiles/Settings.cshtml", userPreferences);
+                return View("~/Views/Profiles/Settings.cshtml", userPreferences);
+            }
         }
-
-        
 
         public async Task<IActionResult> OnTheEndOfTheDay(int dayNumber)  // это уже в профиле пользователя
         {
@@ -132,12 +132,12 @@ namespace FaceApp2.Controllers
 
             bool result = await _userPreferencesService.ChangeLanguageService(ClientId, language);
 
-            UserPreferences userPreferences = new UserPreferences(); // создай модель
+            UserPreferences userPreferences = new UserPreferences(); 
 
             if (result == true)
             {
-                Console.WriteLine($"Метод ChangeLanguage. статус language изменен");
-                _logger.LogInformation($"Метод ChangeLanguage. статус language изменен");
+                Console.WriteLine($"Метод ChangeLanguage. статус language изменен в БД");
+                _logger.LogInformation($"Метод ChangeLanguage. статус language изменен в БД");
 
                 userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
 
@@ -145,13 +145,19 @@ namespace FaceApp2.Controllers
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
+
                     return RedirectToAction("LoginGoOnProfile", "Account");
                 }
                 else
                 {
-                    /*var culture = new CultureInfo(userPreferences.Language);
-                    CultureInfo.CurrentCulture = culture;
-                    CultureInfo.CurrentUICulture = culture;*/
+                    if (!string.IsNullOrEmpty(userPreferences?.Language))
+                    {
+                        var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
+                        cultureService.SetLanguageService(userPreferences.Language);
+
+                        Console.WriteLine($"Метод ChangeLanguage. Локализация на основе данных из БД успешно применена");
+                        _logger.LogInformation($"Метод ChangeLanguage. Локализация на основе данных из БД успешно применена");
+                    }
 
                     return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
                 } 

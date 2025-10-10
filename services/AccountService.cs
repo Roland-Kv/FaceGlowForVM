@@ -15,14 +15,12 @@ namespace FaceApp2.services
     {
         private readonly string _connectionString;
         private readonly SendCodeOnMale _sendCodeOnMale;
-        private readonly GenerateJWTtokenService _generateJWTtokenService; // а это мне надо?
         private readonly ILogger<AccountService> _logger;
         private readonly UserPreferencesService _userPreferencesService;
-        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale, GenerateJWTtokenService generateJWTtokenService, ILogger<AccountService> logger, UserPreferencesService userPreferencesService)
+        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale,  ILogger<AccountService> logger, UserPreferencesService userPreferencesService)
         {
             _connectionString = connectionString;      //конекшн стринг то вытащи из переменной окружения
             _sendCodeOnMale = sendCodeOnMale;
-            _generateJWTtokenService = generateJWTtokenService;
             _logger = logger;
             _userPreferencesService = userPreferencesService;
         }

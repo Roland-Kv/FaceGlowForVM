@@ -1,15 +1,27 @@
-﻿@using FaceApp2.Sources
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer 
+@* <- ЭТО КРИТИЧЕСКИ ВАЖНОЕ ДОБАВЛЕНИЕ*@
+
+
+@*Обращение к @Resources.Back = использование статически сгенерированного класса, созданного Visual Studio*@
+@*Когда вы пишете @Resources.Back, вы напрямую вызываете статическое свойство в этом сгенерированном классе. Этот класс содержит встроенный код, который точно знает, где искать файлы ресурсов*@
+@*проблема в том, что вы пытаетесь перейти со статического доступа (@Resources.Back) на динамический*@
+@*Т.е. проблема в том, что ты переопределяешь культуру слишком поздно — уже после того, как ViewLocalizationMiddleware отработал и локализатор выбрал язык.*@
+@*То есть, даже если ты вручную ставишь Thread.CurrentThread.CurrentUICulture = new CultureInfo("en"), Razor-вью уже “подхватило” старую культуру из middleware.*@
+
+@* @Resources.Back *@
+@* @Resources.Enable_notifications *@
+@* @Resources.Disable_notifications *@
+
+@using FaceApp2.Sources
+
 @model UserPreferences
 
 
-
-
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
-
     <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
-        <button type="submit">@Resources.Back </button>
+        <button type="submit"> @Resources.Back </button>
     </form>
-
 </div>
 
 
@@ -32,7 +44,7 @@
 <h1>Айди @Model.NotificationsEnabled</h1>
 <h1>Айди @Model.Theme</h1>
 <h1>Айди @Model.AccountStatus</h1>
-<h1>Айди @Model.Language</h1>
+<h1>Вот язык  @Model.Language</h1>
 
 @if (@Model.NotificationsEnabled == false)
 {
@@ -44,6 +56,7 @@
         </form>
 
     </div>
+
 }
 else
 {
@@ -51,7 +64,7 @@ else
 
         <form method="post" action="@Url.Action("Notifications", "Home")">
             <input type="hidden" name="ClientId" value="@Model.ClientId" />
-            <button type="submit">@Resources.Disable_notifications </button>
+            <button type="submit"> @Resources.Disable_notifications </button>
         </form>
 
     </div>
@@ -59,7 +72,7 @@ else
 
 
 
-@if (@Model.Theme == "dark")
+@* @if (@Model.Theme == "dark")
 {
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
@@ -104,3 +117,4 @@ else
 
     </div>
 }
+ *@

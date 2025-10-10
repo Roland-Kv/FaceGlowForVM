@@ -1,6 +1,7 @@
 ﻿
 //using Microsoft.AspNetCore.Mvc;
 
+using FaceApp2.Middleware;
 using FaceApp2.services;
 using FaceApp2.wwwroot;
 using Microsoft.AspNetCore.Authentication;
@@ -9,12 +10,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using OfficeOpenXml.FormulaParsing.LexicalAnalysis;
 using System;
 using System.Globalization;
 using System.Net;
+using static Microsoft.IO.RecyclableMemoryStreamManager;
 
 namespace FaceApp2
 {
@@ -34,6 +37,9 @@ namespace FaceApp2
 
             builder.Services.AddLocalization(options => options.ResourcesPath = "Sources"); // Добавляем локализацию и указываем папку с ресурсами
 
+            builder.Services.AddControllersWithViews().AddViewLocalization(); // ЭТО РЕГИСТРИРУЕТ IViewLocalizer
+
+
 
             // Хотя cookie для культуры устанавливается правильно, приложение не использует его автоматически для локализации.
             // Поэтому надо настроить middleware для обработки культуры в ASP.NET Core. Щас сделаем настройку поддержки культур 
@@ -46,7 +52,7 @@ namespace FaceApp2
                     // добавьте другие культуры по необходимости
                 };
 
-                options.DefaultRequestCulture = new RequestCulture("ru");
+                options.DefaultRequestCulture = new RequestCulture("en");
                 options.SupportedCultures = supportedCultures;
                 options.SupportedUICultures = supportedCultures;
 
@@ -66,9 +72,14 @@ namespace FaceApp2
 
             builder.Services.AddHttpContextAccessor();  // теперь контейнер DI сможет найти и предоставить IHttpContextAccessor вашему CultureService
 
-            builder.Services.AddScoped<CultureService>(); // Сервис для управления культурой (локализацией) приложения. Singleton, т.к. не хранит состояние на пользователя.
+            builder.Services.AddScoped<CultureService>(provider =>
+            {
+                var logger = provider.GetRequiredService<ILogger<CultureService>>(); 
+                var httpContextAccessor = provider.GetRequiredService<IHttpContextAccessor>(); // Добавляем логгер
+                return new CultureService(httpContextAccessor, logger); 
+            }); // Сервис для управления культурой (локализацией) приложения. 
 
-            builder.Services.AddScoped<GenerateJWTtokenService>();
+            
             // builder.Services.AddSingleton<GenerateJWTtokenService>(); если сервис не будет иметь состояния то быть синглтоном(Сервис не хранит данных между вызовами методов)
             // Scoped создаёт один экземпляр на HTTP-запрос.
             // Singleton создаёт один экземпляр на всё время работы приложения. состояние сохраняется между запросами. В моем случае подходят оба. 
@@ -88,11 +99,10 @@ namespace FaceApp2
             {
                 var dbService = provider.GetRequiredService<MyDatabaseService>();
                 var sendCodeService = provider.GetRequiredService<SendCodeOnMale>();
-                var GenerateJWT = provider.GetRequiredService<GenerateJWTtokenService>();
                 var logger = provider.GetRequiredService<ILogger<AccountService>>(); // Добавляем логгер
                 var userpreferencesservice = provider.GetRequiredService<UserPreferencesService>();  
 
-                return new AccountService(dbService.GetConnectionString(), sendCodeService, GenerateJWT, logger, userpreferencesservice);
+                return new AccountService(dbService.GetConnectionString(), sendCodeService, logger, userpreferencesservice);
             }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 
@@ -128,10 +138,15 @@ namespace FaceApp2
 
             var app = builder.Build();
 
-            // Добавьте middleware для локализации ДО других middleware
-            app.UseRequestLocalization(app.Services.GetService<IOptions<RequestLocalizationOptions>>()?.Value);
+            // КРИТИЧЕСКИ ВАЖНЫЙ ПОРЯДОК:
+            // 1. Сначала ваш кастомный middleware
+            //app.UseMiddleware<CultureOverrideMiddleware>();
 
-            app.UseRequestLocalization(); // Включаем локализацию
+            // 2. Потом стандартная локализация
+            app.UseRequestLocalization();
+
+            // 3. Остальные middleware
+            
 
             // это пример Middleware. Это не кэш, а скорее "цепочка фильтров" для запросов. Middleware-глобально(все запросы). Атрибуты(Authorize)-конкретные контроллеры/методы
             // Запрос → Middleware 1 → Middleware 2 → Контроллер → Middleware 2 → Middleware 1 → Ответ. 
@@ -151,19 +166,6 @@ namespace FaceApp2
             //Итоговые рекомендации Если проект полностью на React → JWT. Если проект на Razor Pages → Cookie. Если гибрид(React +Razor Pages) → JWT для API + Cookie для SSR.
             //Совет: Для SPA лучше всё же использовать JWT в httpOnly - куках(а не в localStorage), чтобы избежать XSS.
 
-            // КАК ТЭСТИРОВАТЬ ТОКЕН В КОДЕ.
-            /* builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-             {
-             options.TokenValidationParameters = new TokenValidationParameters
-             {
-             ValidateAudience = true,
-             ValidAudience = builder.Configuration["Jwt:Audience"],
-             ValidateIssuer = true,
-             ValidIssuer = builder.Configuration["Jwt:Issuer"],
-             // ... остальные параметры
-              };
-             });*/
 
         }
 
