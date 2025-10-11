@@ -65,13 +65,11 @@ namespace FaceApp2.Controllers
                 // делает то же самое, что и внедрение через конструктор, только вручную и локально. Т.е. можно не передавать CultureService в конструктор(если сервис не часто юзается в контроллере)
                 // Это получение зарегистрированного в DI (Dependency Injection) контейнере сервиса CultureService из текущего HTTP-контекста.
 
-                HttpContext.Response.Cookies.Delete(CookieRequestCultureProvider.DefaultCookieName); // надо удалять куки при выходе из приложения
+                
 
                 cultureService.SetLanguageService(userPreferences.Language);
 
-                var cookie = HttpContext.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName];
-                var culture = CookieRequestCultureProvider.ParseCookieValue(cookie);
-                var lang = culture?.Cultures.FirstOrDefault().Value ?? "en";
+                
 
                 return View("~/Views/Profiles/Settings.cshtml", userPreferences);
             }

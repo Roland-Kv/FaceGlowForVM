@@ -69,52 +69,70 @@ namespace FaceApp2.services
                 // Получаем IHttpContextAccessor из созданной области видимости
                 //var httpContextAccessor = scope.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
                 var httpContext = _httpContextAccessor.HttpContext;
-                // у IHttpContextAccessor есть доступ к HttpContext, который содержит информацию о текущем HTTP-запросе 
+                // у IHttpContextAccessor есть доступ к HttpContext, который содержит информацию о текущем HTTP-запросе
 
-                // Проверяем, что HttpContext не равен null перед использованием
-                if (httpContext != null)
+                if (httpContext == null)
                 {
-                    try
-                    {
-                        // Принудительно устанавливаем культуру для текущего потока
-                        var culture = new CultureInfo(language);
-                        CultureInfo.DefaultThreadCurrentCulture = culture;
-                        CultureInfo.DefaultThreadCurrentUICulture = culture;
+                    Console.WriteLine("HttpContext is null. Cannot set language cookie.");
+                    _logger.LogWarning("HttpContext is null. Cannot set language cookie.");
+                    return;
+                }
 
-                        httpContext.Response.Cookies.Append(
-                            CookieRequestCultureProvider.DefaultCookieName,
-                            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
-                            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1),
-                            IsEssential = true} // Важно для GDPR 
-                        );
-                        // этот код устанавливает cookie с культурой (языком). ASP.NET Core автоматически подхватывает нужный язык через CookieRequestCultureProvider.
+                // Получаем текущий куки 
+                var existingCookie = httpContext.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName];
+                // получаем культуру из куки
+                var parsedCulture = CookieRequestCultureProvider.ParseCookieValue(existingCookie);
+                //Извлекаем строку языка из него(например, "en", "ru", "fr")
+                var existingCulture = parsedCulture?.Cultures.FirstOrDefault().Value;
 
-                        Console.WriteLine($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
-                        _logger.LogInformation($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
-                        //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную.
-                        //Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
-                        // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
-                        // При следующем запросе браузер автоматически отправит эти куки обратно на сервер, включая в заголовки запроса новые куки.
-                        // Middleware-компонент локализации ASP.NET Core перехватывает этот запрос, считывая установленные вами куки.
-                        // На основе значения из куки (ru-RU или en-US) middleware автоматически устанавливает CurrentCulture и CurrentUICulture для потока этого запроса.
-                        // И представления или контроллеры  автоматически загружают соответствующий .resx-файл для культуры. Но почему не сессии HttpContext.Session.SetString()
-                        // Прсто HttpContext.Session.SetString() и httpContext.Response.Cookies.Append() — это разные вещи. А куки для языка норма подход.
-                        // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
-                        // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
-                        // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
-                    }
-                    catch (Exception ex)
+
+                // Если куки нет или язык в куках не совпадает с переданным языком
+                if (string.IsNullOrEmpty(existingCulture) || !string.Equals(existingCulture, language, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Удаляем старую куку, если есть
+                    if (!string.IsNullOrEmpty(existingCulture))
                     {
-                        // Логирование ошибки, если что-то пошло не так
-                        Console.WriteLine($"Error setting language in CultureService:: {ex.Message}");
-                        _logger.LogError($"Error setting language in CultureService: {ex.Message}");
+                        httpContext.Response.Cookies.Delete(CookieRequestCultureProvider.DefaultCookieName);
+                        Console.WriteLine($"Удалена старая кука культуры: {existingCulture}");
+                        _logger.LogInformation($"Удалена старая кука культуры: {existingCulture}");
                     }
+
+                    // Устанавливаем новую культуру
+                    var culture = new CultureInfo(language);
+                    CultureInfo.DefaultThreadCurrentCulture = culture;
+                    CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+                    httpContext.Response.Cookies.Append(
+                        CookieRequestCultureProvider.DefaultCookieName,
+                        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
+                        new CookieOptions
+                        {
+                            Expires = DateTimeOffset.UtcNow.AddYears(1),
+                            IsEssential = true // Важно для GDPR
+                        }
+                    );
+
+                    Console.WriteLine($"Кука культуры обновлена/создана. Новый язык: {language}");
+                    _logger.LogInformation($"Кука культуры обновлена/создана. Новый язык: {language}");
+                    Console.WriteLine($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
+                    _logger.LogInformation($"Сервис SetLanguageService отработал нормально, установлено значение {language} ");
+                    //ВООТ зачем нужен IHttpContextAccessor. Ты не можежешь записать данные в куку, просто имея строковую переменную.
+                    //Кука является частью HTTP-ответа, а значит, нужен доступ к объекту HttpContext
+                    // Как только куки добавлены, метод вашего сервиса завершается. Затем пользователь перенаправляется на ту страницу, на которой он был. 
+                    // При следующем запросе браузер автоматически отправит эти куки обратно на сервер, включая в заголовки запроса новые куки.
+                    // Middleware-компонент локализации ASP.NET Core перехватывает этот запрос, считывая установленные вами куки.
+                    // На основе значения из куки (ru-RU или en-US) middleware автоматически устанавливает CurrentCulture и CurrentUICulture для потока этого запроса.
+                    // И представления или контроллеры  автоматически загружают соответствующий .resx-файл для культуры. Но почему не сессии HttpContext.Session.SetString()
+                    // Прсто HttpContext.Session.SetString() и httpContext.Response.Cookies.Append() — это разные вещи. А куки для языка норма подход.
+                    // Куки хранятся на стороне браузера пользователя, без сохранения состояния (stateless). Неконфиденциальные данные( темы или язык).
+                    // Сессия на стороне веб-сервера с сохранением состояния (stateful). Временные, конфиденциальные данные(товары в корзине или состояние аутентификации)
+                    // Сессии забудут языковые предпочтение через короткое время. Ваще HttpContext.Session можно использовать в сервисах, но это не подходящий инструмент
                 }
                 else
                 {
-                    // если HttpContext был null
-                    Console.WriteLine("HttpContext is null. Cannot set language cookie.");
-                    _logger.LogWarning("HttpContext is null. Cannot set language cookie.");
+                    // Язык совпадает — ничего не делаем
+                    Console.WriteLine($"Кука уже установлена с нужным языком: {language}. Обновление не требуется.");
+                    _logger.LogInformation($"Кука уже установлена с нужным языком: {language}. Обновление не требуется.");
                 }
             }
             catch (Exception ex)
