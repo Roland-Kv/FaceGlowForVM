@@ -95,9 +95,13 @@ namespace FaceApp2.services
                         httpContext.Response.Cookies.Delete(CookieRequestCultureProvider.DefaultCookieName);
                         Console.WriteLine($"Удалена старая кука культуры: {existingCulture}");
                         _logger.LogInformation($"Удалена старая кука культуры: {existingCulture}");
+
                     }
 
+
+
                     // Устанавливаем новую культуру
+                    // кука установлена в ответе — но ее учтут только при следующем запросе (браузер сохранит куку после ответа)
                     var culture = new CultureInfo(language);
                     CultureInfo.DefaultThreadCurrentCulture = culture;
                     CultureInfo.DefaultThreadCurrentUICulture = culture;
@@ -111,6 +115,7 @@ namespace FaceApp2.services
                             IsEssential = true // Важно для GDPR
                         }
                     );
+
 
                     Console.WriteLine($"Кука культуры обновлена/создана. Новый язык: {language}");
                     _logger.LogInformation($"Кука культуры обновлена/создана. Новый язык: {language}");

@@ -196,8 +196,8 @@ namespace FaceApp2.services
         }
 
 
-        // меняет язык приложения. Здесь языков может быть несколько, поэтому в этом методе свой запрос
-        public async Task<bool> ChangeLanguageService(Guid ClientId, string language)  //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
+        // меняет язык приложения. Здесь языков может быть несколько, поэтому в этом методе свой запрос //////ПРОСТО БЫЛ НЕ ВЕРНЫЙ СИНТАКСИС В SQL ЗАПРОСЕ ПРОБЕЛА НЕ БЫЛО 
+        public async Task<bool> ChangeLanguageService(Guid ClientId, string language)  
         {
             Console.WriteLine($"Метод ChangeLanguageService вызван");
             _logger.LogInformation($"Метод ChangeLanguageService вызван");

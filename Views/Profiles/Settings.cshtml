@@ -17,6 +17,9 @@
 
 @model UserPreferences
 
+@{
+    var currentCulture = Context.Request.Cookies[".AspNetCore.Culture"]?.Contains("ru") == true ? "ru" : "en";
+}
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
     <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
@@ -25,6 +28,17 @@
 </div>
 
 
+@* <form asp-controller="Home" asp-action="ChangeLanguage" method="post"
+      style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+    <input type="hidden" name="ClientId" value="@Model.ClientId" />
+    <select name="language" onchange="this.form.submit();"
+            style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
+        <option value="en" selected="@(currentCulture == "en")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
+        <option value="ru" selected="@(currentCulture == "ru")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
+    </select>
+</form>  *@
 
 <form asp-controller="Home" asp-action="ChangeLanguage" method="post"
       style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
@@ -36,7 +50,18 @@
         <option value="ru" selected="@(Model.Language == "ru")"
                 style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
     </select>
-</form>
+</form>   
+
+@* <form asp-controller="Culture" asp-action="SetLanguage" method="post"
+      style="position: fixed; top: 1px; right: 1px; z-index: 1000;">
+    <select name="language" onchange="this.form.submit();"
+            style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
+        <option value="en" selected="@(currentCulture == "en")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
+        <option value="ru" selected="@(currentCulture == "ru")"
+                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
+    </select>
+</form>  *@
 
 @*NullReferenceException: Object reference not set to an instance of an object.: Это классическая ошибка, которая говорит о том, что переменная, на которую вы ссылаетесь, не указывает ни на какой объект.*@
 

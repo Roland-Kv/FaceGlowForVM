@@ -51,6 +51,7 @@ namespace FaceApp2.Controllers
         }
 
         //[OverrideCultureAttribute]
+        //[HttpPost]
         public async Task<IActionResult> OnSettings(string userPreferencesData)  // это уже в профиле пользователя
         {
             // Десериализация JSON-строки обратно в объект UserPreferences
@@ -122,9 +123,9 @@ namespace FaceApp2.Controllers
             }
         }
 
-        public async Task<IActionResult> ChangeLanguage(Guid ClientId, string language)  // это уже в профиле пользователя
+        [HttpPost]
+        public async Task<IActionResult> ChangeLanguage(Guid ClientId, string language)  
         {
-            
             Console.WriteLine($"Метод ChangeLanguage вызван");
             _logger.LogInformation($"Метод ChangeLanguage вызван");
 
@@ -151,13 +152,18 @@ namespace FaceApp2.Controllers
                     if (!string.IsNullOrEmpty(userPreferences?.Language))
                     {
                         var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
+                        // 1. Установка куки (происходит внутри вашего сервиса)
                         cultureService.SetLanguageService(userPreferences.Language);
+
+                        
 
                         Console.WriteLine($"Метод ChangeLanguage. Локализация на основе данных из БД успешно применена");
                         _logger.LogInformation($"Метод ChangeLanguage. Локализация на основе данных из БД успешно применена");
                     }
 
-                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                    // return Redirect(Request.Headers["Referer"].ToString()); перенаправляет на ту же страницу, откуда пришел запрос, однако не отображает обновленные данные 
+                    // return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                    return RedirectToAction("OnViewSettings", "Home", new { ClientId = ClientId });
                 } 
             }
             else
@@ -167,6 +173,22 @@ namespace FaceApp2.Controllers
                 return RedirectToAction("LoginGoOnProfile", "Account");
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> OnViewSettings(Guid ClientId)
+        {
+            var userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+
+            if (userPreferences == null)
+            {
+                _logger.LogError($"Не удалось получить настройки пользователя с ID {ClientId}");
+                return RedirectToAction("LoginGoOnProfile", "Account");
+            }
+
+            return View("~/Views/Profiles/Settings.cshtml", userPreferences);
+        }
+
+
 
         public async Task<IActionResult> LastLoginDate()  // это уже в профиле пользователя
         {

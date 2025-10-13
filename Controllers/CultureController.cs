@@ -50,6 +50,7 @@ namespace FaceApp2.Controllers
                 return Redirect(referer);
             }
 
+            //return View("~/Views/Exercises/MyIndex.cshtml"); 
             return RedirectToAction("OnMyIndex", "Home");
         }
     }
