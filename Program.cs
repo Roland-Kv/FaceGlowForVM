@@ -1,7 +1,6 @@
 ﻿
 //using Microsoft.AspNetCore.Mvc;
 
-using FaceApp2.Middleware;
 using FaceApp2.services;
 using FaceApp2.wwwroot;
 using Microsoft.AspNetCore.Authentication;
@@ -146,8 +145,10 @@ namespace FaceApp2
             app.UseRequestLocalization();
 
             // 3. Остальные middleware
-            
 
+            // Middleware с английского буквально переводится как: "Middle" — середина, промежуточный "Ware" — ПО (как в "software", "hardware"). Код-прослойка между запросом и ответом.
+            // это фильтр, который перехватывает каждый запрос до того, как он дойдёт до контроллера, и / или после, когда контроллер уже вернул ответ.
+            // Оно может: проверить (токен, язык, права), изменить (например, заголовки, тело), логировать, перенаправлять или вообще не пускать дальше.
             // это пример Middleware. Это не кэш, а скорее "цепочка фильтров" для запросов. Middleware-глобально(все запросы). Атрибуты(Authorize)-конкретные контроллеры/методы
             // Запрос → Middleware 1 → Middleware 2 → Контроллер → Middleware 2 → Middleware 1 → Ответ. 
             app.UseAuthentication(); // Сначала аутентификация потом сессии(UseSession)  для порядка Middleware это критично!

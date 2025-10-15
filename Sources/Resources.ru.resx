@@ -150,6 +150,9 @@
   <data name="Create_a_password" xml:space="preserve">
     <value>Придумайте пароль</value>
   </data>
+  <data name="Day" xml:space="preserve">
+    <value>День</value>
+  </data>
   <data name="Deactivate_account" xml:space="preserve">
     <value>Деактивировать аккаунт</value>
   </data>
@@ -204,6 +207,12 @@
   <data name="Password" xml:space="preserve">
     <value>Пароль</value>
   </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Профиль</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
   <data name="Registration" xml:space="preserve">
     <value>Регистрация</value>
   </data>
@@ -215,5 +224,11 @@
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Настройки</value>
+  </data>
+  <data name="Start_training" xml:space="preserve">
+    <value>Начать тренировку</value>
+  </data>
+  <data name="The_training_will_start_in:" xml:space="preserve">
+    <value />
   </data>
 </root>

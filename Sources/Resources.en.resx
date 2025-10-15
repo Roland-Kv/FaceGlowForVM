@@ -150,6 +150,9 @@
   <data name="Create_a_password" xml:space="preserve">
     <value>Create a password</value>
   </data>
+  <data name="Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
   <data name="Deactivate_account" xml:space="preserve">
     <value>Deactivate account</value>
   </data>
@@ -204,6 +207,12 @@
   <data name="Password" xml:space="preserve">
     <value>Password</value>
   </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
   <data name="Registration" xml:space="preserve">
     <value>Registration</value>
   </data>
@@ -215,5 +224,11 @@
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Start_training" xml:space="preserve">
+    <value>Start training</value>
+  </data>
+  <data name="The_training_will_start_in:" xml:space="preserve">
+    <value>The training will start in:</value>
   </data>
 </root>
