@@ -188,7 +188,7 @@ namespace FaceApp2.services
                 await connection.OpenAsync();
 
                 // Проверяем, есть ли пользователь с таким логином и паролем
-                string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.client_id = i.id WHERE login = @login ";
+                string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
 
                 //string query2 = "SELECT id FROM DataOfClients WHERE login = @login AND password = @password";
                 
