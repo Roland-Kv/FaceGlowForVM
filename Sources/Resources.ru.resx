@@ -144,6 +144,12 @@
   <data name="Change_screen_theme_to_light" xml:space="preserve">
     <value>Сменить тему экрана на светлую</value>
   </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Пройден</value>
+  </data>
+  <data name="Complete_the_exercises" xml:space="preserve">
+    <value>Завершить упражнения</value>
+  </data>
   <data name="Create_an_account" xml:space="preserve">
     <value>Создать аккаунт</value>
   </data>
@@ -189,6 +195,12 @@
   <data name="Forgot_password" xml:space="preserve">
     <value>Не помню пароль</value>
   </data>
+  <data name="Get_code" xml:space="preserve">
+    <value>Получить код</value>
+  </data>
+  <data name="I_forgot_my_password" xml:space="preserve">
+    <value>Не помню пароль</value>
+  </data>
   <data name="Last_name" xml:space="preserve">
     <value>Фамилия</value>
   </data>
@@ -203,6 +215,9 @@
   </data>
   <data name="Moderator_account" xml:space="preserve">
     <value>Аккаунт модератора</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Далее</value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>Пароль</value>
@@ -225,10 +240,16 @@
   <data name="Settings" xml:space="preserve">
     <value>Настройки</value>
   </data>
+  <data name="Set_a_new_password" xml:space="preserve">
+    <value>Установите новый пароль</value>
+  </data>
   <data name="Start_training" xml:space="preserve">
     <value>Начать тренировку</value>
   </data>
-  <data name="The_training_will_start_in:" xml:space="preserve">
-    <value />
+  <data name="The_exercises _will_start_in:" xml:space="preserve">
+    <value>Упражнения начнутся через:</value>
+  </data>
+  <data name="The_exercises_are_complete" xml:space="preserve">
+    <value>Упражнения завершены</value>
   </data>
 </root>

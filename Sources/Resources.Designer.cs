@@ -142,6 +142,24 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Complete the exercises.
+        /// </summary>
+        public static string Complete_the_exercises {
+            get {
+                return ResourceManager.GetString("Complete_the_exercises", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Completed.
+        /// </summary>
+        public static string Completed {
+            get {
+                return ResourceManager.GetString("Completed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Create a password.
         /// </summary>
         public static string Create_a_password {
@@ -277,6 +295,24 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Get code.
+        /// </summary>
+        public static string Get_code {
+            get {
+                return ResourceManager.GetString("Get_code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на I forgot my password.
+        /// </summary>
+        public static string I_forgot_my_password {
+            get {
+                return ResourceManager.GetString("I_forgot_my_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Last name.
         /// </summary>
         public static string Last_name {
@@ -318,6 +354,15 @@ namespace FaceApp2.Sources {
         public static string Moderator_account {
             get {
                 return ResourceManager.GetString("Moderator_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Next .
+        /// </summary>
+        public static string Next {
+            get {
+                return ResourceManager.GetString("Next", resourceCulture);
             }
         }
         
@@ -376,6 +421,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Set a new password.
+        /// </summary>
+        public static string Set_a_new_password {
+            get {
+                return ResourceManager.GetString("Set_a_new_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Settings.
         /// </summary>
         public static string Settings {
@@ -394,11 +448,20 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на The training will start in:.
+        ///   Ищет локализованную строку, похожую на The exercises will start in:.
         /// </summary>
-        public static string The_training_will_start_in_ {
+        public static string The_exercises__will_start_in_ {
             get {
-                return ResourceManager.GetString("The_training_will_start_in:", resourceCulture);
+                return ResourceManager.GetString("The_exercises _will_start_in:", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на The exercises are complete.
+        /// </summary>
+        public static string The_exercises_are_complete {
+            get {
+                return ResourceManager.GetString("The_exercises_are_complete", resourceCulture);
             }
         }
     }

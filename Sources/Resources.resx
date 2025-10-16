@@ -144,6 +144,12 @@
   <data name="Change_screen_theme_to_light" xml:space="preserve">
     <value>Change the screen theme to light</value>
   </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Complete_the_exercises" xml:space="preserve">
+    <value>Complete the exercises</value>
+  </data>
   <data name="Create_an_account" xml:space="preserve">
     <value>Create an account</value>
   </data>
@@ -189,6 +195,12 @@
   <data name="Forgot_password" xml:space="preserve">
     <value>Forgot Password</value>
   </data>
+  <data name="Get_code" xml:space="preserve">
+    <value>Get code</value>
+  </data>
+  <data name="I_forgot_my_password" xml:space="preserve">
+    <value>I forgot my password</value>
+  </data>
   <data name="Last_name" xml:space="preserve">
     <value>Last name</value>
   </data>
@@ -203,6 +215,9 @@
   </data>
   <data name="Moderator_account" xml:space="preserve">
     <value>Moderator account</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next </value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>Password</value>
@@ -225,10 +240,16 @@
   <data name="Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
+  <data name="Set_a_new_password" xml:space="preserve">
+    <value>Set a new password</value>
+  </data>
   <data name="Start_training" xml:space="preserve">
     <value>Start training</value>
   </data>
-  <data name="The_training_will_start_in:" xml:space="preserve">
-    <value>The training will start in:</value>
+  <data name="The_exercises _will_start_in:" xml:space="preserve">
+    <value>The exercises will start in:</value>
+  </data>
+  <data name="The_exercises_are_complete" xml:space="preserve">
+    <value>The exercises are complete</value>
   </data>
 </root>
