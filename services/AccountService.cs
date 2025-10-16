@@ -182,12 +182,13 @@ namespace FaceApp2.services
             // у чистого ADO.NET(Npgsql) производительность максимальная(быстрая), т.к. нет накладных расходов ORM. Выполняет ровно тот SQL, который написали. Контроль полный
             // у EF Core медленнее, но оптимальная, но с оверхедом из-за абстракций. Откуда оверхед? LINQ → SQL трансляция. Контроль не полный(ограничен ORM), но защищен от инъекций
             string dataOfClientsTable = "dataofclients";
+            string userPreferences = "userpreferences";
             using (var connection = new NpgsqlConnection(_connectionString)) 
             {
                 await connection.OpenAsync();
 
                 // Проверяем, есть ли пользователь с таким логином и паролем
-                string query = $"SELECT id, login, password, role FROM {dataOfClientsTable} WHERE login = @login ";
+                string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.client_id = i.id WHERE login = @login ";
 
                 //string query2 = "SELECT id FROM DataOfClients WHERE login = @login AND password = @password";
                 
@@ -212,7 +213,8 @@ namespace FaceApp2.services
                                     // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
                                     ClientId = reader.GetGuid(0), 
                                     Email = reader.GetString(1),
-                                    Role = reader.GetString(3)
+                                    Role = reader.GetString(3),
+                                    Language = reader.GetString(4)
                                 };
 
                                 // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:

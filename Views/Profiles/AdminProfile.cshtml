@@ -2,7 +2,7 @@
 <p>Страница Admin</p>
 
 
-
+@using FaceApp2.Sources
 @using FaceApp2.Models
 @model ContainerForModels
 
@@ -37,12 +37,12 @@
 <h1>Айди @Model.UserPreferences.AccountStatus</h1>
 
 <form method="get" action="@Url.Action("OnVideos", "Video")">
-    <button type="submit">Menu </button>
+    <button type="submit">@Resources.Menu </button>
 </form>
 
 
 <form method="get" action="@Url.Action("OnVideos", "Video")">
-    <button type="submit">PlayTheVideo </button>
+    <button type="submit">@Resources.Exercises </button>
 </form>
 
 <form method="get" action="@Url.Action("OnSettings", "Home")">
@@ -50,11 +50,11 @@
         var userPreferencesJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserPreferences); // Сериализация объекта UserPreferences в JSON
     }
     <input type="hidden" name="userPreferencesData" value="@userPreferencesJson" />
-    <button type="submit">Settings </button>
+    <button type="submit">@Resources.Settings </button>
 </form>
 
 <form method="post" action="@Url.Action("LogOut", "Account")">
-    <button type="submit">LogOut </button>
+    <button type="submit">@Resources.Logout </button>
 </form> 
 @*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
 @* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
@@ -62,7 +62,7 @@
 Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
 
 <form method="post" action="@Url.Action("DeleteAccount", "Account")">
-    <button type="submit">DeleteInfoAboutAllClients </button>
+    <button type="submit">@Resources.Delete_account </button>
 </form>
 
 

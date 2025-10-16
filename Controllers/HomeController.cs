@@ -70,16 +70,16 @@ namespace FaceApp2.Controllers
 
                 cultureService.SetLanguageService(userPreferences.Language);
 
-                
 
-                return View("~/Views/Profiles/Settings.cshtml", userPreferences);
+                return RedirectToAction("OnViewSettings", "Home", new { ClientId = userPreferences.ClientId });
+               
             }
             else 
             {
                 Console.WriteLine($"Метод OnSettings. Значение {userPreferences.Language} пустое"); 
                 _logger.LogError($"Метод OnSettings. Значение {userPreferences.Language} пустое");
 
-                return View("~/Views/Profiles/Settings.cshtml", userPreferences);
+                return RedirectToAction("OnViewSettings", "Home", new { ClientId = userPreferences.ClientId });
             }
         }
 

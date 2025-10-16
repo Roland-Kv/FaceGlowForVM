@@ -19,11 +19,14 @@ namespace FaceApp2.Controllers
     // "ConnectionStrings": {"PostgresConnection": "Host=localhost;Port=5433;Username=postgres;Password=shpak333;Database=postgres"},
     public class AccountController : Controller
     {
-        private readonly AccountService _accountService; 
+        private readonly AccountService _accountService;
+
+        private readonly CultureService _cultureService;
 
         private readonly ILogger<AccountController> _logger;
-        public AccountController(AccountService accountService, ILogger<AccountController> logger)
+        public AccountController(AccountService accountService, ILogger<AccountController> logger, CultureService cultureService)
         {
+            this._cultureService = cultureService;
             this._accountService = accountService;
             this._logger = logger;
         }
@@ -277,6 +280,8 @@ namespace FaceApp2.Controllers
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
 
                 // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
+
+                _cultureService.SetLanguageService(authenticationResult.Language);
 
                 return RedirectToAction("LoginGoOnProfile", "Account");
             }
