@@ -178,6 +178,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Current exercise.
+        /// </summary>
+        public static string Current_exercise {
+            get {
+                return ResourceManager.GetString("Current_exercise", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Day.
         /// </summary>
         public static string Day {
@@ -210,6 +219,15 @@ namespace FaceApp2.Sources {
         public static string Disable_notifications {
             get {
                 return ResourceManager.GetString("Disable_notifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Duration.
+        /// </summary>
+        public static string Duration {
+            get {
+                return ResourceManager.GetString("Duration", resourceCulture);
             }
         }
         
@@ -367,6 +385,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Number of exercises.
+        /// </summary>
+        public static string Number_of_exercises {
+            get {
+                return ResourceManager.GetString("Number_of_exercises", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Password.
         /// </summary>
         public static string Password {
@@ -439,20 +466,11 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Start training.
+        ///   Ищет локализованную строку, похожую на Start exercises.
         /// </summary>
-        public static string Start_training {
+        public static string Start_exercises {
             get {
-                return ResourceManager.GetString("Start_training", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на The exercises will start in:.
-        /// </summary>
-        public static string The_exercises__will_start_in_ {
-            get {
-                return ResourceManager.GetString("The_exercises _will_start_in:", resourceCulture);
+                return ResourceManager.GetString("Start_exercises", resourceCulture);
             }
         }
         
@@ -462,6 +480,15 @@ namespace FaceApp2.Sources {
         public static string The_exercises_are_complete {
             get {
                 return ResourceManager.GetString("The_exercises_are_complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на The exercises will start in.
+        /// </summary>
+        public static string The_exercises_will_start_in {
+            get {
+                return ResourceManager.GetString("The_exercises_will_start_in", resourceCulture);
             }
         }
     }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using MimeKit.Cryptography;
 using Npgsql;
 using System;
 using System.ComponentModel;
@@ -66,7 +67,7 @@ namespace FaceApp2.Controllers
                 } // когда нужно вернуть произвольный текст, простое сообщение
 
                 userPreferences.Theme = "Light"; // по умолчанию
-                userPreferences.Language = "Ru"; // по умолчанию
+                userPreferences.Language = "en"; // по умолчанию
                 userPreferences.NotificationsEnabled = true; // по умолчанию
                 userPreferences.LastCompletedDay = 1; // по умолчанию
                 userPreferences.LastLoginDate = DateTime.UtcNow; // по умолчанию
@@ -106,6 +107,8 @@ namespace FaceApp2.Controllers
                     // Смотри - возвращается вью профиля, вроде юзер в систему зашел, но данные сессии доступны только во время текущего взаимодействия (до закрытия браузера).
                     // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
                     // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
+
+                    _cultureService.SetLanguageService("en");
 
                     return RedirectToAction("LoginGoOnProfile", "Account");
                 }
@@ -245,8 +248,8 @@ namespace FaceApp2.Controllers
         // Короче, когда метод контроллера принимает какие то данные на вход, из форм, атрибут всегда post
         // Когда использовать [HttpGet]? Если данные приходят через URL (например, /user?id=123) или если метод просто загружает страницу (без отправки данных) 
 
-        // Через [HttpGet] не работает
-        [HttpPost] // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
+        // Через [HttpGet] не работает // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
+        [HttpPost] 
         public async Task<IActionResult> Authentication()  // вызываем AuthorizationService из сервиса AccountService
         {
             Console.WriteLine("Метод Authentication вызван!");
@@ -272,10 +275,12 @@ namespace FaceApp2.Controllers
 
                 var claims = new List<Claim> 
                 {
-                   new Claim(ClaimTypes.Name, authenticationResult.Email), // а не ферстнейм должно быть?
+                   new Claim(ClaimTypes.Name, authenticationResult.Email), 
                    new Claim(ClaimTypes.Role, authenticationResult.Role),
                    new Claim("ClientId", authenticationResult.ClientId.ToString()) // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
                    // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
+                   // cookie с клаймами передаётся при каждом запросе на сервер; большие клаймы = больше размер cookie = нагрузка на сеть и это антипатерн.
+                   // Клаймы по смыслу — это часть системы безопасности, а не механизм передачи состояния. Это разные уровни ответственности.
                 };
                 await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
 
@@ -332,7 +337,7 @@ namespace FaceApp2.Controllers
                 return RedirectToAction("Authentication", "Account");
             }
 
-           
+            // убери здесь повторное использование БД, И юзай сессию. Так ты и БД не нагружаешь, и клаймс-cookie не раздул, и настройки не теряются.
             Client client = await _accountService.GetClientByIdAsync(clientId);
             UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
 
@@ -361,8 +366,6 @@ namespace FaceApp2.Controllers
                 _logger.LogInformation("Не правильная роль. Метод LoginGoOnProfile");
                 return RedirectToAction("Authentication", "Account");
             }
-
-
         }
 
        

@@ -219,6 +219,9 @@
   <data name="Next" xml:space="preserve">
     <value>Далее</value>
   </data>
+  <data name="Number_of_exercises" xml:space="preserve">
+    <value>Количество упражнений</value>
+  </data>
   <data name="Password" xml:space="preserve">
     <value>Пароль</value>
   </data>
@@ -243,13 +246,19 @@
   <data name="Set_a_new_password" xml:space="preserve">
     <value>Установите новый пароль</value>
   </data>
-  <data name="Start_training" xml:space="preserve">
-    <value>Начать тренировку</value>
+  <data name="Start_exercises" xml:space="preserve">
+    <value>Начать упражнения</value>
   </data>
-  <data name="The_exercises _will_start_in:" xml:space="preserve">
-    <value>Упражнения начнутся через:</value>
+  <data name="The_exercises_will_start_in" xml:space="preserve">
+    <value>Упражнения начнутся через</value>
   </data>
   <data name="The_exercises_are_complete" xml:space="preserve">
     <value>Упражнения завершены</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Продолжительность</value>
+  </data>
+  <data name="Current_exercise" xml:space="preserve">
+    <value>Текущее упражнение</value>
   </data>
 </root>

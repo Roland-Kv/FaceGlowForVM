@@ -1,13 +1,14 @@
 ﻿@model FaceApp2.Models.ExerciseModelsSessionViewModel
+@using FaceApp2.Sources
 
 <div x-data='exerciseSession(@Html.Raw(Json.Serialize(Model.Exercises)), @Model.DayId)'
      x-init="init()">
 
-    <h2>День: @Model.DayId</h2>
-    <p>Количество упражнений: @Model.Exercises.Count</p>
+    <h2>@Resources.Day: @Model.DayId</h2>
+    <p> @Resources.Number_of_exercises:  @Model.Exercises.Count</p>
 
     <button class="btn btn-secondary" x-on:click="$dispatch('back-to-days')">  @* возвращает к дням *@
-        Вернуться к дням (тест)
+        @Resources.Day:
     </button>
 
     <hr>
@@ -17,21 +18,21 @@
     <div x-show="!trainingStarted">
         <button class="btn btn-primary" x-on:click="startTraining()">
             <!-- Кнопка для старта тренировки - по клику вызывает метод startTraining() -->
-            Начать тренировку
+            @Resources.Start_exercises
         </button>
     </div>
 
     <!-- Таймер обратного отсчёта -->
     <div x-show="isCountdownActive" style="text-align: center; font-size: 24px; background: red; margin: 20px 0;">
-        Тренировка начнётся через: <span x-text="countdown"></span> сек...
+        @Resources.The_exercises_will_start_in: <span x-text="countdown"></span> сек...
     </div>
 
     <div id="videoContainer" x-show="showVideoPlayer && currentExercise"> 
       
         @*  *@
-        @* Показываем, только если есть текущее упражнение *@
-        <h3>Сейчас играет: <span x-text="currentExercise.name"></span></h3>
-        <p>Продолжительность: <span x-text="currentExercise.durationseconds"></span> секунд</p>
+        @* Показываем, только если есть текущее упражнение *@ 
+        <h3>@Resources.Current_exercise: <span x-text="currentExercise.name"></span></h3>
+        <p>@Resources.Duration: <span x-text="currentExercise.durationseconds"></span> секунд</p>
 
         <div style="width: 640px; height: 360px; margin: 0 auto; background-color: black;">
             <video id="exerciseVideo" width="100%" height="100%" controls>
@@ -53,14 +54,14 @@
                     x-on:click="nextExercise()"
                     class="btn btn-primary"
                     style="padding: 10px 20px; font-size: 16px;">
-                Далее →
+                @Resources.Next →
             </button>
 
             <button x-show="currentExerciseIndex > 0"
                     x-on:click="prevExercise()"
                     class="btn btn-secondary"
                     style="padding: 10px 20px; font-size: 16px;">
-                ← Назад
+                @Resources.Back ← 
             </button>
 
             <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")"> @*x-ref="endForm"*@
@@ -73,7 +74,7 @@
                         @*type="button"  чтобы отменить стандартное поведение отправки формы. при нажатии ничего не произойдёт, пока явно не вызовете отправку формы в JS-коде*@
                         class="btn btn-secondary"
                         style="padding: 10px 20px; font-size: 16px;">
-                    Завершить тренировку
+                    @Resources.Complete_the_exercises
                 </button>
             </form>
             

@@ -2,6 +2,8 @@
 @* x-data="daysList()": Основной компонент Alpine.js, который будет управлять состоянием приложения на этой странице. *@
 @* x-show="!exercisesLoaded" будет показывать список дней, когда exercisesLoaded равен false *@
 
+
+@using FaceApp2.Sources
 @using FaceApp2.Models
 @model DaysViewModel
 
@@ -19,7 +21,7 @@
 <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()"> 
 
     <div style="width: 80%; background-color: white; border-radius: 5px; margin: 20px auto; padding: 10px; border: 2px solid grey;">
-        <div style="text-align: center; font-family: sans-serif; color: grey;">Прогресс</div>
+        <div style="text-align: center; font-family: sans-serif; color: grey;">@Resources.Progress:</div>
         <div style="width: 100%; height: 20px; border-radius: 5px; background-color: lightgrey; margin-top: 5px;">
             <div x-bind:style="'width: ' + progressPercentage + '%; background-color: green; height: 20px; transition: width 0.5s ease-in-out; border-radius: 5px;'">
             </div>
@@ -52,7 +54,7 @@
 
 
                     <button type="button" class="day-button" x-on:click="loadDayExercises(@i)">
-                        <div style="font-weight:bold">Day: @i</div>
+                        <div style="font-weight:bold">@Resources.Day: @i</div>
                         <div>6 exercises</div> @* Количество упражнений может быть динамическим *@
                     </button>
                 </div>

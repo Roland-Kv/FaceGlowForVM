@@ -1,9 +1,11 @@
 ﻿
 using FaceApp2.Models;
 using FaceApp2.services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Claims;
@@ -50,37 +52,35 @@ namespace FaceApp2.Controllers
             return View("~/Views/Authentication.cshtml");
         }
 
-        //[OverrideCultureAttribute]
-        //[HttpPost]
-        public async Task<IActionResult> OnSettings(string userPreferencesData)  // это уже в профиле пользователя
+      
+        [HttpPost]
+        public async Task<IActionResult> OnSettings(string userPreferencesData = null)  
         {
             // Десериализация JSON-строки обратно в объект UserPreferences
             UserPreferences userPreferences = Newtonsoft.Json.JsonConvert.DeserializeObject<UserPreferences>(userPreferencesData);
 
-            // здесь мы устанавливаем культуру. Была БЫ нужна сессия, если бы каждый раз пришлось бы обращаться в БД за языком. 
-            // Так как производительность иначе страдает. Но у нас язык передается в модели с пом json строки, поэтому сессию не надо. 
 
-            if (!string.IsNullOrEmpty(userPreferences?.Language))
+           /* var userLoginClaim = User.FindFirst(ClaimTypes.Name);
+
+            if (userLoginClaim != null)
             {
-                var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
-                // делает то же самое, что и внедрение через конструктор, только вручную и локально. Т.е. можно не передавать CultureService в конструктор(если сервис не часто юзается в контроллере)
-                // Это получение зарегистрированного в DI (Dependency Injection) контейнере сервиса CultureService из текущего HTTP-контекста.
-
-                
-
-                cultureService.SetLanguageService(userPreferences.Language);
+                await HttpContext.SignOutAsync("Cookies");
+            }*/
 
 
-                return RedirectToAction("OnViewSettings", "Home", new { ClientId = userPreferences.ClientId });
-               
-            }
-            else 
+            if (userPreferences == null)
             {
-                Console.WriteLine($"Метод OnSettings. Значение {userPreferences.Language} пустое"); 
-                _logger.LogError($"Метод OnSettings. Значение {userPreferences.Language} пустое");
-
-                return RedirectToAction("OnViewSettings", "Home", new { ClientId = userPreferences.ClientId });
-            }
+                Console.WriteLine("Десериализация JSON-строки не получилась, Метод OnSettings");
+                _logger.LogInformation("Десериализация JSON-строки не получилась, Метод OnSettings");
+                var referer = Request.Headers["Referer"].ToString();
+                if (!string.IsNullOrEmpty(referer))
+                {
+                    return Redirect(referer);
+                }
+            } 
+            HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(userPreferences));
+          
+            return RedirectToAction("OnViewSettings", "Home");
         }
 
         public async Task<IActionResult> OnTheEndOfTheDay(int dayNumber)  // это уже в профиле пользователя
@@ -145,14 +145,14 @@ namespace FaceApp2.Controllers
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
 
-                    return RedirectToAction("LoginGoOnProfile", "Account");
+                    return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
                 {
                     if (!string.IsNullOrEmpty(userPreferences?.Language))
                     {
                         var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
-                        // 1. Установка куки (происходит внутри вашего сервиса)
+                        
                         cultureService.SetLanguageService(userPreferences.Language);
 
                         
@@ -161,29 +161,34 @@ namespace FaceApp2.Controllers
                         _logger.LogInformation($"Метод ChangeLanguage. Локализация на основе данных из БД успешно применена");
                     }
 
-                    // return Redirect(Request.Headers["Referer"].ToString()); перенаправляет на ту же страницу, откуда пришел запрос, однако не отображает обновленные данные 
-                    // return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
-                    return RedirectToAction("OnViewSettings", "Home", new { ClientId = ClientId });
+                    //TempData["UserPreferences"] = JsonConvert.SerializeObject(userPreferences); Но TempData пропадёт, если пользователь обновит страницу (F5) и Выдается ошибка.
+                    // Часто юзается при Сценарии Post → Redirect → Get. Минимизация нагрузки на БД. Но нам не подходит
+                    
+
+                    HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(userPreferences));
+
+                    return RedirectToAction("OnViewSettings", "Home");
                 } 
             }
             else
             {
                 Console.WriteLine($"Не удалось изменить статус language. Метод ChangeLanguage");
                 _logger.LogError($"Не удалось изменить статус language. Метод ChangeLanguage");
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
         }
 
         [HttpGet]
-        public async Task<IActionResult> OnViewSettings(Guid ClientId)
+        public async Task<IActionResult> OnViewSettings() // UserPreferences userPreferences // Guid ClientId = null
         {
-            var userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
-
-            if (userPreferences == null)
+            var json = HttpContext.Session.GetString("UserPreferences");
+            if (string.IsNullOrEmpty(json))
             {
-                _logger.LogError($"Не удалось получить настройки пользователя с ID {ClientId}");
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                Console.WriteLine("UserPreferences не найден в Session");
+                _logger.LogWarning("UserPreferences не найден в Session");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
+            var userPreferences = JsonConvert.DeserializeObject<UserPreferences>(json);
 
             return View("~/Views/Profiles/Settings.cshtml", userPreferences);
         }
@@ -220,7 +225,7 @@ namespace FaceApp2.Controllers
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
-                    return RedirectToAction("LoginGoOnProfile", "Account");
+                    return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
                     return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
@@ -229,7 +234,7 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine($"Не удалось изменить статус Notifications. Метод Notifications");
                 _logger.LogError($"Не удалось изменить статус Notifications. Метод Notifications");
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
         }
 
@@ -255,7 +260,7 @@ namespace FaceApp2.Controllers
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
-                    return RedirectToAction("LoginGoOnProfile", "Account");
+                    return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
                     return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
@@ -264,7 +269,7 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine($"Не удалось изменить статус theme. Метод ChangeScreenTheme");
                 _logger.LogError($"Не удалось изменить статус theme. Метод ChangeScreenTheme");
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
 
             
@@ -295,7 +300,7 @@ namespace FaceApp2.Controllers
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
-                    return RedirectToAction("LoginGoOnProfile", "Account");
+                    return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
                     return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
@@ -304,7 +309,7 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine($"Не удалось изменить статус account_status. Метод ChangeAccountStatus");
                 _logger.LogError($"Не удалось изменить статус account_status. Метод ChangeScrChangeAccountStatuseenTheme");
-                return RedirectToAction("LoginGoOnProfile", "Account");
+                return Redirect(Request.Headers["Referer"].ToString());
             }
 
         }
