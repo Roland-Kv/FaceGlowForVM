@@ -1,8 +1,8 @@
 ﻿@using FaceApp2.Sources
 @model int
 
-<h2> @Resources. Тренировка завершена!</h2>
-<p>Вы завершили день: <strong>@Model</strong></p>
+<h2>@Resources.Exercises_completed!</h2>
+<p> @Resources.You_have_completed_day: <strong>@Model</strong></p>
 
 
 <form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
@@ -10,6 +10,6 @@
     <button x-show="currentExerciseIndex == exercises.length - 1"
             class="btn btn-secondary"
             style="padding: 10px 20px; font-size: 16px;">    
-        Далее
+        @Resources.Next 
     </button>
 </form>

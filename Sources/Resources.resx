@@ -264,4 +264,7 @@
   <data name="Exercises_completed" xml:space="preserve">
     <value>Exercises completed</value>
   </data>
+  <data name="You_have_completed_day" xml:space="preserve">
+    <value>You have completed day</value>
+  </data>
 </root>

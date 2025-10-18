@@ -500,5 +500,14 @@ namespace FaceApp2.Sources {
                 return ResourceManager.GetString("The_exercises_will_start_in", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на You have completed day.
+        /// </summary>
+        public static string You_have_completed_day {
+            get {
+                return ResourceManager.GetString("You_have_completed_day", resourceCulture);
+            }
+        }
     }
 }
