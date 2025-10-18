@@ -295,6 +295,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Exercises completed.
+        /// </summary>
+        public static string Exercises_completed {
+            get {
+                return ResourceManager.GetString("Exercises_completed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на First name.
         /// </summary>
         public static string First_name {

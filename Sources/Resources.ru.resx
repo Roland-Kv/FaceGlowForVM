@@ -261,4 +261,7 @@
   <data name="Current_exercise" xml:space="preserve">
     <value>Текущее упражнение</value>
   </data>
+  <data name="Exercises_completed" xml:space="preserve">
+    <value>Упражнения пройдены</value>
+  </data>
 </root>
