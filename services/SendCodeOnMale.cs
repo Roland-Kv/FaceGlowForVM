@@ -13,7 +13,7 @@ namespace FaceApp2.services
         private readonly IMemoryCache _cache;
         private readonly TimeSpan _codeExpiry = TimeSpan.FromMinutes(5);  // код живет 5 минут // DI внедрит IMemoryCache автоматически
 
-        ILogger<SendCodeOnMale> _logger;
+        private readonly ILogger<SendCodeOnMale> _logger;
         public SendCodeOnMale(IMemoryCache cache, ILogger<SendCodeOnMale> logger)
         {
             _cache = cache;
@@ -35,14 +35,20 @@ namespace FaceApp2.services
             {
                 MimeMessage message = new MimeMessage();
 
-                message.From.Add(new MailboxAddress("FaceApp2", "justrolick@outlook.com"));
+                message.From.Add(new MailboxAddress("FaceApp2", "justrolick@gmail.com"));
                 message.To.Add(new MailboxAddress("User", userEmail));
-                message.Subject = "Код восстановления";
-                message.Body = new TextPart(TextFormat.Plain) {Text = $"ваш код {code}"};
+                message.Subject = "Verification code";
+                message.Body = new TextPart(TextFormat.Plain) {Text = $"your code {code}"};
 
-                using SmtpClient smtp = new SmtpClient();        ////////////////////////////////////еще раз прочитай зачем юзинг, и что за ресурсы? Подробнее, и зачем трай кетч тут
-                await smtp.ConnectAsync("smtp.office365.com", 587, SecureSocketOptions.StartTls);  // Подключаемся к Gmail с шифрованием
-                await smtp.AuthenticateAsync("justrolick@outlook.com", "aqqgkecjhcrvvxqv");  // Аутентификация 
+                using SmtpClient smtp = new SmtpClient();
+                //синтаксис using тут автоматически освобождает ресурсы после использования объекта. Когда ты создаёшь объект smtp, он открывает соединение с сервером(TCP-сокет, шифрование и т.д.).
+                // После завершения блока using (или при выходе из метода) вызывается Dispose(), который закрывает соединение и освобождает ресурсы.
+                // Без using, то соединение с почтовым сервером может остаться "висящим". через некоторое время ты бы получил ошибки вроде: "Too many connections" или "Socket already in use".
+                // Поэтому using — обязателен для таких классов, которые используют сетевые ресурсы или файлы.
+
+                await smtp.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls);
+                // Outlook и Gmail, это разные почтовые провайдеры. smtp.office365.com - это SMTP сервер для Outlook
+                await smtp.AuthenticateAsync("justrolick@gmail.com", "vmursejqigderjeu");  // Аутентификация 
                 await smtp.SendAsync(message);    // Отправляем письмо
                 await smtp.DisconnectAsync(true); // Отключаемся
 
@@ -54,36 +60,6 @@ namespace FaceApp2.services
                 Console.WriteLine($"Ошибка: {ex.Message}");
                 return false; 
             }
-            
-
-           /* using var smtp = new SmtpClient("smtp.gmail.com", 587)  // а это стандартный порт и почта, при использовании gmail(для других почт своё)
-            {
-                EnableSsl = true, // Шифрование
-                Credentials = new NetworkCredential(userName: "justrolick@gmail.com", password: "vfvdijbesvarxbcyvfvd"),  // MyFirstAppPassword3333 vfvd ijbe svar xbcy vfvd 
-                // а это с какой почты будем отправлять на почту пользователю, обяз.
-                // Нужен хотя бы один реальный ящик-отправитель (Gmail/Yandex/корпоративный). Это как "плата" за отправку писем через SMTP.
-                // обычно корпоративная почта юзается. Щас пока заюзаем обычную, но тогда это в спам может попадать. 
-                // ну или Временные/одноразовые ящики Mailtrap(для тестов) — не требует реального ящика, но письма никуда не уходят.
-                // одноразовый ящик вроде Temp-Mail только для получения писем. 
-                // Cделай вообще здесь безопасное хранение пароля с пом переменной окружения
-                DeliveryMethod = SmtpDeliveryMethod.Network,
-                UseDefaultCredentials = false  // Важно!
-            };
-
-            var message = new MailMessage(from: "justrolick@gmail.com", to: userEmail, subject: "Код восстановления", body: $"Ваш код: {code}");  //from: Environment.GetEnvironmentVariable("SMTP_USER")
-
-            await smtp.SendMailAsync(message);
-            return true;*/
-
-            /*try //Письма будут отправляться, если: Аккаунт Gmail разрешает доступ(проверьте настройки безопасности).
-            {
-               
-            }
-            catch
-            {
-                return false; // Ошибка отправки
-            }*/
-
         }
 
         // 3. Проверка кода
