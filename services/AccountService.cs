@@ -435,72 +435,12 @@ namespace FaceApp2.services
             }
             catch (Exception ex)
             {
+
                 _logger.LogError(ex, $"An error occurred while deleting user: {clientLogin}.");
                 throw; // Перебрасываем исключение наверх, чтобы контроллер мог его обработать в блоке трай кэтч
             }
         }
 
-
-        /////// дальше идет вся логика для сброса пароля/////////////////////////////////////////////////////////////////////////////////////////////////////
-
-        //[HttpPost]
-        public async Task<bool> CallGenerateAndSendCodeOnMaleService(string login)
-        {
-            // Добавьте CancellationToken для отмены операций (например, если пользователь закрыл страницу):
-
-            if (!string.IsNullOrEmpty(login))
-            {
-                string code = await _sendCodeOnMale.GenerateAndCacheCode(login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
-                bool isSent = await _sendCodeOnMale.SendCodeByEmail(login, code); // Отправляем код на почту login
-
-                if (!isSent)
-                {
-                    //_logger.LogError("Не удалось отправить код на {Login}", login);
-                    // return BadRequest("Не удалось отправить код");     // HTTP 400 ЛОООГ 
-                    Console.WriteLine("Не удалось отправить код");   //ЛОООООГ     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
-                    return false;
-                }
-
-                //return ("Код отправлен на почту"); // HTTP 200
-                return true;
-            }
-
-            return false;
-        }
-
-        //[HttpPost]
-        public async Task<bool> CallServiceSendCodeOnMaleService2(string login, string? userInputCode = null)
-        {
-            // Добавьте CancellationToken для отмены операций (например, если пользователь закрыл страницу):
-
-            if (string.IsNullOrEmpty(userInputCode)) // Этап 1: Если код не передан в метод, значит пользователь его в форму не вводил, значит генерим и сендим ему код 
-            {
-                string code = await _sendCodeOnMale.GenerateAndCacheCode(login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
-                bool isSent = await _sendCodeOnMale.SendCodeByEmail(login, code); // Отправляем код на почту login
-
-                if (!isSent)
-                {
-                    //_logger.LogError("Не удалось отправить код на {Login}", login);
-                    // return BadRequest("Не удалось отправить код");     // HTTP 400 ЛОООГ 
-                    Console.WriteLine("Не удалось отправить код");   //ЛОООООГ     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
-                    return false;
-                }
-
-                //return ("Код отправлен на почту"); // HTTP 200
-                return true;
-            }
-
-            bool isCodeValid = await _sendCodeOnMale.IsCodeValid(login, userInputCode); // Этап 2: Если код передан - проверяем его
-            if (isCodeValid == false)
-            {
-                //_logger.LogWarning("Неверный код для {Login}", login);
-                //return BadRequest("Неверный код или срок его действия истёк"); // HTTP 400 не то Клиент всегда получит HTTP 200, даже при ошибках. Сообщения об ошибках не дойдут до фронтенда.
-                Console.WriteLine("Неверный код или срок его действия истёк");   //ЛОООООГ @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@
-                return false;
-            }
-            //return Ok("Код верный, пароль можно сбрасывать"); // HTTP 200
-            return true;
-        }
 
 
 
@@ -519,7 +459,7 @@ namespace FaceApp2.services
 
             //в ASP.NET Core является одним из стандартных типов результатов действий (action results) контроллера. Он используется для возврата HTTP-ответа с кодом состояния 200 OK
 
-            if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser)) // тут чисто стучимся к генерации кода и отправки её на почту
+            /*if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser)) // тут чисто стучимся к генерации кода и отправки её на почту
             {
                 var result = await CallServiceSendCodeOnMaleService2(login);
                 if (result == true)
@@ -570,7 +510,7 @@ namespace FaceApp2.services
                         return false;
                     }
                 }
-            }
+            }*/
 
             //Добавьте проверку существования пользователя перед обновлением пароля
             //Храните пароли в хешированном виде, а не в открытом
@@ -605,6 +545,7 @@ namespace FaceApp2.services
             // в error все исключения, ошибки логики, валидации и всё такое. 
             // warn - операцию выполняли, но она сильно больше потребовала ресурсов. 
             // И потом напишем код, пропускающий в elasticsearch все логи, кроме debug, пользовватели много клацают, и все эти оги не ососбо нужны нам 
+            return false;
         }
     }
 }

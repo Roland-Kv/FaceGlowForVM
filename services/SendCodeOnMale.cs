@@ -23,14 +23,23 @@ namespace FaceApp2.services
         // 1. Генерация кода + сохранение в кэш
         public async Task<string> GenerateAndCacheCode(string userEmail)
         {
+            Console.WriteLine(" Метод GenerateAndCacheCode вызван!");
+            _logger.LogInformation(" Метод GenerateAndCacheCode вызван!");
+
             string code = new Random().Next(100000, 999999).ToString();  // можно сделать другую строку генерации кода, более надежную. 
             await Task.Run(() => _cache.Set(userEmail, code, _codeExpiry)); // делает запись в кэш по ключу userEmail. Ключом  доступа к значению code выступает userEmail
+
+            Console.WriteLine("Код сгенерирован. Метод GenerateAndCacheCode");
+            _logger.LogInformation("Код сгенерирован. Метод GenerateAndCacheCode");
             return code;
+            
         }
 
         // 2. Отправка кода на почту (вызывается после GenerateAndCacheCode)  /// Вроде включил двухфакторную аутентификацию и вот какой то код он мне дал AEBU6-LS69S-L8JSF-X6E3T-GAHF6
         public async Task<bool> SendCodeByEmail(string userEmail, string code)   
         {
+            Console.WriteLine(" Метод SendCodeByEmail вызван!");
+            _logger.LogInformation(" Метод SendCodeByEmail вызван!");
             try 
             {
                 MimeMessage message = new MimeMessage();
@@ -52,12 +61,15 @@ namespace FaceApp2.services
                 await smtp.SendAsync(message);    // Отправляем письмо
                 await smtp.DisconnectAsync(true); // Отключаемся
 
-                return true;
+                Console.WriteLine("Код отправлен на почту. Метод SendCodeByEmail");
+                _logger.LogInformation("Код отправлен на почту. Метод SendCodeByEmail");
 
+                return true;
             }
             catch(Exception ex) 
             {
                 Console.WriteLine($"Ошибка: {ex.Message}");
+                _logger.LogError($"Ошибка: {ex.Message}");
                 return false; 
             }
         }
@@ -65,16 +77,24 @@ namespace FaceApp2.services
         // 3. Проверка кода
         public async Task<bool> IsCodeValid(string userEmail, string userInputCode)
         {
+            Console.WriteLine(" Метод IsCodeValid вызван!");
+            _logger.LogInformation(" Метод IsCodeValid вызван!");
+
             // 1. Пытаемся получить код из кэша по email пользователя 
             // 2. Если код найден И он совпадает с введённым → возвращаем true
             bool codeExists = await Task.Run(() => _cache.TryGetValue(userEmail, out string cachedCode) && cachedCode == userInputCode); // Ищет в кэше запись по ключу userEmail.
 
             if (codeExists == true)
             {
+                Console.WriteLine("Код совпадает. Метод IsCodeValid");
+                _logger.LogInformation("Код совпадает. Метод IsCodeValid");
+
                 return true;
             }
             else
             {
+                Console.WriteLine("Код не найден, или не совпадает. Метод IsCodeValid");
+                _logger.LogError("Код не найден, или не совпадает. Метод IsCodeValid");
                 return false;
             }
         }

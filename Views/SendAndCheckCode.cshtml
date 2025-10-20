@@ -1,0 +1,16 @@
+﻿@using FaceApp2.Sources
+
+@model string
+
+<form method="post" action="@Url.Action("SendAndCheckCode", "Account")">
+    <input type="hidden" name="userEmail" value="@Model" />
+
+    <label for="userInputCode">Введите код из письма:</label>
+    <input id="userInputCode" type="text" name="userInputCode" placeholder="Например: 123456" />
+
+    <button type="submit">Отправить код</button>
+</form>
+
+@*value нём уже есть готовое значение *@
+@*placeholder просто подсказка, что сюда нужно ввести. У него нет готового значения (value пуст)*@
+@*<label> — это подпись к полю ввода. *@

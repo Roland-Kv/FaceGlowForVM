@@ -2,6 +2,7 @@
 using FaceApp2.services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -24,12 +25,16 @@ namespace FaceApp2.Controllers
 
         private readonly CultureService _cultureService;
 
+        private readonly SendCodeOnMale _sendCodeOnMale;
+
         private readonly ILogger<AccountController> _logger;
-        public AccountController(AccountService accountService, ILogger<AccountController> logger, CultureService cultureService)
+
+        public AccountController(AccountService accountService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale)
         {
             this._cultureService = cultureService;
             this._accountService = accountService;
             this._logger = logger;
+            this._sendCodeOnMale = sendCodeOnMale;
         }
 
         // Регистрация
@@ -448,32 +453,75 @@ namespace FaceApp2.Controllers
 
         public async Task<IActionResult> ForgotPassword()
         {
-            //string login = HttpContext.Request.Form["Login"]; // придется  передавать данные между View (например, логин, временный токен).
-            return View("~/Views/ResetPassword.cshtml");
+            Console.WriteLine("Метод ForgotPassword вызван!");
+            _logger.LogInformation("Метод ForgotPassword вызван!");
+
+            return View("~/Views/GetCode.cshtml");
         }
 
         [HttpPost]
-        public async Task<IActionResult> ResetPassword1()
+        public async Task<IActionResult> GetCode()
         {
-            string Login = HttpContext.Request.Form["Login"];
-            bool iHaveTheCode = await _accountService.CallGenerateAndSendCodeOnMaleService(Login);
+            Console.WriteLine("Метод GetCode вызван!");
+            _logger.LogInformation("Метод GetCode вызван!");
 
+            string Login = HttpContext.Request.Form["Login"];
             
+
+            string code = await _sendCodeOnMale.GenerateAndCacheCode(Login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
+            bool iHaveTheCode = await _sendCodeOnMale.SendCodeByEmail(Login, code); // Отправляем код на почту login
 
             if (iHaveTheCode == true)
             {
-                return View("~/Views/ResetPassword.cshtml");
+                Console.WriteLine("Код сгенерирован и отправлен на почту. Метод GetCode");
+                _logger.LogInformation("Код сгенерирован и отправлен на почту. Метод GetCode");
+
+                return View("~/Views/SendAndCheckCode.cshtml", Login);
             }
             else 
             {
-                return Content("eeee"); 
-                //return View();
+                Console.WriteLine("Произошла ошибка. Метод GetCode");
+                _logger.LogError("Произошла ошибка. Метод GetCode");
+
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
             }
         }
 
+        public async Task<IActionResult> SendAndCheckCode(string userEmail, string userInputCode)
+        {
+            Console.WriteLine("Метод SendAndCheckCode вызван!");
+            _logger.LogInformation("Метод SendAndCheckCode вызван!");
+
+            //string userInputCode = HttpContext.Request.Form["Code"];
+            //это делает код менее тестируемым (надо мокать HttpContext). Лучше передавать userInputCode как параметр метода. А не ковыряться в HttpContext внутри метода.
+            // т.к. ASP.NET сам может достать значения из Form, Query, Route, Body и Header. И конвертирует их в нужные типы (string, int и т.д.)
+            // главное совпадали значения атрибутов name и имена параметров метода контроллера.
+
+            bool codeValid = await _sendCodeOnMale.IsCodeValid(userEmail, userInputCode);
+
+
+            if (codeValid == true)
+            {
+                Console.WriteLine("Код валидный. Метод SendAndCheckCode");
+                _logger.LogInformation("Код валидный. Метод SendAndCheckCode");
+
+                return View("~/Views/ResetOldAndCreateNewPassword.cshtml");
+            }
+            else
+            {
+                Console.WriteLine("Код НЕ валидный. Метод SendAndCheckCode");
+                _logger.LogError("Код НЕ валидный. Метод SendAndCheckCode");
+
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
+            }
+        }
+
+
         // Сброс пароля
         [HttpPost]
-        public async Task<IActionResult> ResetPassword2()
+        public async Task<IActionResult> ResetOldAndCreateNewPassword()
         {
             Client client = new Client();
             client.Email = HttpContext.Request.Form["Login"];
