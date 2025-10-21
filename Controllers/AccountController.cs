@@ -389,6 +389,9 @@ namespace FaceApp2.Controllers
                 await HttpContext.SignOutAsync("Cookies");
             }
 
+            _cultureService.SetLanguageService("en"); // сбрасываем язык на английский при логауте
+
+
             return RedirectToAction("OnMyIndex", "Home");
             // Логаут — это действие, которое изменяет состояние пользователя на сервере (вы удаляете его аутентификационные данные) поэтому RedirectToAction и поэтому [HttpPost]
             // При изменении данных на сервере стоит делать редирект, чтобы избежать повторной отправки формы при обновлении страницы.
@@ -460,23 +463,20 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetCode()
+        public async Task<IActionResult> GetCode(string userEmail)
         {
             Console.WriteLine("Метод GetCode вызван!");
             _logger.LogInformation("Метод GetCode вызван!");
 
-            string Login = HttpContext.Request.Form["Login"];
-            
-
-            string code = await _sendCodeOnMale.GenerateAndCacheCode(Login); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
-            bool iHaveTheCode = await _sendCodeOnMale.SendCodeByEmail(Login, code); // Отправляем код на почту login
+            string code = await _sendCodeOnMale.GenerateAndCacheCode(userEmail); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
+            bool iHaveTheCode = await _sendCodeOnMale.SendCodeByEmail(userEmail, code); // Отправляем код на почту login
 
             if (iHaveTheCode == true)
             {
                 Console.WriteLine("Код сгенерирован и отправлен на почту. Метод GetCode");
                 _logger.LogInformation("Код сгенерирован и отправлен на почту. Метод GetCode");
 
-                return View("~/Views/SendAndCheckCode.cshtml", Login);
+                return RedirectToAction("OnViewSendAndCheckCode", new { userEmail = userEmail });
             }
             else 
             {
@@ -487,7 +487,25 @@ namespace FaceApp2.Controllers
                 return Redirect(referer);
             }
         }
+        public async Task<IActionResult> OnViewSendAndCheckCode(string userEmail)
+        {
+            Console.WriteLine("Метод OnViewSendAndCheckCode вызван!");
+            _logger.LogInformation("Метод OnViewSendAndCheckCode вызван!");
 
+            if (userEmail != null)
+            {
+                return View("~/Views/SendAndCheckCode.cshtml", userEmail);
+            }
+            else
+            {
+                Console.WriteLine("Произошла ошибка. Метод OnViewSendAndCheckCode");
+                _logger.LogError("Произошла ошибка. Метод OnViewSendAndCheckCode");
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
+            }
+        }
+
+        [HttpPost]
         public async Task<IActionResult> SendAndCheckCode(string userEmail, string userInputCode)
         {
             Console.WriteLine("Метод SendAndCheckCode вызван!");
@@ -506,7 +524,7 @@ namespace FaceApp2.Controllers
                 Console.WriteLine("Код валидный. Метод SendAndCheckCode");
                 _logger.LogInformation("Код валидный. Метод SendAndCheckCode");
 
-                return View("~/Views/ResetOldAndCreateNewPassword.cshtml");
+                return RedirectToAction("OnViewResetOldAndCreateNewPassword", new { userEmail = userEmail });
             }
             else
             {
@@ -517,80 +535,65 @@ namespace FaceApp2.Controllers
                 return Redirect(referer);
             }
         }
+        public async Task<IActionResult> OnViewResetOldAndCreateNewPassword(string userEmail)
+        {
+            Console.WriteLine("Метод OnViewResetOldAndCreateNewPassword вызван!");
+            _logger.LogInformation("Метод OnViewResetOldAndCreateNewPassword вызван!");
 
+            if (userEmail != null)
+            {
+                return View("~/Views/ResetOldAndCreateNewPassword.cshtml", userEmail);
+            }
+            else
+            {
+                Console.WriteLine("Произошла ошибка. Метод OnViewResetOldAndCreateNewPassword");
+                _logger.LogError("Произошла ошибка. Метод OnViewResetOldAndCreateNewPassword");
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
+            }
+        }
 
         // Сброс пароля
         [HttpPost]
-        public async Task<IActionResult> ResetOldAndCreateNewPassword()
+        public async Task<IActionResult> ResetOldAndCreateNewPassword(string userEmail, string newPassword)
         {
-            Client client = new Client();
-            client.Email = HttpContext.Request.Form["Login"];
-            string newPassword = HttpContext.Request.Form["NewPassorrd"];
-            string codeFromUser = HttpContext.Request.Form["Еnter the code"];
+            bool passwordIsStrong = await _accountService.IsPasswordStrongOrNot(newPassword);
 
-            OkObjectResult okObjectResult;
-            BadRequestObjectResult badRequestObjectResult;
-            // OkObjectResult и BadRequestObjectResult — это встроенные классы из ASP.NET Core, которые наследуются от ActionResult и используются для возврата HTTP-ответов с разными статус - кодами и данными.
-            // В ASP.NET BadRequest, Content, Ok, OkObjectResult и BadRequestObjectResult эти способы возвращают HTTP-ответ с разными статус-кодами, форматами данных и семантикой.
-            // BadRequest статус: 400 Тип ответа: JSON (по умолчанию) Когда ошибка валидации или некорректный запрос.
-            // Content статус: 200 OK (по умолчанию, но можно изменить)Тип ответа: Простой текст (text/plain) Возвращает сырой текст(без JSON - обёртки), юзают когда
-            // нужно вернуть не JSON а там (HTML, XML, plain text). Для простых сообщений, где не нужна структура ошибки.
-            // Ok статус: 200 OK, тип JSON, юзают когда успешный ответ API, даже если это просто строка
-            // OkObjectResult(false) статус: 200 OK тип JSON, юзают когда и Ok(false), но в явном виде. Когда нужно явно создать OkObjectResult например кастомный
-            // BadRequestObjectResult(false) статус: 400, тип JSON, юзают когда ошибка, но с возвратом конкретного объекта. Когда нужно не строку, а объект(false, null)
-            // Эти классы относятся к API-контроллерам, они для возврата  HTTP-ответов (JSON/XML) вместо HTML-страниц(MVC). Их юзают, когда Клиент — отдельное SPA-приложение. Можно гибрид.
-            // View()             HTTP-статус 200   Тип контента HTML      это классический MVC (рендеринг страниц)
-            // Ok(object)         HTTP-статус 200	Тип контента JSON      это когда успешный API-ответ 
-            // BadRequest(object) HTTP-статус 400   Тип контента JSON      это когда ошибка валидации/запроса
-            // NotFound()	      HTTP-статус 404	Тип контента JSON/HTML это когда ресурс не найден
-            // Redirect()	      HTTP-статус 302	-----------------	   это когда перенаправление
-
-            bool result;
-            bool result2;
-            // пустые значения ловим тут в контроллере
-            if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Email)) // вдруг юзер что то не то введет// 
+            if (passwordIsStrong == false)
             {
-                result = await _accountService.ResetPasswordService(client.Email); //UI как сделаю хз пока, поэтому пустьтут будет
-                if (result == true)
-                {
-                    okObjectResult = new OkObjectResult(true);
-                    Console.WriteLine(okObjectResult.Value);
-                    return okObjectResult;         /// что он вернет??????????? вернуть вьюху для ввода кода
-                }
-                else if (result == false)
-                {
-                    badRequestObjectResult = new BadRequestObjectResult(false); // Какой вариант выбрать? false — это нормальный результат (например, "пользователь не существует, но запрос корректен") → 200 OK
-                    Console.WriteLine(badRequestObjectResult.Value);
-                    return badRequestObjectResult;
-                    //return Content("Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛЛЛЛЛЛЛЛЛЛЛЛОООООГГГГГ@@@@@@@@@@@@
-                }
+                Console.WriteLine("Слабый пароль. Метод ResetOldAndCreateNewPassword");
+                _logger.LogError("Слабый пароль. Метод ResetOldAndCreateNewPassword");
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
             }
-            else if(!string.IsNullOrEmpty(newPassword) && !string.IsNullOrEmpty(codeFromUser) && !string.IsNullOrEmpty(client.Email))
-            {
-                result2 = await _accountService.ResetPasswordService(client.Email, newPassword, codeFromUser); //UI как сделаю хз пока, поэтому пустьтут будет
-                if (result2 == true)
-                {
-                    okObjectResult = new OkObjectResult(true);
-                    Console.WriteLine(okObjectResult.Value);
-                    return okObjectResult;            // View("Profile", client)               // здесь вернем вью с клиентом
-                }
-                else
-                {
-                    badRequestObjectResult = new BadRequestObjectResult(false);
-                    Console.WriteLine(badRequestObjectResult.Value);
-                    return badRequestObjectResult;
-                    //return Content("Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛЛЛЛЛЛЛЛЛЛЛЛОООООГГГГГ@@@@@@@@@@@@
-                }
-            }
-            badRequestObjectResult = new BadRequestObjectResult(false);    // клиент что то не так ввел
-            Console.WriteLine(badRequestObjectResult.Value);
-            return badRequestObjectResult;
 
+            bool passwordIsReset = await _accountService.ResetPasswordService(userEmail, newPassword);
+
+            if (passwordIsReset == false)
+            {
+                Console.WriteLine("Не удалось сменить пароль. Метод ResetOldAndCreateNewPassword");
+                _logger.LogError("Не удалось сменить пароль. Метод ResetOldAndCreateNewPassword");
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
+            }
+
+            
+            return View("~/Views/YouGetTheNewPassword.cshtml");
         }
 
-        
+        // OkObjectResult и BadRequestObjectResult — это встроенные классы из ASP.NET Core, которые наследуются от ActionResult и используются для возврата HTTP-ответов с разными статус - кодами и данными.
+        // В ASP.NET BadRequest, Content, Ok, OkObjectResult и BadRequestObjectResult эти способы возвращают HTTP-ответ с разными статус-кодами, форматами данных и семантикой.
+        // BadRequest статус: 400 Тип ответа: JSON (по умолчанию) Когда ошибка валидации или некорректный запрос.
+        // Content статус: 200 OK (по умолчанию, но можно изменить)Тип ответа: Простой текст (text/plain) Возвращает сырой текст(без JSON - обёртки), юзают когда
+        // нужно вернуть не JSON а там (HTML, XML, plain text). Для простых сообщений, где не нужна структура ошибки.
+        // Ok статус: 200 OK, тип JSON, юзают когда успешный ответ API, даже если это просто строка
+        // OkObjectResult(false) статус: 200 OK тип JSON, юзают когда и Ok(false), но в явном виде. Когда нужно явно создать OkObjectResult например кастомный
+        // BadRequestObjectResult(false) статус: 400, тип JSON, юзают когда ошибка, но с возвратом конкретного объекта. Когда нужно не строку, а объект(false, null)
+        // Эти классы относятся к API-контроллерам, они для возврата  HTTP-ответов (JSON/XML) вместо HTML-страниц(MVC). Их юзают, когда Клиент — отдельное SPA-приложение. Можно гибрид.
+        // View()             HTTP-статус 200   Тип контента HTML      это классический MVC (рендеринг страниц)
+        // Ok(object)         HTTP-статус 200	Тип контента JSON      это когда успешный API-ответ 
+        // BadRequest(object) HTTP-статус 400   Тип контента JSON      это когда ошибка валидации/запроса
+        // NotFound()	      HTTP-статус 404	Тип контента JSON/HTML это когда ресурс не найден
+        // Redirect()	      HTTP-статус 302	-----------------	   это когда перенаправление
     }
-
-
-
 }

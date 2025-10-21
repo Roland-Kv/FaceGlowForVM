@@ -349,34 +349,7 @@ namespace FaceApp2.services
             }
         }
 
-        public async Task<ContainerForModels> GetFullDataAsync(ClaimsPrincipal user) // ПОКА НЕ ИСПОЛЬЗУЕТСЯ ДЛЯ ПОЛУЧЕНИЯ ПОЛНЫХ ДАННЫХ ПОЛЬЗОВАТЕЛЯ 
-        {
-            Console.WriteLine("Метод GetFullDataAsync вызван!");
-            _logger.LogInformation("Метод GetFullDataAsync вызван!");
-
-            var clientIdClaim = user.FindFirst("ClientId");
-            Guid clientId = Guid.Empty;
-
-            // если нал или не получилось присвоить 
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out clientId))
-            {
-                Console.WriteLine("Id не найден или неверный. Метод GetFullDataAsync");
-                _logger.LogInformation("Id не найден или неверный. Метод GetFullDataAsync");
-                return new ContainerForModels { ErrorMessage = "Id не найден или неверный" };
-            }
-
-            Client client = await GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await GetUserPreferencesByClientIdAsync(clientId);
-
-            if (client == null || userPreferences == null)
-            {
-                Console.WriteLine("Что то пошло не так. Метод GetFullDataAsync");
-                _logger.LogInformation("Что то пошло не так. Метод GetFullDataAsync");
-            }
-            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
-
-            return container;
-        }
+        
 
 
         public async Task<bool> IsPasswordStrongOrNot(string password) // Проверка пароля на валидацию
@@ -441,14 +414,55 @@ namespace FaceApp2.services
             }
         }
 
-
-
-
-
-
-        //[HttpPost]
-        public async Task<bool> ResetPasswordService(string login, string? newPassword = null, string? codeFromUser = null)
+        public async Task<bool> ResetPasswordService(string userEmail, string newPassword)
         {
+            Console.WriteLine("Метод ResetPasswordService вызван!");
+            _logger.LogInformation("Метод ResetPasswordService вызван!");
+
+            string dataOfClientsTable = "dataofclients";
+            string HashedNewPassword = BCrypt.Net.BCrypt.HashPassword(newPassword, workFactor: 12);
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    // Проверяем, есть ли пользователь с таким логином и паролем
+                    string query = $"UPDATE dataofclients SET Password = @password WHERE Login = @userEmail;";
+
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@password", HashedNewPassword);
+                        command.Parameters.AddWithValue("@userEmail", userEmail);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Пароль успешно сменен");
+                            _logger.LogWarning($"Пароль успешно сменен");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось сменить пароль");
+                            _logger.LogWarning($"Не удалось сменить пароль");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) 
+            {
+                Console.WriteLine($"Ошибка в методе ResetPasswordService: {ex}");
+                _logger.LogWarning($"Ошибка в методе ResetPasswordService: {ex}");
+                return false;
+            }
+
+            
+
             //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";
             // Вариант (лучший): Внедрять строку подключения через IOptions (рекомендуемый способ в ASP.NET Core)
             // Если есть env перменная, и с ней что то не так, то  ASP.NET автоматически возьмет значение из jsonки. env-переменные)? Это системные переменные(не файлы!), 
@@ -457,60 +471,6 @@ namespace FaceApp2.services
             // В Git-репозиторий нельзя коммитить appsettings.json с паролями! Т.е. Добавьте appsettings.json в .gitignore. и создайте шаблон appsettings.Example.json(без паролей) и закоммитьте его.
 
 
-            //в ASP.NET Core является одним из стандартных типов результатов действий (action results) контроллера. Он используется для возврата HTTP-ответа с кодом состояния 200 OK
-
-            /*if (string.IsNullOrEmpty(newPassword) && string.IsNullOrEmpty(codeFromUser)) // тут чисто стучимся к генерации кода и отправки её на почту
-            {
-                var result = await CallServiceSendCodeOnMaleService2(login);
-                if (result == true)
-                {
-                    return true;
-                }
-                else if (result == false)
-                {
-                    return false; // "Что то не так с генерацией кода сброса, добавлением его в кэш или отправкой его на почту"); ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
-                }
-            }
-
-
-            var result2 = await CallServiceSendCodeOnMaleService2(login, codeFromUser);  // тут проверяем код на валидность 
-            if (result2 == false)
-            {
-                return false; // Неверный код или срок его действия истёк ЛОООООООООООООООГ@@@@@@@@@@@@@@@@@@@@@@@@@
-            }
-
-            bool normOrNot = await IsPasswordStrongOrNot(newPassword); // Проверяется, что newPassword не пустой или соответствует политике безопасности (длина, сложность).ВЫШЕ ГЛЯНЬ
-            if (normOrNot == false)
-            {
-                return false;
-            }
-
-
-            string reset = "UPDATE DataOfClients SET password = @password WHERE Login = @login";
-            using (var connection = new NpgsqlConnection(_connectionString))
-            {
-                connection.Open();
-
-                using (var command = new NpgsqlCommand(reset, connection))
-                {
-                    command.Parameters.AddWithValue("@login", login);        // Эти строки подставляют значения в SQL-запрос безопасным способом, защищая от SQL-инъекций.
-                    command.Parameters.AddWithValue("@password", newPassword);// не то чел может ввести ' OR '1'='1 в поле login и получить доступ к любым аккаунтам!
-
-                    // Логика выполнения: Вы используете ExecuteReader() для UPDATE-запроса, который не возвращает строки. Для UPDATE нужно использовать ExecuteNonQuery().
-                    // Проверка результата: UPDATE не возвращает данные, поэтому проверка reader.Read() не имеет смысла.
-                    int rowsAffected = command.ExecuteNonQuery(); //выполняет SQL-команду(UPDATE) и возвращает количество изменённых строк(1, если пароль обновился, или 0 то нет)
-
-                    if (rowsAffected > 0) // Если обновлена хотя бы одна строка
-                    {
-                        //Возвращаем пользователя на страницу профиля
-                        return true;
-                    }
-                    else // Если пользователь не найден
-                    {
-                        return false;
-                    }
-                }
-            }*/
 
             //Добавьте проверку существования пользователя перед обновлением пароля
             //Храните пароли в хешированном виде, а не в открытом
