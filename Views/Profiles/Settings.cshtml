@@ -124,7 +124,7 @@ else
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
+    <form method="post" action="@Url.Action("GetCode", "Account")">
         <input type="hidden" name="ClientId" value="@Model.ClientId" />
         <button type="submit">Сменить пароль </button>
     </form>
