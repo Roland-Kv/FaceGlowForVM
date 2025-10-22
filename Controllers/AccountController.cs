@@ -79,8 +79,6 @@ namespace FaceApp2.Controllers
                 userPreferences.AccountStatus = "Active"; // по умолчанию
                 userPreferences.LastWatchedVideoId = null; // по умолчанию
 
-
-
                 var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
                 if (container.ErrorMessage != null) // Проверяем, есть ли сообщение об ошибке в контейнере
                 {
@@ -90,31 +88,16 @@ namespace FaceApp2.Controllers
 
                 if (container != null)
                 {
-                    // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
-                    // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
-                    /* HttpContext.Session.SetString("UserId", client.Id.ToString());
-                     HttpContext.Session.SetString("UserLogin", client.Login); 
-                     HttpContext.Session.SetString("UserRole", client.Role);*/
-
-                    // Создаем аутентификационные куки (обязательно и для [Authorize]). это не JWT
-                    // JWT — это  (JSON Web Token), представляет собой строку в формате xxxxx.yyyyy.zzzzz, содержащую данные в JSON-формате.
-                    // Кука в SignInAsync — это зашифрованные/бинарные данные, созданный ASP.NET Core. Её нельзя прочитать на клиенте(в отличие от JWT).
-                    // JWT хранится	в Кука/LocalStorage/заголовок, а ASP.NET Cookie Auth хранится только в куке (HttpOnly)
-
-                    var claims = new List<Claim> 
+                    AuthenticationResult authenticationResult = new AuthenticationResult
                     {
-                    new Claim(ClaimTypes.Name, container.Client.Email), // Работают даже после перезагрузки страницы (в отличие от сессии)
-                    new Claim(ClaimTypes.Role, container.Client.Role), // Критически важно для Authorize(Roles)
-                    new Claim("ClientId", container.Client.Id.ToString())
+                        ClientId = container.Client.Id,
+                        Email = container.Client.Email,
+                        Role = container.Client.Role,
+                        Language = "en"
                     };
-                    await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
-                    // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
-                    // Смотри - возвращается вью профиля, вроде юзер в систему зашел, но данные сессии доступны только во время текущего взаимодействия (до закрытия браузера).
-                    // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
-                    // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
-
-                    _cultureService.SetLanguageService("en");
-
+                    
+                    await SignInUser(authenticationResult);
+                  
                     return RedirectToAction("LoginGoOnProfile", "Account");
                 }
                 else
@@ -255,7 +238,7 @@ namespace FaceApp2.Controllers
 
         // Через [HttpGet] не работает // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
         [HttpPost] 
-        public async Task<IActionResult> Authentication()  // вызываем AuthorizationService из сервиса AccountService
+        public async Task<IActionResult> Authentication()  
         {
             Console.WriteLine("Метод Authentication вызван!");
             _logger.LogInformation("Метод Authentication вызван!");
@@ -278,20 +261,7 @@ namespace FaceApp2.Controllers
                 //HttpContext.Session.SetString("UserLogin", client.Login); // а логин в сессию для логирования или быстрого доступа без запроса к БД(ну так, для чего то)
                 //HttpContext.Session.SetString("UserRole", client.Role); // Вы не храните пароль в сессии (это правильно), но в классе Client он есть. Убедитесь, что: Пароль не логируется и не возвращается в API-ответах.
 
-                var claims = new List<Claim> 
-                {
-                   new Claim(ClaimTypes.Name, authenticationResult.Email), 
-                   new Claim(ClaimTypes.Role, authenticationResult.Role),
-                   new Claim("ClientId", authenticationResult.ClientId.ToString()) // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
-                   // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
-                   // cookie с клаймами передаётся при каждом запросе на сервер; большие клаймы = больше размер cookie = нагрузка на сеть и это антипатерн.
-                   // Клаймы по смыслу — это часть системы безопасности, а не механизм передачи состояния. Это разные уровни ответственности.
-                };
-                await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")), new AuthenticationProperties { IsPersistent = false });
-
-                // уже не сохраняем как строку в сессию, но оставим запись TempData["ClientId"] = client.Id.ToString();  
-
-                _cultureService.SetLanguageService(authenticationResult.Language);
+                await SignInUser(authenticationResult);
 
                 return RedirectToAction("LoginGoOnProfile", "Account");
             }
@@ -301,21 +271,60 @@ namespace FaceApp2.Controllers
                 _logger.LogError("Ошибка при создании профиля. Метод Authentication");
                 return View("~/Views/Authentication.cshtml");  // если клиент налл. но это может быть и что хэши разные и логина такого нет, смотри сервис. 
 
-                // TempData для временного хранения данных между двумя последовательными запросами. Идеально для передачи сообщений (например, ошибок) при редиректах.
-                // Допустим, пользователь заходит в систему, но роль не совпадает, и перенаправляется опять на вход. И чтоб сообщение вышло, мол прав доступа нет, а то не поймет
-                // TempData Время жизни	до следующего запроса. После редиректа сохраняется. Тип данных object.
-                // ViewBag/ViewData Время жизни только текущий запрос. После редиректа теряется. Тип данных динамический.
-                // Если без редиректа, а сразу вью возвращаем то юзаем ViewBag/ViewData, потому что второго запроса нет/
-                // Зачем редирект, если просто метод можно вызвать? Т.к. без него плохо: URL в браузере не меняется (там остается/Login, хотя вы уже на странице профиля).
-                // И При обновлении страницы (F5) форма логина отправится снова (дублирование действий, клиент оплатил, обновил страницу, и у него второй раз снялось "круто").
-                // А с редиректом URL меняется на /Profile — и страницу можно обновлять без дублирования действий, и браузер не кэширует данные формы (безопаснее).
-                // И с ним Пост-запросы (POST) будут перенаправлять на GET — это правило HTTP (иначе возможны ошибки). Но редирект не передает в метод сложный объект(класс)
-                // HTTP-редиректы предназначены для перенаправления браузера на новый URL, и сложные объекты не могут быть сериализованы в параметры URL напрямую.
-
-                
-                
             }
         }
+
+        private async Task SignInUser(AuthenticationResult authResult)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, authResult.Email),
+                new Claim(ClaimTypes.Role, authResult.Role),
+                new Claim("ClientId", authResult.ClientId.ToString())
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, "Cookies");
+            var authProperties = new AuthenticationProperties { IsPersistent = false };
+
+            await HttpContext.SignInAsync(
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties
+            );
+
+            _cultureService.SetLanguageService(authResult.Language);
+
+        }
+        // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
+        // Использовать Claims для хранения всего объекта Client — это плохая практика(Размер куки, производительность, безопасность(мало данных при перехвате куки)).
+        // cookie с клаймами передаётся при каждом запросе на сервер; большие клаймы = больше размер cookie = нагрузка на сеть и это антипатерн.
+        // Клаймы по смыслу — это часть системы безопасности, а не механизм передачи состояния. Это разные уровни ответственности.
+
+        // Session требует выделения памяти на сервере для каждого пользователя. Это может стать проблемой, когда у вас будет много активных пользователей.
+        // Claims же работают на стороне клиента (браузера) и не создают такой нагрузки на сервер. Поэтому их зачеркнем 
+        /* HttpContext.Session.SetString("UserId", client.Id.ToString());
+         HttpContext.Session.SetString("UserLogin", client.Login); 
+         HttpContext.Session.SetString("UserRole", client.Role);*/
+
+        // Создаем аутентификационные куки (обязательно и для [Authorize]). это не JWT
+        // JWT — это  (JSON Web Token), представляет собой строку в формате xxxxx.yyyyy.zzzzz, содержащую данные в JSON-формате.
+        // Кука в SignInAsync — это зашифрованные/бинарные данные, созданный ASP.NET Core. Её нельзя прочитать на клиенте(в отличие от JWT).
+        // JWT хранится	в Кука/LocalStorage/заголовок, а ASP.NET Cookie Auth хранится только в куке (HttpOnly)
+
+        // // Сессии не нужны, если данные есть в Claims! Убери дублирование.
+        // Смотри - возвращается вью профиля, вроде юзер в систему зашел, но данные сессии доступны только во время текущего взаимодействия (до закрытия браузера).
+        // но вошедший пользователь не аутентифицирован для системы[Authorize], и вот он обновляет страницу и получит ошибку 401 (не авторизован)
+        // Потому что куки аутентификации не установлены, а [Authorize] их проверяет.
+
+        // TempData для временного хранения данных между двумя последовательными запросами. Идеально для передачи сообщений (например, ошибок) при редиректах.
+        // Допустим, пользователь заходит в систему, но роль не совпадает, и перенаправляется опять на вход. И чтоб сообщение вышло, мол прав доступа нет, а то не поймет
+        // TempData Время жизни	до следующего запроса. После редиректа сохраняется. Тип данных object.
+        // ViewBag/ViewData Время жизни только текущий запрос. После редиректа теряется. Тип данных динамический.
+        // Если без редиректа, а сразу вью возвращаем то юзаем ViewBag/ViewData, потому что второго запроса нет/
+        // Зачем редирект, если просто метод можно вызвать? Т.к. без него плохо: URL в браузере не меняется (там остается/Login, хотя вы уже на странице профиля).
+        // И При обновлении страницы (F5) форма логина отправится снова (дублирование действий, клиент оплатил, обновил страницу, и у него второй раз снялось "круто").
+        // А с редиректом URL меняется на /Profile — и страницу можно обновлять без дублирования действий, и браузер не кэширует данные формы (безопаснее).
+        // И с ним Пост-запросы (POST) будут перенаправлять на GET — это правило HTTP (иначе возможны ошибки). Но редирект не передает в метод сложный объект(класс)
+        // HTTP-редиректы предназначены для перенаправления браузера на новый URL, и сложные объекты не могут быть сериализованы в параметры URL напрямую.
 
         // Session и TempData больше подходят для временных данных, которые не относятся к идентичности пользователя. Claims — это часть вашей идентичности. Все, что касается аутентификации и авторизации пользователя (его ID, имя, роль), должно быть в Claims. 
         // Получаем Id из Claims И КСТАТИ, так именно браузерная кнопка назад работает, куки клаймс же на клиенте хранятся
@@ -577,8 +586,20 @@ namespace FaceApp2.Controllers
                 return Redirect(referer);
             }
 
-            
-            return View("~/Views/YouGetTheNewPassword.cshtml");
+            // Получаем пользователя 
+            AuthenticationResult authResult = await _accountService.AuthenticationService(userEmail, newPassword);
+            if (authResult == null)
+            {
+                Console.WriteLine("Не удалось получить данные пользователя для входа. Метод ResetOldAndCreateNewPassword");
+                _logger.LogError("Не удалось получить данные пользователя для входа. Метод ResetOldAndCreateNewPassword");
+                return RedirectToAction("Authentication", "Account");
+            }
+
+            // Авторизуем
+            await SignInUser(authResult);
+
+            // Редирект на профиль (GET)
+            return RedirectToAction("LoginGoOnProfile", "Account");
         }
 
         // OkObjectResult и BadRequestObjectResult — это встроенные классы из ASP.NET Core, которые наследуются от ActionResult и используются для возврата HTTP-ответов с разными статус - кодами и данными.

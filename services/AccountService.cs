@@ -168,8 +168,8 @@ namespace FaceApp2.services
             }
 
         }
-
-        public async Task<AuthenticationResult> AuthenticationService(string email, string password) // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
+        // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
+        public async Task<AuthenticationResult> AuthenticationService(string email, string password)
         {
 
             Console.WriteLine("Метод AuthenticationService вызван!"); 
@@ -190,9 +190,6 @@ namespace FaceApp2.services
                 // Проверяем, есть ли пользователь с таким логином и паролем
                 string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
 
-                //string query2 = "SELECT id FROM DataOfClients WHERE login = @login AND password = @password";
-                
-
                 using (var command = new NpgsqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@login", email);
@@ -202,11 +199,12 @@ namespace FaceApp2.services
                     {
                         if (await reader.ReadAsync()) // Если есть совпадение по логину
                         {
-                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(2)); // Сверяем хэши
+                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(2)); 
+                            // Сверяем хэши операция верификации хэша выполняется в памяти и не требует I/O.
 
-                            if(isСorrectPasswordHash == true)    // хэши паролей соответствуют @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+                            if (isСorrectPasswordHash == true)  
                             {
-                                var authenticationResult = new AuthenticationResult //Сервис должен возвращать полные данные пользователя
+                                var authenticationResult = new AuthenticationResult 
                                 {
                                     //Id = reader.GetInt32("id"), // для jwt это надо и для сесии тоже.
                                     //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
@@ -248,15 +246,14 @@ namespace FaceApp2.services
                     }
                 }
             }
-
-            // (JS — единственный язык браузеров 20+ лет).
-            // Миграции БД сделай, это – Для удобства можно добавить Entity Framework Core или Dapper.
-            // Пароли хранить только в хешированном виде Используйте BCrypt.Net(самый простой и надёжный вариант для.NET).   Никогда не храните пароли в открытом виде!
-            // Защита от SQL-инъекций  Всегда используйте параметризованные запросы(Dapper, EF Core или NpgsqlCommand с параметрами).
-            // Базовая валидация ввода  Проверяйте длину логина / пароля, запрещайте опасные символы(например, ', ", ;).
-            //  HTTPS(обязательно даже для MVP) Без HTTPS злоумышленник может перехватить логин и пароль.
-            // Если нужно, могу помочь с простым примером на Dapper + PostgreSQL или подсказать, как добавить сессии
         }
+        // (JS — единственный язык браузеров 20+ лет).
+        // Миграции БД сделай, это – Для удобства можно добавить Entity Framework Core или Dapper.
+        // Пароли хранить только в хешированном виде Используйте BCrypt.Net(самый простой и надёжный вариант для.NET).   Никогда не храните пароли в открытом виде!
+        // Защита от SQL-инъекций  Всегда используйте параметризованные запросы(Dapper, EF Core или NpgsqlCommand с параметрами).
+        // Базовая валидация ввода  Проверяйте длину логина / пароля, запрещайте опасные символы(например, ', ", ;).
+        //  HTTPS(обязательно даже для MVP) Без HTTPS злоумышленник может перехватить логин и пароль.
+        // Если нужно, могу помочь с простым примером на Dapper + PostgreSQL или подсказать, как добавить сессии
         public async Task<Client> GetClientByIdAsync(Guid guidId) 
         {
             Console.WriteLine("Метод GetClientByIdAsync вызван!");
