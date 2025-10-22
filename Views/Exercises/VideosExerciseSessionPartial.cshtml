@@ -1,6 +1,9 @@
 ﻿@model FaceApp2.Models.ExerciseModelsSessionViewModel
 @using FaceApp2.Sources
 
+
+
+
 <div x-data='exerciseSession(@Html.Raw(Json.Serialize(Model.Exercises)), @Model.DayId)'
      x-init="init()">
 

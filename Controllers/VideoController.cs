@@ -145,6 +145,7 @@ namespace FaceApp2.Controllers
             DaysViewModel daysViewModel = new DaysViewModel
             {
                 ContainerForModels = container,
+                //UserPreferences = userPreferences,
                 VideoPaths = videoPaths
             };
 

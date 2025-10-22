@@ -7,6 +7,30 @@
 @using FaceApp2.Models
 @model DaysViewModel
 
+<html>
+<head>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .light-theme {
+            background: white;
+            color: black;
+        }
+
+        .dark-theme {
+            background: black;
+            color: white;
+        }
+    </style>
+</head>
+<body class="@(Model.ContainerForModels.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+</body>
+</html>
+
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 

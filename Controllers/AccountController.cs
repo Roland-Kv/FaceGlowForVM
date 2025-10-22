@@ -37,9 +37,14 @@ namespace FaceApp2.Controllers
             this._sendCodeOnMale = sendCodeOnMale;
         }
 
+        // Контроллер не живёт между запросами, поэтому никакого кэширования ты не получишь. Это к тому, что статистически вряд ли получится создать модели, один раз в бд обратиться и 
+        // присвоить значения(мол типо чтоб кажый раз из методов контроллера не дергать сервисы, которые дергают бд). Это антипатерн. Контроллеры - это просто обработчики запросов.
+        // Плюс Конструктор контроллера не может быть async, поэтому если твой сервис возвращает Task или Task<T>, ты не сможешь await его в конструкторе.
+        // Просто кэшируй, чтоб в бд не обращаться постоянно, если это данные, которые не часто меняются. Но кэшить в в сервисе (бизнес-логике) надо а не в контроллере (веб-уровне).
+        // так как Принцип единственной ответственности (SRP). 
         // Регистрация
         [HttpPost]
-        public async Task<IActionResult> ProfileCreate()   // вызываем ProfileCreateServices из сервиса AccountService
+        public async Task<IActionResult> ProfileCreate(string FirstName, string LastName, string UserEmail, string Password, string RepeatPassword, int Age)   // вызываем ProfileCreateServices из сервиса AccountService
         {
             try
             {
@@ -55,12 +60,15 @@ namespace FaceApp2.Controllers
                 // EF Core требует специального провайдера для каждой СУБД, и для PostgreSQL как раз используется Npgsql
 
                 // Заполнение данных клиента
-                client.FirstName = HttpContext.Request.Form["FirstName"];
-                client.LastName = HttpContext.Request.Form["LastName"];
-                client.Email = HttpContext.Request.Form["Email"];
-                client.Password = HttpContext.Request.Form["Password"];
-                client.RepeatPassword = HttpContext.Request.Form["RepeatPassword"];
-                client.Age = int.Parse(HttpContext.Request.Form["Age"]);
+                /*client.FirstName = HttpContext.Request.Form["FirstName"];
+                client.LastName = HttpContext.Request.Form["LastName"];;*/
+
+                client.FirstName = FirstName;
+                client.LastName = LastName;
+                client.Email = UserEmail;
+                client.Password = Password;
+                client.RepeatPassword = RepeatPassword;
+                client.Age = Age;
 
                 bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
                 if (isStrongOr == false)
@@ -238,15 +246,12 @@ namespace FaceApp2.Controllers
 
         // Через [HttpGet] не работает // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
         [HttpPost] 
-        public async Task<IActionResult> Authentication()  
+        public async Task<IActionResult> Authentication(string UserEmail, string Password)  
         {
             Console.WriteLine("Метод Authentication вызван!");
             _logger.LogInformation("Метод Authentication вызван!");
 
-            string email = HttpContext.Request.Form["Email"];
-            string password = HttpContext.Request.Form["Password"];
-
-            AuthenticationResult authenticationResult = await _accountService.AuthenticationService(email, password);
+            AuthenticationResult authenticationResult = await _accountService.AuthenticationService(UserEmail, Password);
 
             if (authenticationResult.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
             {
@@ -459,10 +464,6 @@ namespace FaceApp2.Controllers
         }
 
 
-
-
-        
-
         public async Task<IActionResult> ForgotPassword()
         {
             Console.WriteLine("Метод ForgotPassword вызван!");
@@ -472,10 +473,21 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetCode(string userEmail)
+        public async Task<IActionResult> GetCode(string userEmail, Guid? ClientId = null)
         {
             Console.WriteLine("Метод GetCode вызван!");
             _logger.LogInformation("Метод GetCode вызван!");
+
+            // Если guidId передан — получаем email по нему
+            if (ClientId.HasValue)
+            {
+                Client client = new Client();
+                client = await _accountService.GetClientByIdAsync(ClientId.Value);
+                userEmail = client.Email;
+                Console.WriteLine($"Email получен по guidId. Метод GetCode");
+                _logger.LogInformation($"Email получен по guidId. Метод GetCode");
+            }
+
 
             string code = await _sendCodeOnMale.GenerateAndCacheCode(userEmail); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
             bool iHaveTheCode = await _sendCodeOnMale.SendCodeByEmail(userEmail, code); // Отправляем код на почту login
