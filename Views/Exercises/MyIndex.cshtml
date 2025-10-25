@@ -3,13 +3,6 @@
 @*-> ПКМ по выгруженному проекту(который серым цветом стал обозначен -> Изменить файл проекта -> Внести инфу о новом (resx) файле*@
 @*Файл .csproj — это основной файл проекта. В нем перечислены все файлы исходного кода.  (.cs, .cshtml), файлы ресурсов (.resx) и другие элементы, которые входят в ваш проект.*@
 
-<!-- Кнопка для воспроизведения видео -->
-{
-    ViewData["Title"] = "Раздел 1";
-}
-
-<h1>Home page</h1>
-<p>Вы можете добавить сюда любой контент.</p>
 
 @{
     var currentCulture = Context.Request.Cookies[".AspNetCore.Culture"]?.Contains("ru") == true ? "ru" : "en";
@@ -27,32 +20,13 @@
 </form>
 
 
-@* <form asp-controller="Culture" asp-action="SetLanguage" method="post">
-    <input type="hidden" name="language" value="en" />
-    <button type="submit">English</button>
-</form>
-<form asp-controller="Culture" asp-action="SetLanguage" method="post">
-    <input type="hidden" name="language" value="ru" />
-    <button type="submit">Russian</button>
-</form>
- *@
-
-
 
 @* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS.  *@
     <div class="my-button-group">
-        <form method="get" action="@Url.Action("OnAboutUs", "Home")">
-        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;"> 
-            Кнопка раздела 1 AboutUs </button>
-        </form>
-
-        <form method="post" action="@Url.Action("OnServices", "Home")">
-        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Services</button>
-        </form>
-
-        <form method="get" action="@Url.Action("OnRegistration", "Home")">
+        
+        @* <form method="get" action="@Url.Action("OnRegistration", "Home")">
         <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Registration </button>
-        </form>
+        </form> *@
 
         <form method="get" action="@Url.Action("OnAuthentication", "Home")">
         <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Authentication</button>
@@ -61,24 +35,109 @@
     </div>
 
 
+@* #0b0b0b; *@
 
-что сюда ставить, геты или посты???
-
-
-@*@{
-    int indexOfvideo = 0;   // А ЗДЕСЬ ЮЗАТЬ "get" ИЛИ "post" В МЕТОДАХ
+@{
+    ViewData["Title"] = "Home page";
 }
 
-@foreach (var videoPath in ViewData["VideoPaths"] as List<string>)
-{
-    if (indexOfvideo == 2) // Если индекс равен 2 то тогда показываем видео
-    {
-        <video width="320" height="240" controls>
-            <source src="@videoPath" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
+<!-- Подключаем Alpine.js -->
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<style>
+    body {
+        margin: 0;
+        background-color: #fff;
+        color: #fff;
+        font-family: "Segoe UI", sans-serif;
+        overflow-x: hidden;
     }
-    indexOfvideo++;
-}
-*@
 
+    .swipe-area {
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 900px; /* шире в 3 раза (было 300px) */
+        height: 90px; /* чуть ниже, визуально лучше для свайпа */
+        background-color: rgba(139, 92, 246, 0.1);
+        border: 2px solid #8b5cf6;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 8px; /* почти впритык к краю */
+        z-index: 1000;
+        overflow: hidden; /* чтобы стрелка не вылезала за пределы */
+    }
+
+    .arrow {
+        width: 70px;
+        height: 70px;
+        background: radial-gradient(circle at 30% 30%, #a78bfa 0%, #6d28d9 100%);
+        border-radius: 50%; /* превращаем в круг */
+        opacity: 0.95;
+        cursor: grab;
+        transition: transform 0.1s ease-out, background 0.2s;
+    }
+
+    /* добавили надпись */
+    .swipe-text {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        color: #6d28d9;
+        font-size: 22px;
+        font-weight: 600;
+        pointer-events: none; /* чтобы не мешала свайпу */
+        user-select: none;
+        letter-spacing: 1px;
+        opacity: 0.7;
+    }
+
+</style>
+
+<div x-data="{
+     startX: 0,
+     offsetX: 0,
+     dragging: false,
+     max: 900,
+     startDrag(e) {
+     this.dragging=true;
+     this.startX=e.clientX || e.touches[0].clientX;
+     },
+     onDrag(e) {
+     if (!this.dragging) return;
+     const currentX=e.clientX || e.touches[0].clientX;
+     let delta=currentX - this.startX;
+     if (delta < 0) delta = 0;
+            if (delta > this.max) delta = this.max;
+            this.offsetX = delta;
+        },
+
+        endDrag() {
+            if (this.offsetX > this.max * 0.7) {
+                window.location.href = '@Url.Action("OnRegistration", "Home")';
+            }
+            this.dragging = false;
+            this.offsetX = 0;
+        }
+    }"
+    class="swipe-area"
+    x-on:mousemove="onDrag"
+    x-on:mouseup="endDrag"
+    x-on:mouseleave="endDrag"
+
+    <!-- добавлено -->
+    <div class="swipe-text">Swipe me →</div>
+>
+    <div
+        class="arrow"
+        :style="'transform: translateX(' + offsetX + 'px)'"
+        x-on:mousedown="startDrag"
+        x-on:touchstart="startDrag"
+        x-on:touchmove="onDrag"
+        x-on:touchend="endDrag"
+    ></div>
+</div>
