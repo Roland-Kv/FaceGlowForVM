@@ -35,20 +35,29 @@
     </div>
 
 
-@* #0b0b0b; *@
+@* #0b0b0b;  color: #fff;*@
 
 @{
     ViewData["Title"] = "Home page";
 }
 
 <!-- Подключаем Alpine.js -->
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<head>
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
 
 <style>
     body {
         margin: 0;
-        background-color: #fff;
-        color: #fff;
+        background-image: url("../images/background2.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat 
         font-family: "Segoe UI", sans-serif;
         overflow-x: hidden;
     }
@@ -81,7 +90,7 @@
         transition: transform 0.1s ease-out, background 0.2s;
     }
 
-    /* добавили надпись */
+    /* добавили надпись в области свайпа*/
     .swipe-text {
         position: absolute;
         left: 50%;
@@ -96,8 +105,27 @@
         opacity: 0.7;
     }
 
+    /* добавляем стиль для будущего окна  ЭТО CSS и есть*/
+    .greeting-window {
+        position: fixed; /* окно всегда остаётся на экране, даже при прокрутке страницы.*/
+        top: 20%; /* Хочешь выше уменьш, ниже увеличь.*/
+        left: 50%;
+        transform: translateX(calc(-50% - 420px)); /* окно на половину своей ширины влево, чтобы оно оказалось ровно по центру, поэтому, чтоб сдвинуть в лево сделали так calc(-50% - 420px).*/
+        width: 420px;
+        padding: 25px 35px;
+        background-color: rgba(255, 255, 255, 0.9);
+        border: 2px solid #8b5cf6;
+        border-radius: 24px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        color: #6d28d9;
+        font-size: 21px;
+        font-weight: 600;
+        text-align: center;
+    }
+
 </style>
 
+<!-- 🔹 Твоя свайп-зона -->
 <div x-data="{
      startX: 0,
      offsetX: 0,
@@ -131,7 +159,7 @@
 
     <!-- добавлено -->
     <div class="swipe-text">Swipe me →</div>
->
+
     <div
         class="arrow"
         :style="'transform: translateX(' + offsetX + 'px)'"
@@ -140,4 +168,14 @@
         x-on:touchmove="onDrag"
         x-on:touchend="endDrag"
     ></div>
+</div>
+
+<!-- 🔹 Новое — окно, которое появится через секунду -->
+<!-- Теперь элемент не будет виден сразу. При рендинге он будет по началу игнориться, только на верху где ссылка Альпины, надо добавить запись -->
+<div x-data="{ visible: false }"
+     x-init="setTimeout(() => visible = true, 1000)"
+     x-show="visible"
+     x-cloak         
+     class="greeting-window">
+    Приветственное окно
 </div>

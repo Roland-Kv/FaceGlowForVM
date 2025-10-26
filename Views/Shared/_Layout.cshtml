@@ -1,15 +1,17 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
-<head>
+ <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - FaceApp2</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FaceApp2.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
+</head> 
+
+ @* ЧТОБ НЕ БЫЛО ВЕРХНИХ И НИЖНИХ КОЛОНТИТУЛОВ, МЫ ЗАКОМЕНТИЛИ header footer И  *@
+<body> 
+    @* <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FaceApp2</a>
@@ -29,18 +31,18 @@
                 </div>
             </div>
         </nav>
-    </header>
+    </header> *@
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody() @* <--- Здесь вставляется HTML *@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    @* <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2025 - FaceApp2 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
+    </footer> *@
 
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
