@@ -475,6 +475,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Sign in.
+        /// </summary>
+        public static string Sign_in {
+            get {
+                return ResourceManager.GetString("Sign_in", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Start exercises.
         /// </summary>
         public static string Start_exercises {

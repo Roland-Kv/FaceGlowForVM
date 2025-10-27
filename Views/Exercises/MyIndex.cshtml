@@ -28,8 +28,9 @@
         <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Registration </button>
         </form> *@
 
-        <form method="get" action="@Url.Action("OnAuthentication", "Home")">
-        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Authentication</button>
+        <form method="get" action="@Url.Action("OnAuthentication", "Home")"
+          style="position: fixed; top: 20px; left: 20px; z-index: 1000;">
+        <button type="submit" style=" padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Sign_in</button>
         </form>
 
     </div>
@@ -47,12 +48,17 @@
 
 <!-- Подключаем Alpine.js -->
 <head>
+
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+    
+    <link href="https://fonts.googleapis.com/css2?family=Opium&display=swap" rel="stylesheet"> 
+
     <style>
         [x-cloak] {
             display: none !important;
         }
     </style>
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 
 <style>
@@ -61,7 +67,7 @@
         background-image: url("../images/background2.jpg");
         background-size: cover;
         background-position: center;
-        background-repeat: no-repeat 
+        background-repeat: no-repeat;
         font-family: "Segoe UI", sans-serif;
         overflow-x: hidden;
     }
@@ -71,7 +77,8 @@
         bottom: 100px;
         left: 50%;
         transform: translateX(-50%);
-        width: 900px; /* шире в 3 раза (было 300px) */
+        width: 90%; /* вместо 900px. Типо юзаем относительные единицы, тоже для экрана смартфона*/
+        max-width: 900px; /* оставляем максимум 900px */ 
         height: 90px; /* чуть ниже, визуально лучше для свайпа */
         background-color: rgba(139, 92, 246, 0.1);
         border: 2px solid #8b5cf6;
@@ -83,6 +90,9 @@
         z-index: 1000;
         overflow: hidden; /* чтобы стрелка не вылезала за пределы */
     }
+
+   
+
 
     .arrow {
         width: 70px;
@@ -115,9 +125,10 @@
         top: 20%;
         left: 50%;
         transform: translateX(calc(-50% - 420px));
-        width: 420px;
-        height: 250px;
-        padding: 40px 35px;
+        width: 90%; /* 🔹 изменено с фиксированных 420px → адаптивно */
+        max-width: 420px;
+        height: 280px;
+        padding: 15px 10px;
         background-color: rgba(255, 255, 255, 0.9);
         border: 2px solid #8b5cf6;
         border-radius: 24px;
@@ -127,7 +138,16 @@
         font-weight: 600;
         text-align: center;
         font-family: "Open Sans", sans-serif;
+        opacity: 0;
+        transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
     }
+
+    /* это CSS-правило для показа окна, когда ему добавляют класс show .show это доп класс для .greeting-window  */
+    /*  Работает вместе с transition из .greeting-window, поэтому окно появляется плавно, а не мгновенно.*/
+    .greeting-window.show {
+            opacity: 1;
+    }
+
 
     .window-text {
         color: #6d28d9;
@@ -139,14 +159,12 @@
         word-break: break-word;
         text-align: center;
     }
-
-
-    /* 🔹 Добавь этот блок в самый низ стилей */
-    .greeting-window[x-show="true"] .window-text {
-        opacity: 1; /* становится видимым, когда окно показывается */
-    }
+    
+     /* 🔹 медиазапрос для маленьких экранов */
+    
 
 </style>
+
 
 <!-- 🔹 Твоя свайп-зона -->
 <div x-data="{
@@ -181,7 +199,7 @@
     x-on:mouseleave="endDrag"
 
     <!-- добавлено -->
-    <div class="swipe-text">Swipe me →</div>
+    <div class="swipe-text">Swipe me</div>
 
     <div
         class="arrow"
@@ -195,29 +213,15 @@
 
 <!-- 🔹Привет это Face Glow, отныне я твой помощник. Наша общая цель — раскрыть твою врождённую, природную красоту. Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать. Приступим? Тогда свайпни. Подробно обо мне ты можешь прочитать здесь.) -->
 <!-- Теперь элемент не будет виден сразу. При рендинге он будет по началу игнориться, только на верху где ссылка Альпины, надо добавить запись -->
-<!-- Приветственное окно -->
-
-
 <!-- 🔹 Приветственное окно -->
-<div 
-    x-data="{
-        visible: false,
-        text: '',
-        show() {
-            this.visible = true;
-            const fullText = 'Приветственное окно →';
-            let index = 0;
-            const interval = setInterval(() => {
-                this.text += fullText[index];
-                index++;
-                if (index >= fullText.length) clearInterval(interval);
-            }, 100);
-        }
-    }"
-    x-init="setTimeout(() => show(), 1000)"
-    x-show="visible"
-    x-cloak
-    class="greeting-window"
->
-    <div class="window-text" x-text="text"></div>
+<div x-data="{ visible: false }"
+     x-init="setTimeout(() => visible = true, 1000)"
+     x-bind:class="visible ? 'greeting-window show' : 'greeting-window'"
+     x-cloak>
+    <div class="window-text">
+        Привет это Face Glow, отныне я твой помощник.
+        Наша общая цель — раскрыть твою врождённую, природную красоту.
+        Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать.
+        Приступим? Тогда свайпни
+    </div>
 </div>

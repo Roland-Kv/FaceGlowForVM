@@ -267,4 +267,7 @@
   <data name="You_have_completed_day" xml:space="preserve">
     <value>Вы завершили день</value>
   </data>
+  <data name="Sign_in" xml:space="preserve">
+    <value>Войти</value>
+  </data>
 </root>
