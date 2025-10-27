@@ -21,7 +21,7 @@
 
 
 
-@* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS.  *@
+@* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS. AboutUs  *@
     <div class="my-button-group">
         
         @* <form method="get" action="@Url.Action("OnRegistration", "Home")">
@@ -34,6 +34,10 @@
 
     </div>
 
+
+
+
+@* Когда вообще использовать div, и внутри него использовать class, form, button *@
 
 @* #0b0b0b;  color: #fff;*@
 
@@ -92,7 +96,7 @@
 
     /* добавили надпись в области свайпа*/
     .swipe-text {
-        position: absolute;
+        position: absolute; /* ставит текст в середину.*/
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
@@ -107,12 +111,13 @@
 
     /* добавляем стиль для будущего окна  ЭТО CSS и есть*/
     .greeting-window {
-        position: fixed; /* окно всегда остаётся на экране, даже при прокрутке страницы.*/
-        top: 20%; /* Хочешь выше уменьш, ниже увеличь.*/
+        position: fixed;
+        top: 20%;
         left: 50%;
-        transform: translateX(calc(-50% - 420px)); /* окно на половину своей ширины влево, чтобы оно оказалось ровно по центру, поэтому, чтоб сдвинуть в лево сделали так calc(-50% - 420px).*/
+        transform: translateX(calc(-50% - 420px));
         width: 420px;
-        padding: 25px 35px;
+        height: 250px;
+        padding: 40px 35px;
         background-color: rgba(255, 255, 255, 0.9);
         border: 2px solid #8b5cf6;
         border-radius: 24px;
@@ -121,6 +126,24 @@
         font-size: 21px;
         font-weight: 600;
         text-align: center;
+        font-family: "Open Sans", sans-serif;
+    }
+
+    .window-text {
+        color: #6d28d9;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        opacity: 0.85;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        text-align: center;
+    }
+
+
+    /* 🔹 Добавь этот блок в самый низ стилей */
+    .greeting-window[x-show="true"] .window-text {
+        opacity: 1; /* становится видимым, когда окно показывается */
     }
 
 </style>
@@ -170,12 +193,31 @@
     ></div>
 </div>
 
-<!-- 🔹 Новое — окно, которое появится через секунду -->
+<!-- 🔹Привет это Face Glow, отныне я твой помощник. Наша общая цель — раскрыть твою врождённую, природную красоту. Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать. Приступим? Тогда свайпни. Подробно обо мне ты можешь прочитать здесь.) -->
 <!-- Теперь элемент не будет виден сразу. При рендинге он будет по началу игнориться, только на верху где ссылка Альпины, надо добавить запись -->
-<div x-data="{ visible: false }"
-     x-init="setTimeout(() => visible = true, 1000)"
-     x-show="visible"
-     x-cloak         
-     class="greeting-window">
-    Приветственное окно
+<!-- Приветственное окно -->
+
+
+<!-- 🔹 Приветственное окно -->
+<div 
+    x-data="{
+        visible: false,
+        text: '',
+        show() {
+            this.visible = true;
+            const fullText = 'Приветственное окно →';
+            let index = 0;
+            const interval = setInterval(() => {
+                this.text += fullText[index];
+                index++;
+                if (index >= fullText.length) clearInterval(interval);
+            }, 100);
+        }
+    }"
+    x-init="setTimeout(() => show(), 1000)"
+    x-show="visible"
+    x-cloak
+    class="greeting-window"
+>
+    <div class="window-text" x-text="text"></div>
 </div>
