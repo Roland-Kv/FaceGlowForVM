@@ -28,13 +28,143 @@
 
 
 
-Атрибут id в элементе <input> связывается с атрибутом for в элементе <label>. Это позволяет пользователю кликнуть на текст метки (например, "Имя"), чтобы активировать
-Это селектор. Атрибут id позволяет легко находить элементы с помощью JavaScript или стилизовать их с помощью CSS.
+
+@* Атрибут id в элементе <input> связывается с атрибутом for в элементе <label>. Это позволяет пользователю кликнуть на текст метки (например, "Имя"), чтобы активировать
+Это селектор. Атрибут id позволяет легко находить элементы с помощью JavaScript или стилизовать их с помощью CSS. *@
 
     @* ASP.NET Core генерирует уникальный токен и помещает его в скрытое поле в форме и в куки браузера. *@
     @* При отправке формы, браузер отправляет этот токен вместе с данными. *@
     @* На сервере ASP.NET Core проверяет, совпадают ли токены из формы и куки. *@
-    
+
+<head>
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f, #3a2e6a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .center-btn {
+            padding: 20px 40px;
+            font-size: 28px;
+            background-color: #8B5CF6;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+            .center-btn:hover {
+                transform: scale(1.05);
+            }
+
+        .labels-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+            .label.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        /* Расположение слева */
+        .left-1 {
+            top: 25%;
+            left: 5%;
+            transform: translateY(-20px);
+        }
+
+        .left-2 {
+            top: 50%;
+            left: 5%;
+            transform: translateY(-20px);
+        }
+
+        .left-3 {
+            top: 75%;
+            left: 5%;
+            transform: translateY(-20px);
+        }
+
+        /* Расположение справа */
+        .right-1 {
+            top: 25%;
+            right: 5%;
+            transform: translateY(-20px);
+        }
+
+        .right-2 {
+            top: 50%;
+            right: 5%;
+            transform: translateY(-20px);
+        }
+
+        .right-3 {
+            top: 75%;
+            right: 5%;
+            transform: translateY(-20px);
+        }
+    </style>
+
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+
+@* Razor видит @click и думает, что это C#-директива, ведь в Razor @ означает начало выражения C#. А Alpine.js использует @click для своих обработчиков событий. Поэтому 2 @@ *@
+@* @@click → Razor превращает это просто в @click в итоговом HTML, и Alpine.js спокойно работает. *@
+<body x-data="{ showLabels: false }">
+    <!-- Центральная кнопка -->
+    <button class="center-btn"
+            @@click="showLabels = true"
+            x-show="!showLabels"
+            x-transition>
+        Click me
+    </button>
+
+    <!-- Контейнер лейблов -->
+    <div class="labels-container">
+        <!-- Левые лейблы -->
+        <template x-if="showLabels">
+            <div>
+                <div class="label left-1" x-transition:enter="show">Label 1</div>
+                <div class="label left-2" x-transition:enter="show">Label 2</div>
+                <div class="label left-3" x-transition:enter="show">Label 3</div>
+
+                <!-- Правые лейблы -->
+                <div class="label right-1" x-transition:enter="show">Label 4</div>
+                <div class="label right-2" x-transition:enter="show">Label 5</div>
+                <div class="label right-3" x-transition:enter="show">Label 6</div>
+            </div>
+        </template>
+    </div>
+</body>
+
     <form method="post" action="@Url.Action("ProfileCreate", "Account")">
         @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) --> 
         
@@ -76,8 +206,11 @@
     <form method="get" action="@Url.Action("OnMyIndex")">
         <button type="submit">@Resources.Back</button>
 </form>
-    В Razor (на стороне сервера) невозможно напрямую отключить кнопку на основе заполненности полей, 
-    так как Razor — это серверная технология, и она не может динамически управлять поведением клиента (браузера) без использования JavaScript.
 
-// ЗДЕСЬ НУЖНО КАКОЕ ТО ДРУГОЕ ДЕЙСТВИЕ, КОТОРОЕ ЗАНОСИТ ДАННЫЕ В СОЗДАНИЕ КЛАССА, А ОН В БД СОХРАНЯЕТСЯ. 
- И проверяем есть ли уже такой, и чтоб потом по профилю можно было входить, и в профиле всё отображалось. Этого хватит
+
+@* В Razor (на стороне сервера) невозможно напрямую отключить кнопку на основе заполненности полей, 
+    так как Razor — это серверная технология, и она не может динамически управлять поведением клиента (браузера) без использования JavaScript. *@
+    
+@* // ЗДЕСЬ НУЖНО КАКОЕ ТО ДРУГОЕ ДЕЙСТВИЕ, КОТОРОЕ ЗАНОСИТ ДАННЫЕ В СОЗДАНИЕ КЛАССА, А ОН В БД СОХРАНЯЕТСЯ. 
+ И проверяем есть ли уже такой, и чтоб потом по профилю можно было входить, и в профиле всё отображалось. Этого хватит *@
+
