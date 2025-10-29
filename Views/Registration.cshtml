@@ -53,6 +53,26 @@
             font-family: "Segoe UI", sans-serif;
         }
 
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+
+            .back-btn.show {
+                opacity: 1; /* появляется плавно */
+            }
+
         .center-btn {
             position: fixed; /* фиксируем кнопку относительно окна браузера */
             top: 50%; /* середина по вертикали */
@@ -72,6 +92,32 @@
                 transform: scale(1.05); А иначе эта кнопка будет дергаться вслед за мышкой при наведении
             } */
             /* transition: transform 0.3s ease; это делает движение плавным */  
+
+        .create-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            font-size: 28px;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+            transition: background-color 0.3s ease, cursor 0.3s ease;
+        }
+
+            /* Кнопка неактивна */
+            .create-btn.inactive {
+                background-color: gray;
+                cursor: not-allowed;
+            }
+
+            /* Кнопка активна */
+            .create-btn.active {
+                background-color: #8B5CF6;
+                cursor: pointer;
+            }
 
         .labels-container {
             position: fixed;
@@ -138,6 +184,7 @@
             right: 5%;
             transform: translateY(-20px);
         }
+
     </style>
 
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
@@ -149,65 +196,98 @@
 
 @* Razor видит @click и думает, что это C#-директива, ведь в Razor @ означает начало выражения C#. А Alpine.js использует @click для своих обработчиков событий. Поэтому 2 @@ *@
 @* @@click → Razor превращает это просто в @click в итоговом HTML, и Alpine.js спокойно работает. *@
-<body x-data="{ showLabels: false }">
+@* x-data объявляет реактивные данные для элемента и его потомков  это основная директива Alpine.js, которая создает реактивное состояние (данные) для компонента.*@
+@* get allFilled() - автоматически пересчитывается при изменении любых полей*@
+
+<body x-data="{
+    showLabels: false,
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    repeatPassword: '',
+    age: '',
+    get allFilled() {
+        return this.firstName && this.lastName && this.email && this.password && this.repeatPassword && this.age;
+    }}">
+
+    <!-- Кнопка Back -->
+    <form method="get" action="@Url.Action("OnMyIndex", "Home")">
+        <button class="back-btn"
+                type="submit"
+                x-data="{ showBack: false }"
+                x-init="setTimeout(() => showBack = true, 1000)"
+                :class="{ 'show': showBack }">
+            ← Back
+        </button>
+    </form>
+
+
     <!-- Кнопка Click me -->
     <!-- x-transition это директива, которая добавляет анимацию появления и исчезновения элемента, когда x-show меняет значение. -->
+    <!-- x-data="{ visible: false }" — кнопка скрыта изначально. x-show="visible" — контролирует показ кнопки. -->
+    <!-- При клике showLabels становится true. И Кнопка "Click me" исчезает (x-show="!showLabels" → x-show="false") Форма с лейблами появляется (x-show="showLabels" → x-show="true") -->
+    <!-- Лейблы всплывают потому что у них есть: opacity: 1; -->
     <button class="center-btn"
+            type="button"
             @@click="showLabels = true"
             x-show="!showLabels"
             x-cloak>
         Click me
     </button>
 
-    <!-- 🔹 Новая кнопка появляется на том же месте -->
-    <button class="center-btn"
-            type="submit"
-            form="profileForm"
-            x-show="showLabels"
-            x-cloak>
-        Create Profile
-    </button>
-
     <form id="profileForm"
           method="post"
           action="@Url.Action("ProfileCreate", "Account")"
-          class="labels-container"
           x-show="showLabels"
           x-transition>
+        @* Тут был class="labels-container" из за него кнопка не была кликабельна, так как в контейнере есть pointer-events: none; он делает не кликабельным*@
 
         <div class="label left-1" :class="{ 'show': showLabels }">
-            Label 1
-            <input type="text" placeholder="Введите имя"
+            @Resources.First_name
+            <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required
+                   x-model="firstName" @* Это чтоб альпина видела что ты ввел что то в лейбл, и введя все, она делает кнопку фиолетовой из серой*@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
         <div class="label left-2" :class="{ 'show': showLabels }">
-            Label 2
-            <input type="text" placeholder="Введите имя"
+            @Resources.Last_name
+            <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required
+                   x-model="lastName"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
         <div class="label left-3" :class="{ 'show': showLabels }">
-            Label 3
-            <input type="text" placeholder="Введите имя"
+            @Resources.Email
+            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" required
+                   x-model="email"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
         <!-- Правые лейблы -->
         <div class="label right-1" :class="{ 'show': showLabels }">
-            Label 4
-            <input type="text" placeholder="Введите имя"
+            @Resources.Password
+            <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required
+                   x-model="password"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
         <div class="label right-2" :class="{ 'show': showLabels }">
-            Label 5
-            <input type="text" placeholder="Введите имя"
+            @Resources.Repeat_password
+            <input type="Password" id="RepeatPassword" name="RepeatPassword" placeholder="@Resources.Repeat_password" required
+                   x-model="repeatPassword" 
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
         <div class="label right-3" :class="{ 'show': showLabels }">
-            Label 6
-            <input type="text" placeholder="Введите имя"
+            @Resources.Age
+            <input type="number" id="Age" name="Age" placeholder="@Resources.Age" required
+                   x-model="age"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-
+        <button type="submit"
+                class="create-btn"
+                :class="allFilled ? 'active' : 'inactive'"
+                :disabled="!allFilled">
+            Create Profile
+        </button>
+        
     </form>
 
 </body>
