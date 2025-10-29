@@ -1,6 +1,6 @@
 ﻿@using FaceApp2.Sources
-<h1>@Resources.Registration</h1>
-<p>Вы можете добавить сюда любой контент.</p>
+@* <h1>@Resources.Registration</h1> *@
+
 
 @*ЗДЕСЬ ТОЛЬКО POST МЕТОД И РАБОТАЕТ, И ЭТОТ МЕТОД ProfileCreate ПОСЛЕ НАЖАТИЯ КНОПКИ "CОЗДАТЬ" ДЕЙСТВИТЕЛЬНО ОТРАБАТЫВАЕТ, И КЛАСС В ЛИСТ ДОБАВЛЯЕТСЯ Clients.Add(client); А НИЖНИЙ КОД ХЗ*@
 @*ЗДЕСЬ ИМЕННО МЕТОД ПОСТ А НЕ ГЕТ*@
@@ -75,7 +75,8 @@
             left: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
+            pointer-events: none; /* контейнер не ловит клики, а то контейнер стал бы перекрывать всю страницу и ловить клики поверх кнопки, так как width: 100%; и  height: 100%; */
+            z-index: 1; /* поверх фона, но ниже кнопки это свойство в CSS, которое управляет порядком наложения элементов по оси Z, то есть кто "сверху", а кто "снизу" на экране.*/
         }
 
         .label {
@@ -87,6 +88,8 @@
             backdrop-filter: blur(6px);
             opacity: 0;
             transition: opacity 0.8s ease, transform 0.8s ease;
+            pointer-events: auto; /* но лейблы кликабельны  */
+            z-index: 10; /* поверх всего, даже кнопки элементы — это листы бумаги, разложенные друг на друге. А вот z-index — это высота стопки.*/
         }
 
             .label.show {
@@ -152,26 +155,40 @@
         <!-- Левые лейблы -->
         <template x-if="showLabels">
             <div>
-                <div class="label left-1" x-transition:enter="show">Label 1</div>
-                <div class="label left-2" x-transition:enter="show">Label 2</div>
-                <div class="label left-3" x-transition:enter="show">Label 3</div>
+                <div class="label left-1" :class="{ 'show': showLabels }">Label 1
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
+                <div class="label left-2" :class="{ 'show': showLabels }">Label 2
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
+                <div class="label left-3" :class="{ 'show': showLabels }">Label 3
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
 
                 <!-- Правые лейблы -->
-                <div class="label right-1" x-transition:enter="show">Label 4</div>
-                <div class="label right-2" x-transition:enter="show">Label 5</div>
-                <div class="label right-3" x-transition:enter="show">Label 6</div>
+                <div class="label right-1" :class="{ 'show': showLabels }">Label 4
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
+                <div class="label right-2" :class="{ 'show': showLabels }">Label 5
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
+                <div class="label right-3" :class="{ 'show': showLabels }">Label 6
+                    <input type="text" placeholder="Введите имя"
+                           style="background: transparent; border: none; color: white; outline: none;">
+                </div>
             </div>
         </template>
     </div>
 </body>
 
-    <form method="post" action="@Url.Action("ProfileCreate", "Account")">
+    @* <form method="post" action="@Url.Action("ProfileCreate", "Account")">
         @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) --> 
-        
-    @* Он видимо в контроллере по name элемента узнает, что откуда. name: Это уникальный идентификатор для поля формы, который будет использоваться на сервере*@
-    @* id: Этот атрибут нужен для JavaScript или для связывания <label> с полем. Серверу id не нужен для получения данных.*@
-    @* Это атрибут <label>. Он указывает, к какому полю формы относится данная метка, ссылаясь на его id.*@
-
+       
     <div>
         <label for="FirstName">@Resources.First_name:</label>
             <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
@@ -182,11 +199,11 @@
     </div>
     <div>
         <label for="Email">@Resources.Email:</label>
-            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" required />  @* здеь был type="text" почему то *@
+        <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" required />   <!-- здеь был type="text" почему то -->  
     </div>
     <div>
         <label for="Password">@Resources.Password:</label>
-            <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required />@* здеь type="Password" почему то *@
+        <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required /> <!-- здеь type="Password" почему то --> 
         </div>
     <div>
         <label for="RepeatPassword">@Resources.Repeat_password:</label>
@@ -199,13 +216,17 @@
     <div>
         <button type="submit">@Resources.Create_an_account</button>
     </div>
-</form> 
+</form>  *@
+
+@* Он видимо в контроллере по name элемента узнает, что откуда. name: Это уникальный идентификатор для поля формы, который будет использоваться на сервере*@
+@* id: Этот атрибут нужен для JavaScript или для связывания <label> с полем. Серверу id не нужен для получения данных.*@
+@* Это атрибут <label>. Он указывает, к какому полю формы относится данная метка, ссылаясь на его id.*@
 
     
 
-    <form method="get" action="@Url.Action("OnMyIndex")">
+    @* <form method="get" action="@Url.Action("OnMyIndex")">
         <button type="submit">@Resources.Back</button>
-</form>
+</form> *@
 
 
 @* В Razor (на стороне сервера) невозможно напрямую отключить кнопку на основе заполненности полей, 
