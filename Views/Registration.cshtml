@@ -54,6 +54,10 @@
         }
 
         .center-btn {
+            position: fixed; /* фиксируем кнопку относительно окна браузера */
+            top: 50%; /* середина по вертикали */
+            left: 50%; /* середина по горизонтали */
+            transform: translate(-50%, -50%); /* смещаем саму кнопку в центр */
             padding: 20px 40px;
             font-size: 28px;
             background-color: #8B5CF6;
@@ -61,13 +65,13 @@
             border-radius: 16px;
             color: white;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
-            transition: transform 0.3s ease;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5); /* Тени делают */ 
         }
 
-            .center-btn:hover {
-                transform: scale(1.05);
-            }
+            /* .center-btn:hover {
+                transform: scale(1.05); А иначе эта кнопка будет дергаться вслед за мышкой при наведении
+            } */
+            /* transition: transform 0.3s ease; это делает движение плавным */  
 
         .labels-container {
             position: fixed;
@@ -137,53 +141,75 @@
     </style>
 
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
 </head>
 
 @* Razor видит @click и думает, что это C#-директива, ведь в Razor @ означает начало выражения C#. А Alpine.js использует @click для своих обработчиков событий. Поэтому 2 @@ *@
 @* @@click → Razor превращает это просто в @click в итоговом HTML, и Alpine.js спокойно работает. *@
 <body x-data="{ showLabels: false }">
-    <!-- Центральная кнопка -->
+    <!-- Кнопка Click me -->
+    <!-- x-transition это директива, которая добавляет анимацию появления и исчезновения элемента, когда x-show меняет значение. -->
     <button class="center-btn"
             @@click="showLabels = true"
             x-show="!showLabels"
-            x-transition>
+            x-cloak>
         Click me
     </button>
 
-    <!-- Контейнер лейблов -->
-    <div class="labels-container">
-        <!-- Левые лейблы -->
-        <template x-if="showLabels">
-            <div>
-                <div class="label left-1" :class="{ 'show': showLabels }">Label 1
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
-                <div class="label left-2" :class="{ 'show': showLabels }">Label 2
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
-                <div class="label left-3" :class="{ 'show': showLabels }">Label 3
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
+    <!-- 🔹 Новая кнопка появляется на том же месте -->
+    <button class="center-btn"
+            type="submit"
+            form="profileForm"
+            x-show="showLabels"
+            x-cloak>
+        Create Profile
+    </button>
 
-                <!-- Правые лейблы -->
-                <div class="label right-1" :class="{ 'show': showLabels }">Label 4
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
-                <div class="label right-2" :class="{ 'show': showLabels }">Label 5
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
-                <div class="label right-3" :class="{ 'show': showLabels }">Label 6
-                    <input type="text" placeholder="Введите имя"
-                           style="background: transparent; border: none; color: white; outline: none;">
-                </div>
-            </div>
-        </template>
-    </div>
+    <form id="profileForm"
+          method="post"
+          action="@Url.Action("ProfileCreate", "Account")"
+          class="labels-container"
+          x-show="showLabels"
+          x-transition>
+
+        <div class="label left-1" :class="{ 'show': showLabels }">
+            Label 1
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+        <div class="label left-2" :class="{ 'show': showLabels }">
+            Label 2
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+        <div class="label left-3" :class="{ 'show': showLabels }">
+            Label 3
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+
+        <!-- Правые лейблы -->
+        <div class="label right-1" :class="{ 'show': showLabels }">
+            Label 4
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+        <div class="label right-2" :class="{ 'show': showLabels }">
+            Label 5
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+        <div class="label right-3" :class="{ 'show': showLabels }">
+            Label 6
+            <input type="text" placeholder="Введите имя"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+
+    </form>
+
 </body>
 
     @* <form method="post" action="@Url.Action("ProfileCreate", "Account")">
