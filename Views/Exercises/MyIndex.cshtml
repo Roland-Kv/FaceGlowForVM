@@ -91,9 +91,6 @@
         overflow: hidden; /* чтобы стрелка не вылезала за пределы */
     }
 
-   
-
-
     .arrow {
         width: 70px;
         height: 70px;
@@ -141,13 +138,11 @@
         opacity: 0;
         transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
     }
-
-    /* это CSS-правило для показа окна, когда ему добавляют класс show .show это доп класс для .greeting-window  */
-    /*  Работает вместе с transition из .greeting-window, поэтому окно появляется плавно, а не мгновенно.*/
-    .greeting-window.show {
+        /* это CSS-правило для показа окна, когда ему добавляют класс show .show это доп класс для .greeting-window  */
+        /*  Работает вместе с transition из .greeting-window, поэтому окно появляется плавно, а не мгновенно.*/
+        .greeting-window.show {
             opacity: 1;
-    }
-
+        }
 
     .window-text {
         color: #6d28d9;
@@ -160,7 +155,43 @@
         text-align: center;
     }
     
+    .info-window {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translateX(calc(-50% + 420px)); /* ← только это изменено */
+        width: 90%; /* 🔹 изменено с фиксированных 420px → адаптивно */
+        max-width: 420px;
+        height: 93px;
+        padding: 15px 10px;
+        background-color: rgba(255, 255, 255, 0.9);
+        border: 2px solid #8b5cf6;
+        border-radius: 24px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        color: #6d28d9;
+        font-size: 21px;
+        font-weight: 600;
+        text-align: center;
+        font-family: "Open Sans", sans-serif;
+        opacity: 0;
+        transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
+    }
+
+        .info-window.show {
+            opacity: 1;
+        }
      /* 🔹 медиазапрос для маленьких экранов */
+
+    .info-text {
+        color: #6d28d9;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        opacity: 0.85;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        text-align: center;
+    }
     
 
 </style>
@@ -223,5 +254,18 @@
         Наша общая цель — раскрыть твою врождённую, природную красоту.
         Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать.
         Приступим? Тогда свайпни
+    </div>
+</div>
+
+<div x-data="{ visible: false }"
+     x-init="setTimeout(() => visible = true, 1000)"
+     x-bind:class="visible ? 'info-window show' : 'info-window'"
+     x-cloak>
+    <div class="info-text">
+        Чтобы узнать обо мне подробнее — жми 
+        <a href="@Url.Action("OnAboutUs", "Home")"
+           style="color: #6d28d9; text-decoration: underline; cursor: pointer;">
+            здесь
+        </a>
     </div>
 </div>
