@@ -1,7 +1,63 @@
 ﻿@model FaceApp2.Models.ExerciseModelsSessionViewModel
 @using FaceApp2.Sources
 
+<head>
+    <style>
+        .start-exercise-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            background-color: #008000;
+            color: white;
+            font-size: 18px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
 
+            .start-exercise-btn:hover {
+                transform: translateY(-3px);
+                filter: brightness(130%);
+            }
+
+        .exercise-btn {
+            position: fixed;
+            top: 25%; 
+            left: 7,5%;
+            background-color: #8B5CF6;
+            color: white;
+            font-size: 18px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+            .exercise-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px);
+            }
+
+        .move-btn {
+            background-color: #008000;
+            color: white;
+            font-size: 18px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+            .move-btn:hover {
+                filter: brightness(130%);
+                transform: translateY(-3px);
+            }
+    </style>
+</head>
 
 
 <div x-data='exerciseSession(@Html.Raw(Json.Serialize(Model.Exercises)), @Model.DayId)'
@@ -10,16 +66,16 @@
     <h2>@Resources.Day: @Model.DayId</h2>
     <p> @Resources.Number_of_exercises:  @Model.Exercises.Count</p>
 
-    <button class="btn btn-secondary" x-on:click="$dispatch('back-to-days')">  @* возвращает к дням *@
-        @Resources.Exercises
-    </button>
-
-    <hr>
+    <div>
+        <button class="exercise-btn">
+            Exercises
+        </button>
+    </div>
 
     <!-- Состояние перед началом тренировки -->
     <!-- Показывается только когда trainingStarted = false -->
     <div x-show="!trainingStarted">
-        <button class="btn btn-primary" x-on:click="startTraining()">
+        <button x-on:click="startTraining()" class="start-exercise-btn">
             <!-- Кнопка для старта тренировки - по клику вызывает метод startTraining() -->
             @Resources.Start_exercises
         </button>
@@ -55,16 +111,14 @@
 
             <button x-show="currentExerciseIndex < exercises.length - 1"
                     x-on:click="nextExercise()"
-                    class="btn btn-primary"
-                    style="padding: 10px 20px; font-size: 16px;">
-                @Resources.Next →
+                    class="move-btn">
+                @Resources.Next
             </button>
 
             <button x-show="currentExerciseIndex > 0"
                     x-on:click="prevExercise()"
-                    class="btn btn-secondary"
-                    style="padding: 10px 20px; font-size: 16px;">
-                @Resources.Back ← 
+                    class="move-btn">
+                @Resources.Back 
             </button>
 
             <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")"> @*x-ref="endForm"*@
@@ -75,8 +129,7 @@
                         @*x-ref="endForm" создаёт ссылку на HTML-элемент, чтобы вы могли легко получить к нему доступ из вашего Alpine.js-компонента *@
                         @*type="button" если кнопка внутри тега <form> и у неё не указан тип, браузер считает её type="submit" и пытается отправить форму. *@
                         @*type="button"  чтобы отменить стандартное поведение отправки формы. при нажатии ничего не произойдёт, пока явно не вызовете отправку формы в JS-коде*@
-                        class="btn btn-secondary"
-                        style="padding: 10px 20px; font-size: 16px;">
+                        class="move-btn">
                     @Resources.Complete_the_exercises
                 </button>
             </form>
@@ -92,6 +145,3 @@
 
 </div> 
 
-  вот файл Days.cshtml:  вот файл VideosExerciseSessionPartial.cshtml:
-
-Добавь выход из days обратно в профиль,
