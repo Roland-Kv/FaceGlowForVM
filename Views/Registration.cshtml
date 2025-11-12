@@ -249,8 +249,10 @@
           action="@Url.Action("ProfileCreate", "Account")"
           x-show="showLabels"
           x-transition
-          x-cloak @* Это гарантирует, что до активации Alpine лейблы вообще не появятся ни на мгновение, т.к. Alpine включается не мгновенно*@
-          style="position: relative; width: 100%; height: 100vh;"> @* контейнер с position: relative, чтобы лейблы сразу знали, где им стоять*@
+          x-cloak 
+          style="position: relative; width: 100%; height: 100vh;">
+        @*x-cloak Это гарантирует, что до активации Alpine лейблы вообще не появятся ни на мгновение, т.к. Alpine включается не мгновенно*@
+        @* контейнер с position: relative, чтобы лейблы сразу знали, где им стоять*@
         @* Тут был class="labels-container" из за него кнопка не была кликабельна, так как в контейнере есть pointer-events: none; он делает не кликабельным*@
         
 
