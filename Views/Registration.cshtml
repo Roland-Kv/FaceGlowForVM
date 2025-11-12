@@ -251,6 +251,7 @@
           method="post"
           action="@Url.Action("ProfileCreate", "Account")"
           x-show="showLabels"
+          x-init="setTimeout(() => showBack = true, 1000)"
           x-transition
           x-cloak 
           style="position: relative; width: 100%; height: 100vh;">
@@ -274,31 +275,33 @@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
         <div class="label left-3" :class="{ 'show': showLabels }">
+            @Resources.Age
+            <input type="number" id="Age" name="Age" placeholder="@Resources.Age" required
+                   x-model="age"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+
+        <!-- Правые лейблы -->
+        <div class="label right-1" :class="{ 'show': showLabels }">
             @Resources.Email
             <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" required
                    x-model="email"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
-        <!-- Правые лейблы -->
-        <div class="label right-1" :class="{ 'show': showLabels }">
+        <div class="label right-2" :class="{ 'show': showLabels }">
             @Resources.Password
             <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required
                    x-model="password"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-        <div class="label right-2" :class="{ 'show': showLabels }">
+        <div class="label right-3" :class="{ 'show': showLabels }">
             @Resources.Repeat_password
             <input type="Password" id="RepeatPassword" name="RepeatPassword" placeholder="@Resources.Repeat_password" required
                    x-model="repeatPassword" 
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-        <div class="label right-3" :class="{ 'show': showLabels }">
-            @Resources.Age
-            <input type="number" id="Age" name="Age" placeholder="@Resources.Age" required
-                   x-model="age"
-                   style="background: transparent; border: none; color: white; outline: none;">
-        </div>
+       
         <button type="submit"
                 class="create-btn"
                 :class="allFilled ? 'active' : 'inactive'"
