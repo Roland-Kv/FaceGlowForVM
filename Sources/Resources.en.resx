@@ -270,4 +270,7 @@
   <data name="Sign_in" xml:space="preserve">
     <value>Sign in</value>
   </data>
+  <data name="Enter_your_password_again" xml:space="preserve">
+    <value>Enter your password again</value>
+  </data>
 </root>

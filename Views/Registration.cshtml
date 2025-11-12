@@ -109,12 +109,9 @@
             color: white;
             box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
             transition: background-color 0.3s ease, cursor 0.3s ease;
-            opacity: 0; /* ← скрыта по умолчанию */
         }
 
-            .create-btn.show {
-                opacity: 1;
-            }
+            
 
             /* Кнопка неактивна */
             .create-btn.inactive {
@@ -137,9 +134,10 @@
         .label {
             position: absolute;
             background: rgba(255, 255, 255, 0.15);
-            padding: 10px 20px;
+            padding: 8px 14px; /* Боковые отступы */
             border-radius: 10px;
             font-size: 18px;
+            width: 250px;
             backdrop-filter: blur(6px);
             opacity: 0;
             transform: translateY(-20px);
@@ -154,11 +152,21 @@
             /* Вращение  ransform: rotate(180deg);  /* переворот  Комбинации трансформаций transform: translateX(50px) rotate(45deg) scale(1.2);*/
             pointer-events: auto; /* но лейблы кликабельны  */
             z-index: 10; /* поверх всего, даже кнопки элементы — это листы бумаги, разложенные друг на друге. А вот z-index — это высота стопки.*/
+
+            display: flex;
+            flex-direction: column; /* ← текст над лейблом типо Ферст нейм */
+            align-items: flex-start; /* выравнивание текста по левому краю */
+            gap: 6px; /* расстояние между надписью и полем */
         }
 
             .label.show {
                 opacity: 1;
                 transform: translateY(0);
+            }
+
+            .label input {
+                width: 100%;
+                box-sizing: border-box;
             }
 
         /* Расположение слева */
@@ -281,7 +289,7 @@
         </div>
         <div class="label left-3" :class="{ 'show': showLabels }">
             @Resources.Age
-            <input type="number" id="Age" name="Age" placeholder="@Resources.Age" required
+            <input type="number" id="Age" name="Age" placeholder="@Resources.Enter_your_age" required
                    x-model="age"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
@@ -289,7 +297,7 @@
         <!-- Правые лейблы -->
         <div class="label right-1" :class="{ 'show': showLabels }">
             @Resources.Email
-            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" required
+            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Enter_your_email" required
                    x-model="email"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
@@ -302,19 +310,15 @@
         </div>
         <div class="label right-3" :class="{ 'show': showLabels }">
             @Resources.Repeat_password
-            <input type="Password" id="RepeatPassword" name="RepeatPassword" placeholder="@Resources.Repeat_password" required
+            <input type="Password" id="RepeatPassword" name="RepeatPassword" placeholder="@Resources.Enter_your_password_again" required
                    x-model="repeatPassword" 
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
        
         <button type="submit"
                 class="create-btn"
-                :class="[
-                 allFilled ? 'active' : 'inactive',
-                showLabels ? 'show' : '']"
-                :disabled="!allFilled"
-                x-data="{ showCreate: false }"
-                x-init="setTimeout(() => showCreate = true, 1000)">
+                :class="allFilled ? 'active' : 'inactive'"
+                :disabled="!allFilled">
             Create Profile
         </button>
         

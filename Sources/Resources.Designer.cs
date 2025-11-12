@@ -286,6 +286,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your password again.
+        /// </summary>
+        public static string Enter_your_password_again {
+            get {
+                return ResourceManager.GetString("Enter_your_password_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Exercises.
         /// </summary>
         public static string Exercises {

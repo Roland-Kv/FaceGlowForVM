@@ -175,16 +175,16 @@
     <value>Включить уведомления</value>
   </data>
   <data name="Enter_your_age" xml:space="preserve">
-    <value>Введите возраст</value>
+    <value>Введите ваш возраст</value>
   </data>
   <data name="Enter_your_email" xml:space="preserve">
-    <value>Введите почту</value>
+    <value>Введите вашу почту</value>
   </data>
   <data name="Enter_your_first_name" xml:space="preserve">
-    <value>Введите имя</value>
+    <value>Введите ваше имя</value>
   </data>
   <data name="Enter_your_last_name" xml:space="preserve">
-    <value>Введите фамилию</value>
+    <value>Введите вашу фамилию</value>
   </data>
   <data name="Exercises" xml:space="preserve">
     <value>Упражнения</value>
@@ -269,5 +269,8 @@
   </data>
   <data name="Sign_in" xml:space="preserve">
     <value>Войти</value>
+  </data>
+  <data name="Enter_your_password_again" xml:space="preserve">
+    <value>Введите пароль еще раз</value>
   </data>
 </root>
