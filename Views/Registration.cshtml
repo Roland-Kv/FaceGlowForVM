@@ -142,8 +142,13 @@
             font-size: 18px;
             backdrop-filter: blur(6px);
             opacity: 0;
+            transform: translateY(-20px);
             transition: opacity 0.8s ease transform 0.8s ease;
-           
+            /* Раньше transform был в .left-* и .right-*, и браузер на долю секунды не понимал, какую именно позицию брать. Теперь же идёт только при анимации появления, и позиция (top/left/right) известна сразу. */
+            /* А на этот момент у Alpine ещё не применён showLabels = true и у браузера нет ни одного визуально активного .label.show */
+            /* В результате: все .label на одну миллисекунду отрисовываются в дефолтной точке, то есть в центре экрана (из-за абсолютного позиционирования относительно body). */
+            /* Потом Alpine включает showLabels, через пару миллисекунд x-show активируется и браузер пересчитывает layout и переносит .label на свои top / left / right*/
+
             /*transform в CSS  Перемещение элементов transform: translateX(50px);  /* сдвиг по X  Масштабирование transform: scale(1.5);  /* увеличение в 1.5 раза * Вращение/ */
             /* Вращение  ransform: rotate(180deg);  /* переворот  Комбинации трансформаций transform: translateX(50px) rotate(45deg) scale(1.2);*/
             pointer-events: auto; /* но лейблы кликабельны  */
@@ -159,39 +164,33 @@
         .left-1 {
             top: 25%;
             left: 5%;
-            transform: translateY(-20px);
-            
+            /* transform: translateY(-20px); */
         }
 
         .left-2 {
             top: 50%;
             left: 5%;
-            transform: translateY(-20px);
         }
 
         .left-3 {
             top: 75%;
             left: 5%;
-            transform: translateY(-20px);
         }
 
         /* Расположение справа */
         .right-1 {
             top: 25%;
             right: 5%;
-            transform: translateY(-20px);
         }
 
         .right-2 {
             top: 50%;
             right: 5%;
-            transform: translateY(-20px);
         }
 
         .right-3 {
             top: 75%;
             right: 5%;
-            transform: translateY(-20px);
         }
 
     </style>
@@ -249,9 +248,13 @@
           method="post"
           action="@Url.Action("ProfileCreate", "Account")"
           x-show="showLabels"
-          x-transition>
+          x-transition
+          x-cloak @* Это гарантирует, что до активации Alpine лейблы вообще не появятся ни на мгновение, т.к. Alpine включается не мгновенно*@
+          style="position: relative; width: 100%; height: 100vh;"> @* контейнер с position: relative, чтобы лейблы сразу знали, где им стоять*@
         @* Тут был class="labels-container" из за него кнопка не была кликабельна, так как в контейнере есть pointer-events: none; он делает не кликабельным*@
+        
 
+        @* Когда страница загружается: HTML уже отрисован браузером,  но Alpine.js инициализируется асинхронно после defer, т.е. через долю секунды.*@ 
         <!-- Левые лейблы -->
         <div class="label left-1" :class="{ 'show': showLabels }">
             @Resources.First_name
