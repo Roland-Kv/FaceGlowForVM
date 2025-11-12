@@ -92,15 +92,10 @@
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5); /* Тени делают */ 
         }
-            /* !!! Этот код делает ее темнее (более насыщенный/глубокий фиолетовый) при наведении !!! */
             .center-btn:hover {
                 background-color: #7C3AED;
             }
 
-            /* .center-btn:hover {
-                transform: scale(1.05); А иначе эта кнопка будет дергаться вслед за мышкой при наведении
-            } */
-            /* transition: transform 0.3s ease; это делает движение плавным */  
 
         .create-btn {
             position: fixed;
@@ -114,7 +109,12 @@
             color: white;
             box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
             transition: background-color 0.3s ease, cursor 0.3s ease;
+            opacity: 0; /* ← скрыта по умолчанию */
         }
+
+            .create-btn.show {
+                opacity: 1;
+            }
 
             /* Кнопка неактивна */
             .create-btn.inactive {
@@ -143,7 +143,7 @@
             backdrop-filter: blur(6px);
             opacity: 0;
             transform: translateY(-20px);
-            transition: opacity 0.8s ease transform 0.8s ease;
+            transition: opacity 0.8s ease, transform 0.8s ease;
             /* Раньше transform был в .left-* и .right-*, и браузер на долю секунды не понимал, какую именно позицию брать. Теперь же идёт только при анимации появления, и позиция (top/left/right) известна сразу. */
             /* А на этот момент у Alpine ещё не применён showLabels = true и у браузера нет ни одного визуально активного .label.show */
             /* В результате: все .label на одну миллисекунду отрисовываются в дефолтной точке, то есть в центре экрана (из-за абсолютного позиционирования относительно body). */
@@ -193,6 +193,8 @@
             top: 75%;
             right: 5%;
         }
+        
+        
 
     </style>
 
@@ -236,10 +238,14 @@
     <!-- x-transition это директива, которая добавляет анимацию появления и исчезновения элемента, когда x-show меняет значение. -->
     <!-- x-data="{ visible: false }" — кнопка скрыта изначально. x-show="visible" — контролирует показ кнопки. -->
     <!-- При клике showLabels становится true. И Кнопка "Click me" исчезает (x-show="!showLabels" → x-show="false") Форма с лейблами появляется (x-show="showLabels" → x-show="true") -->
-    <!-- Лейблы всплывают потому что у них есть: opacity: 1; -->
+    <!-- Лейблы всплывают потому что у них есть: opacity: 1;  -->
     <button class="center-btn"
             type="button"
-            @@click="showLabels = true"
+            @@click="
+            $el.style.transition='opacity 0.5s ease' ;
+            $el.style.opacity='0' ;
+            setTimeout(()=>
+            showLabels = true, 600);"
             x-show="!showLabels"
             x-cloak>
         Click me
@@ -251,7 +257,6 @@
           method="post"
           action="@Url.Action("ProfileCreate", "Account")"
           x-show="showLabels"
-          x-init="setTimeout(() => showBack = true, 1000)"
           x-transition
           x-cloak 
           style="position: relative; width: 100%; height: 100vh;">
@@ -304,8 +309,12 @@
        
         <button type="submit"
                 class="create-btn"
-                :class="allFilled ? 'active' : 'inactive'"
-                :disabled="!allFilled">
+                :class="[
+                 allFilled ? 'active' : 'inactive',
+                showLabels ? 'show' : '']"
+                :disabled="!allFilled"
+                x-data="{ showCreate: false }"
+                x-init="setTimeout(() => showCreate = true, 1000)">
             Create Profile
         </button>
         
