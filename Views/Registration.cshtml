@@ -249,7 +249,7 @@
           action="@Url.Action("ProfileCreate", "Account")"
           x-show="showLabels"
           x-transition
-          x-cloak 
+          x-cloak @*x-cloak Это гарантирует, что до активации Alpine лейблы вообще не появятся ни на мгновение, т.к. Alpine включается не мгновенно*@
           style="position: relative; width: 100%; height: 100vh;">
         @*x-cloak Это гарантирует, что до активации Alpine лейблы вообще не появятся ни на мгновение, т.к. Alpine включается не мгновенно*@
         @* контейнер с position: relative, чтобы лейблы сразу знали, где им стоять*@
