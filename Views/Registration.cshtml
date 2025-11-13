@@ -42,15 +42,32 @@
             display: none !important;
         }
 
+        /* , #4b0082 */
         body {
             margin: 0;
             height: 100vh;
             background: linear-gradient(135deg, #1e1e2f, #3a2e6a);
+            background-size: 400% 400%; /* увеличиваем размер для плавности */
+            animation: gradientShift 10s ease infinite; /* плавная анимация */
             display: flex;
             justify-content: center;
             align-items: center;
             color: white;
             font-family: "Segoe UI", sans-serif;
+        }
+        /* Ключевые кадры для перелива */
+        @@keyframes gradientShift {0% {
+
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+
         }
 
         .back-btn {
