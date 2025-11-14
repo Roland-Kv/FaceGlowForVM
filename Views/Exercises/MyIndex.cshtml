@@ -159,10 +159,9 @@
         position: fixed;
         top: 50%;
         left: 50%;
-        transform: translateX(calc(-50% + 420px)); /* ← только это изменено */
-        width: 90%; /* 🔹 изменено с фиксированных 420px → адаптивно */
+        transform: translateX(calc(-50% + 420px));
+        width: 90%;
         max-width: 420px;
-        height: 93px;
         padding: 15px 10px;
         background-color: rgba(255, 255, 255, 0.9);
         border: 2px solid #8b5cf6;
@@ -174,13 +173,14 @@
         text-align: center;
         font-family: "Open Sans", sans-serif;
         opacity: 0;
-        transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
+        transition: opacity 1s ease-in;
     }
 
         .info-window.show {
             opacity: 1;
         }
      /* 🔹 медиазапрос для маленьких экранов */
+
 
     .info-text {
         color: #6d28d9;

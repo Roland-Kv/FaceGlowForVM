@@ -128,8 +128,6 @@
             transition: background-color 0.3s ease, cursor 0.3s ease;
         }
 
-            
-
             /* Кнопка неактивна */
             .create-btn.inactive {
                 background-color: gray;
@@ -186,6 +184,19 @@
                 box-sizing: border-box; /* С border-box он вписывается идеально ровно в рамку .label */
             }
 
+            .label.infull {
+                border: 2px solid #FF0000;
+            }
+
+            .label.middlefull {
+                border: 2px solid #FF8C00;
+            }
+
+            .label.full {
+                border: 2px solid #008000;
+            }
+
+
         /* Расположение слева */
         .left-1 {
             top: 25%;
@@ -218,8 +229,39 @@
             top: 75%;
             right: 5%;
         }
-        
-        
+
+        .info-window {
+            position: fixed;
+            top: 10%; /* выше лейбла на ~10% экрана */
+            right: 500px; /* сдвигаем влево от лейбла: ширина лейбла 250px + небольшой отступ */
+            width: 250px; /* совпадает с шириной лейбла */
+            padding: 12px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+            .info-window.show {
+                opacity: 1;
+            }
+
+
+        .info-text {
+            color: #6d28d9;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            text-align: center;
+        }
 
     </style>
 
@@ -234,9 +276,10 @@
 @* @@click → Razor превращает это просто в @click в итоговом HTML, и Alpine.js спокойно работает. *@
 @* x-data объявляет реактивные данные для элемента и его потомков  это основная директива Alpine.js, которая создает реактивное состояние (данные) для компонента.*@
 @* get allFilled() - автоматически пересчитывается при изменении любых полей*@
-
+@* isPasswordRed()  красная рамка=пароль не оранжевый и не зеленый *@
 <body x-data="{
     showLabels: false,
+    windowshow: false,  
     firstName: '',
     lastName: '',
     email: '',
@@ -245,6 +288,12 @@
     age: '',
     get allFilled() {
         return this.firstName && this.lastName && this.email && this.password && this.repeatPassword && this.age;
+    },
+      get anyRed() {
+      const isRed=(val) =>
+      !val || val.length === 0;
+      const passwordRed = !(this.password.length >= 6 && this.password.length <=12 && /\d/.test(this.password));
+      return isRed(this.firstName) || isRed(this.lastName) || isRed(this.age) || isRed(this.email) || passwordRed;
     }}">
 
     <!-- Кнопка Back -->
@@ -254,10 +303,16 @@
                 x-data="{ showBack: false }"
                 x-init="setTimeout(() => showBack = true, 1000)"
                 :class="{ 'show': showBack }">
-            ← Back
+            Back
         </button>
     </form>
 
+    <!-- Инфо-окно, которое реагирует на windowshow -->
+    <div class="info-window" :class="{ 'show': windowshow }">
+        <div class="info-text">
+            Пароль должен содержать от 6 до 12 символов, в нем должны быть цифры, и желательно одна заглавная буква
+        </div>
+    </div>
 
     <!-- Кнопка Click me -->
     <!-- x-transition это директива, которая добавляет анимацию появления и исчезновения элемента, когда x-show меняет значение. -->
@@ -292,50 +347,72 @@
 
         @* Когда страница загружается: HTML уже отрисован браузером,  но Alpine.js инициализируется асинхронно после defer, т.е. через долю секунды.*@ 
         <!-- Левые лейблы -->
-        <div class="label left-1" :class="{ 'show': showLabels }">
+        <div class="label left-1" :class="{ 'show': showLabels, 'full': firstName?.length > 0,'infull': firstName?.length === 0 }">
+            @* класс можно менять динамически через Alpine по тому, пустой лейбл или нет. добавлять это надо на сам .label.  Каждому добавляем в класс по условию пуст или нет *@
             @Resources.First_name
             <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required
                    x-model="firstName" @* Это чтоб альпина видела что ты ввел что то в лейбл, и введя все, она делает кнопку фиолетовой из серой*@
+                   maxlength="30"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-        <div class="label left-2" :class="{ 'show': showLabels }">
+
+        <div class="label left-2" :class="{ 'show': showLabels, 'full': lastName?.length > 0,'infull': lastName?.length === 0}">
             @Resources.Last_name
             <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required
                    x-model="lastName"
+                   maxlength="30"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-        <div class="label left-3" :class="{ 'show': showLabels }">
+
+        <div class="label left-3" :class="{ 'show': showLabels, 'full': age?.length > 0,'infull': age?.length === 0 }">
             @Resources.Age
             <input type="number" id="Age" name="Age" placeholder="@Resources.Enter_your_age" required
                    x-model="age"
+                   maxlength="3"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
         <!-- Правые лейблы -->
-        <div class="label right-1" :class="{ 'show': showLabels }">
-            @Resources.Email
-            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Enter_your_email" required
-                   x-model="email"
-                   style="background: transparent; border: none; color: white; outline: none;">
-        </div>
 
-        <div class="label right-2" :class="{ 'show': showLabels }">
+        <div class="label right-1" :class="{
+             'show' : showLabels,
+             'infull': !(password.length >= 6 && password.length <= 12 && /\d/.test(password)),
+             'middlefull' : password.length >= 6 && password.length <= 12 && /\d/.test(password) && !/[\p{Lu}]/u.test(password),
+             'full': password.length >= 6 && password.length <= 12 && /\d/.test(password) && /[\p{Lu}]/u.test(password) }">
+            @* меняешь /[A-Z]/ → /[\p{Lu}]/u, чтобы проверялись все заглавные буквы, включая кириллицу а то до этого только латиницу он проверял. Вот тебе Баг репорт*@
             @Resources.Password
             <input type="Password" id="Password" name="Password" placeholder="@Resources.Create_a_password" required
                    x-model="password"
+                   x-on:input="if (showLabels) windowshow = password.length > 0" @*Включаем окно при вводе пароля*@
+                   maxlength="12"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
-        <div class="label right-3" :class="{ 'show': showLabels }">
+
+        <div class="label right-2" <div class="label right-2" :class="{
+              'show': showLabels,
+              'infull': repeatPassword.length < 6 || repeatPassword.length > 12 || !/\d/.test(repeatPassword) || repeatPassword !== password,
+              'middlefull': repeatPassword.length >= 6 && repeatPassword.length <= 12 && /\d/.test(repeatPassword) && !/[\p{Lu}]/u.test(repeatPassword) && repeatPassword === password,
+              'full': repeatPassword.length >= 6 && repeatPassword.length <= 12 && /\d/.test(repeatPassword) && /[\p{Lu}]/u.test(repeatPassword) && repeatPassword === password}">
             @Resources.Repeat_password
             <input type="Password" id="RepeatPassword" name="RepeatPassword" placeholder="@Resources.Enter_your_password_again" required
                    x-model="repeatPassword" 
+                   maxlength="12"
+                   style="background: transparent; border: none; color: white; outline: none;">
+        </div>
+
+        <div class="label right-3" :class="{ 'show': showLabels, 'full': email?.length > 0,'infull': email?.length === 0 }">
+            @Resources.Email
+            <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Enter_your_email" required
+                   x-model="email"
+                   maxlength="40"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
        
+        @* Чтоб кнопка была не и сера и доступна при !allFilled || anyRed.А то уберешь что то одно, то она будет сера и доступна или недоступна но не сера *@
         <button type="submit"
                 class="create-btn"
-                :class="allFilled ? 'active' : 'inactive'"
-                :disabled="!allFilled">
+                :class="(!allFilled || anyRed) ? 'inactive' : 'active'"
+                :disabled="!allFilled || anyRed">
             Create Profile
         </button>
         
