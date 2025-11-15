@@ -84,8 +84,6 @@
             opacity: 0; /* скрыта по умолчанию */
             transition: opacity 0.7s ease; /* плавное появление */
         }
-
-
             .back-btn.show {
                 opacity: 1; /* появляется плавно */
             }
@@ -388,7 +386,7 @@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
-        <div class="label right-2" <div class="label right-2" :class="{
+        <div class="label right-2" :class="{
               'show': showLabels,
               'infull': repeatPassword.length < 6 || repeatPassword.length > 12 || !/\d/.test(repeatPassword) || repeatPassword !== password,
               'middlefull': repeatPassword.length >= 6 && repeatPassword.length <= 12 && /\d/.test(repeatPassword) && !/[\p{Lu}]/u.test(repeatPassword) && repeatPassword === password,
