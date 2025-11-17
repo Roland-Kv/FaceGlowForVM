@@ -44,7 +44,7 @@ namespace FaceApp2.Controllers
         // так как Принцип единственной ответственности (SRP). 
         // Регистрация
         [HttpPost]
-        public async Task<IActionResult> ProfileCreate(string FirstName, string LastName, string UserEmail, string Password, string RepeatPassword, int Age)   // вызываем ProfileCreateServices из сервиса AccountService
+        public async Task<IActionResult> ProfileCreate(string FirstName, string LastName, string UserEmail, string Password, string RepeatPassword, string Age)   // вызываем ProfileCreateServices из сервиса AccountService
         {
             try
             {
@@ -68,7 +68,23 @@ namespace FaceApp2.Controllers
                 client.Email = UserEmail;
                 client.Password = Password;
                 client.RepeatPassword = RepeatPassword;
-                client.Age = Age;
+
+                if (!int.TryParse(Age, out int ageNumber))
+                {
+                    Console.WriteLine($"Исключение в методе ProfileCreate: Не верный тип данных");
+                    _logger.LogError($"Исключение в методе ProfileCreate: Не верный тип данных");
+                    return View("~/Views/Registration.cshtml");
+                }
+
+                if (ageNumber < 10 || ageNumber > 99)
+                {
+                    Console.WriteLine($"Исключение в методе ProfileCreate: Не верный диапазон данных");
+                    _logger.LogError($"Исключение в методе ProfileCreate: Не верный диапазон данных");
+                    return View("~/Views/Registration.cshtml");
+                }
+                client.Age = ageNumber;
+
+                
 
                 bool isStrongOr = await _accountService.IsPasswordStrongOrNot(client.Password); // проверяем сильный ли пароль(наш метод)
                 if (isStrongOr == false)
@@ -487,6 +503,18 @@ namespace FaceApp2.Controllers
                 Console.WriteLine($"Email получен по guidId. Метод GetCode");
                 _logger.LogInformation($"Email получен по guidId. Метод GetCode");
             }
+            if (!ClientId.HasValue && string.IsNullOrEmpty(userEmail))
+            {
+                TempData["ErrorMessage"] = "E-mail не может быть пустым";
+                return View("~/Views/GetCode.cshtml");
+            }
+
+            bool exists = await _accountService.ExistMailOrNotAsync(userEmail);
+            if (!exists)
+            {
+                TempData["ErrorMessage"] = "Такой e-mail не найден";
+                return View("~/Views/GetCode.cshtml");
+            }
 
 
             string code = await _sendCodeOnMale.GenerateAndCacheCode(userEmail); // Генерируем и кэшируем код по ключу login. Юзаем наш сервис
@@ -576,8 +604,16 @@ namespace FaceApp2.Controllers
 
         // Сброс пароля
         [HttpPost]
-        public async Task<IActionResult> ResetOldAndCreateNewPassword(string userEmail, string newPassword)
+        public async Task<IActionResult> ResetOldAndCreateNewPassword(string userEmail, string newPassword, string newPasswordRepeat)
         {
+            if (newPassword != newPasswordRepeat)
+            {
+                Console.WriteLine("Пароли не совпадают. Метод ResetOldAndCreateNewPassword");
+                _logger.LogError("Пароли не совпадают. Метод ResetOldAndCreateNewPassword");
+                var referer = Request.Headers["Referer"].ToString();
+                return Redirect(referer);
+            }
+
             bool passwordIsStrong = await _accountService.IsPasswordStrongOrNot(newPassword);
 
             if (passwordIsStrong == false)

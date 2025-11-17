@@ -286,6 +286,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your password.
+        /// </summary>
+        public static string Enter_your_password {
+            get {
+                return ResourceManager.GetString("Enter_your_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Enter your password again.
         /// </summary>
         public static string Enter_your_password_again {
@@ -322,6 +331,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на For example: 123456.
+        /// </summary>
+        public static string For_example_123456 {
+            get {
+                return ResourceManager.GetString("For_example_123456", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Forgot Password.
         /// </summary>
         public static string Forgot_password {
@@ -345,6 +363,24 @@ namespace FaceApp2.Sources {
         public static string I_forgot_my_password {
             get {
                 return ResourceManager.GetString("I_forgot_my_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Incorrect login.
+        /// </summary>
+        public static string Incorrect_login {
+            get {
+                return ResourceManager.GetString("Incorrect_login", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Incorrect login or password.
+        /// </summary>
+        public static string Incorrect_login_or_password {
+            get {
+                return ResourceManager.GetString("Incorrect_login_or_password", resourceCulture);
             }
         }
         
@@ -453,6 +489,24 @@ namespace FaceApp2.Sources {
         public static string Repeat_password {
             get {
                 return ResourceManager.GetString("Repeat_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Reset password.
+        /// </summary>
+        public static string Reset_password {
+            get {
+                return ResourceManager.GetString("Reset_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Send code.
+        /// </summary>
+        public static string Send_code {
+            get {
+                return ResourceManager.GetString("Send_code", resourceCulture);
             }
         }
         

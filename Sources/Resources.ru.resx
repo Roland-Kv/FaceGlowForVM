@@ -273,4 +273,22 @@
   <data name="Enter_your_password_again" xml:space="preserve">
     <value>Введите пароль еще раз</value>
   </data>
+  <data name="Incorrect_login_or_password" xml:space="preserve">
+    <value>Не правильный логин или пароль</value>
+  </data>
+  <data name="Reset_password" xml:space="preserve">
+    <value>Сбросить пароль</value>
+  </data>
+  <data name="Enter_your_password" xml:space="preserve">
+    <value>Введите ваш пароль</value>
+  </data>
+  <data name="Send_code" xml:space="preserve">
+    <value>Отправить код</value>
+  </data>
+  <data name="For_example_123456" xml:space="preserve">
+    <value>Например: 123456</value>
+  </data>
+  <data name="Incorrect_login" xml:space="preserve">
+    <value>Не правильный логин </value>
+  </data>
 </root>

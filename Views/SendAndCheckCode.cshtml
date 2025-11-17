@@ -2,7 +2,7 @@
 
 @model string
 
-<form method="post" action="@Url.Action("SendAndCheckCode", "Account")">
+@* <form method="post" action="@Url.Action("SendAndCheckCode", "Account")">
     <input type="hidden" name="userEmail" value="@Model" />
 
     <label for="userInputCode">Введите код из письма:</label>
@@ -10,7 +10,128 @@
 
     <button type="submit">Отправить код</button>
 </form>
-
+ *@
 @*value нём уже есть готовое значение *@
 @*placeholder просто подсказка, что сюда нужно ввести. У него нет готового значения (value пуст)*@
 @*<label> — это подпись к полю ввода. *@
+
+<head>
+    <style>
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* , #4b0082 */
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #b79bff;
+            background-size: 400% 400%; /* увеличиваем размер для плавности */
+            animation: gradientShift 10s ease infinite; /* плавная анимация */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .window {
+            position: fixed; /* position: fixed Приклеивает их к экрану, а не к окну. */
+            top: 50%; /* выше лейбла на ~10% экрана */
+            left: 50%; /* центр экрана по горизонтали */
+            transform: translate(-50%, -50%); /* смещаем элемент ровно на свою половину */
+            width: 450px; /* ширина */
+            height: 350px; /* высота по вертикали */
+            padding: 12px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px; /* отступ вертикальный между внутренними элементами внутри окна*/
+        }
+
+
+        .label {
+            position: relative; /* или можно вообще без position */
+            background: #BBBBBB;
+            padding: 8px 14px; /* Боковые отступы */
+            border-radius: 10px;
+            border: 1px solid #BBBBBB;
+            font-size: 18px;
+            width: 250px;
+            backdrop-filter: blur(6px);
+            opacity: 1;
+            /* удалили  transform: translateY(-20px) и transform 0.8s ease ниже*/
+            transition: opacity 0.8s ease;
+            pointer-events: auto; /* но лейблы кликабельны  */
+            z-index: 10; /* поверх всего, даже кнопки элементы — это листы бумаги, разложенные друг на друге. А вот z-index — это высота стопки.*/
+
+            display: flex;
+            flex-direction: column; /* ← текст над лейблом типо Ферст нейм */
+            align-items: flex-start; /* выравнивание текста по левому краю */
+            gap: 6px; /* расстояние между надписью и полем, то есть внутренними элементами */
+            margin-bottom: 25px; /* Это строка добавляет отступ между экземплярами.  */
+        }
+
+            .label input {
+                background: transparent;
+                border: none;
+                outline: none;
+                color: #A9A9A9;
+                font-size: 16px;
+                width: 100%;
+            }
+
+
+        .getCode-btn {
+            position: relative;
+            padding: 10px 20px;
+            font-size: 16px;
+            width: 200px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 1; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .getCode-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+    </style>
+</head>
+
+<body>
+    <div>
+        <div class="window">
+            <h1>@Resources.Reset_password</h1>
+
+            <form method="post" action="@Url.Action("SendAndCheckCode", "Account")">
+                <div class="label">
+                    @Resources.Email
+
+                    <input type="hidden" name="userEmail" value="@Model" />
+                    <input type="text" id="userInputCode" name="userInputCode" placeholder="@Resources.For_example_123456" x-model="userInputCode" maxlength="40"
+                           style="background: transparent; border: none; color: black; outline: none;" />
+                </div>
+
+                <button class="getCode-btn" type="submit">@Resources.Send_code</button>
+            </form>
+
+        </div>
+    </div>
+</body>

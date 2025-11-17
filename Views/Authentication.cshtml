@@ -45,8 +45,22 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px; /* отступ вертикальный между внутренними элементами внутри окна*/
+            gap: 20px; /* отступ вертикальный между внутренними элементами - внутри окна*/
         }
+
+        .error-message {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            color: red;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+           /*  .error-message[x-cloak="false"] {
+                opacity: 1;
+            } */
 
 
         .label {
@@ -72,6 +86,10 @@
             margin-bottom: 20px; /* Это строка добавляет отступ между экземплярами.  */
         }
 
+        .margin-label {
+            margin-bottom: 50px; /* больше, чем у обычных лейблов, если вдруг понадобится, просто в класс к лейблу засунь, чтоб было label margin-label */
+        }
+
         .label input {
             background: transparent;
             border: none;
@@ -80,15 +98,6 @@
             font-size: 16px;
             width: 100%;
         }
-
-            .label.infull {
-                border: 2px solid #FF0000;
-            }
-
-            .label.full {
-                border: 2px solid #008000;
-            }
-
 
         .login-btn {
             position: relative; 
@@ -128,7 +137,6 @@
                 transform: translateY(-3px); /* чуть поднимается при наведении */
             }
 
-
     </style>
 </head>
 
@@ -136,17 +144,26 @@
     <div>
         <div class="window">
             <h1>@Resources.Sign_in</h1>
+
+            @* Alpine.js не нужен для этого, но понадобится если хочу сделать анимирование. можно добавить x-show и x-transition *@
+            @* Но где ты видел плавное появление сообщений об ошибке? *@
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="error-message" >
+                    @Resources.Incorrect_login_or_password
+                </div>
+            }
             
             <form method="post" action="@Url.Action("Authentication", "Account")">
                 <div class="label">
                     @Resources.Email
-                    <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Email" x-model="UserEmail" maxlength="40"
-                           style="background: transparent; border: none; color: white; outline: none;" />
+                    <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Enter_your_email" x-model="UserEmail" maxlength="40"
+                           style="background: transparent; border: none; color: black; outline: none;" />
                 </div>
                 <div class="label">
                     @Resources.Password
-                    <input type="Password" id="Password" name="Password" placeholder="@Resources.Password"
-                           style="background: transparent; border: none; color: white; outline: none;" />
+                    <input type="Password" id="Password" name="Password" placeholder="@Resources.Enter_your_password"
+                           style="background: transparent; border: none; color: black; outline: none;" />
                 </div>
 
                 <button class="login-btn" type="submit">@Resources.login</button>

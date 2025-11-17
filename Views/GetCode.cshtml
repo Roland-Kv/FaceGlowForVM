@@ -1,12 +1,141 @@
 ﻿@using FaceApp2.Sources
 
-<h1>Установить новый пароль</h1>
+<head>
+    <style>
 
-<!-- Основная форма -->
-<form method="post" action="@Url.Action("GetCode", "Account")">
-    <input type="text" name="userEmail" placeholder="Логин">
-    <button type="submit">Получить код</button>
-</form>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* , #4b0082 */
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #b79bff;
+            background-size: 400% 400%; /* увеличиваем размер для плавности */
+            animation: gradientShift 10s ease infinite; /* плавная анимация */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .window {
+            position: fixed; /* position: fixed Приклеивает их к экрану, а не к окну. */
+            top: 50%; /* выше лейбла на ~10% экрана */
+            left: 50%; /* центр экрана по горизонтали */
+            transform: translate(-50%, -50%); /* смещаем элемент ровно на свою половину */
+            width: 450px; /* ширина */
+            height: 350px; /* высота по вертикали */
+            padding: 12px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px; /* отступ вертикальный между внутренними элементами внутри окна*/
+        }
+
+        .error-message {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            color: red;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .label {
+            position: relative; /* или можно вообще без position */
+            background: #BBBBBB;
+            padding: 8px 14px; /* Боковые отступы */
+            border-radius: 10px;
+            border: 1px solid #BBBBBB;
+            font-size: 18px;
+            width: 250px;
+            backdrop-filter: blur(6px);
+            opacity: 1;
+            /* удалили  transform: translateY(-20px) и transform 0.8s ease ниже*/
+            transition: opacity 0.8s ease;
+            pointer-events: auto; /* но лейблы кликабельны  */
+            z-index: 10; /* поверх всего, даже кнопки элементы — это листы бумаги, разложенные друг на друге. А вот z-index — это высота стопки.*/
+
+            display: flex;
+            flex-direction: column; /* ← текст над лейблом типо Ферст нейм */
+            align-items: flex-start; /* выравнивание текста по левому краю */
+            gap: 6px; /* расстояние между надписью и полем, то есть внутренними элементами */
+            margin-bottom: 25px; /* Это строка добавляет отступ между экземплярами.  */
+        }
+
+            .label input {
+                background: transparent;
+                border: none;
+                outline: none;
+                color: #A9A9A9;
+                font-size: 16px;
+                width: 100%;
+            }
+
+
+        .getCode-btn {
+            position: relative;
+            padding: 10px 20px;
+            font-size: 16px;
+            width: 200px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 1; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .getCode-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+
+    </style>
+</head>
+
+<body>
+    <div>
+        <div class="window">
+            <h1>@Resources.Reset_password</h1>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="error-message">
+                    @Resources.Incorrect_login
+                </div>
+            }
+
+            <form method="post" action="@Url.Action("GetCode", "Account")">
+                <div class="label">
+                    @Resources.Email
+                    <input type="text" id="UserEmail" name="UserEmail" placeholder="@Resources.Enter_your_email" x-model="UserEmail" maxlength="40"
+                           style="background: transparent; border: none; color: black; outline: none;" />
+                </div>
+
+                <button class="getCode-btn" type="submit">@Resources.Get_code</button>
+            </form>
+
+        </div>
+    </div>
+</body>
+
 
 <!-- Форма для кода (изначально скрыта) -->
 @*<div id="codeForm" style="display: none; margin-top: 20px;">

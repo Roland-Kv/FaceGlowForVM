@@ -381,6 +381,7 @@ namespace FaceApp2.services
             {
                 _logger.LogError("Error: Login is not specified!");
                 throw new ArgumentException("Login cannot be null or empty.");
+                // Если clientLogin пустой – выбрасывается ArgumentException. Это логично: метод не может работать без логина.
             }
 
             try
@@ -398,6 +399,9 @@ namespace FaceApp2.services
                         {
                             _logger.LogWarning($"User {clientLogin} not found");
                             throw new InvalidOperationException("User not found.");
+                            // Если DELETE не затронул ни одной строки – сейчас кидается InvalidOperationException. Цель: чтобы контроллер узнал, что такой пользователь не найден.
+                            // Если твоя бизнес-логика должна информировать вызывающий код, что пользователь не найден, то да, выбрасывать исключение здесь имеет смысл.
+                            // Если же ты хочешь, чтобы метод просто возвращал true/false, без исключений, чтобы контроллер решал, что делать, то выбрасывать исключение не нужно.
                         }
                     }
                 }
@@ -408,6 +412,40 @@ namespace FaceApp2.services
 
                 _logger.LogError(ex, $"An error occurred while deleting user: {clientLogin}.");
                 throw; // Перебрасываем исключение наверх, чтобы контроллер мог его обработать в блоке трай кэтч
+            }
+        }
+
+        public async Task<bool> ExistMailOrNotAsync(string clientLogin)
+        {
+            if (string.IsNullOrEmpty(clientLogin))
+            {
+                _logger.LogError("Error: Login is not specified!");
+                throw new ArgumentException("Login cannot be null or empty.");
+            }
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    // Проверяем, есть ли такой логин
+                    string query = "SELECT 1 FROM dataofclients WHERE login = @login LIMIT 1";
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@login", clientLogin);
+
+                        var result = await command.ExecuteScalarAsync(); // вернёт 1, если есть, или null
+                        return result != null; // true, если найден, false — если нет
+                        // Для проверки, есть ли e-mail в базе, исключения выбрасывать не нужно.
+                        // Обычная ситуация: пользователь мог ввести несуществующий e-mail — это не ошибка программы, а ожидаемое условие, которое нужно просто обработать.
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"An error occurred while checking user: {clientLogin}.");
+                throw;
             }
         }
 

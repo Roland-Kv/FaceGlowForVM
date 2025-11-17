@@ -273,4 +273,22 @@
   <data name="Enter_your_password_again" xml:space="preserve">
     <value>Enter your password again</value>
   </data>
+  <data name="Incorrect_login_or_password" xml:space="preserve">
+    <value>Incorrect login or password </value>
+  </data>
+  <data name="Reset_password" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Enter_your_password" xml:space="preserve">
+    <value>Enter your password</value>
+  </data>
+  <data name="Send_code" xml:space="preserve">
+    <value>Send code</value>
+  </data>
+  <data name="For_example_123456" xml:space="preserve">
+    <value>For example: 123456</value>
+  </data>
+  <data name="Incorrect_login" xml:space="preserve">
+    <value>Incorrect login </value>
+  </data>
 </root>

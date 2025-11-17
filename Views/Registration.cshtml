@@ -345,7 +345,10 @@
 
         @* Когда страница загружается: HTML уже отрисован браузером,  но Alpine.js инициализируется асинхронно после defer, т.е. через долю секунды.*@ 
         <!-- Левые лейблы -->
-        <div class="label left-1" :class="{ 'show': showLabels, 'full': firstName?.length > 0,'infull': firstName?.length === 0 }">
+        @* Валидация НЕ должна запрещать смешанный регистр нет ни одного стандарта, который требует это Где то вообще заглавных нет, это не противоречит ux.*@ 
+        <div class="label left-1" :class="{ 'show': showLabels,
+            'full' : firstName.length> 0 && /^[\p{L}]+$/u.test(firstName),
+            'infull': firstName.length === 0 || !/^[\p{L}]+$/u.test(firstName) }">
             @* класс можно менять динамически через Alpine по тому, пустой лейбл или нет. добавлять это надо на сам .label.  Каждому добавляем в класс по условию пуст или нет *@
             @Resources.First_name
             <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required
@@ -354,7 +357,9 @@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
-        <div class="label left-2" :class="{ 'show': showLabels, 'full': lastName?.length > 0,'infull': lastName?.length === 0}">
+        <div class="label left-2" :class="{ 'show': showLabels, 
+            'full': lastName.length > 0 && /^[\p{L}]+$/u.test(lastName),
+            'infull': lastName.length === 0 || !/^[\p{L}]+$/u.test(lastName)}">
             @Resources.Last_name
             <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required
                    x-model="lastName"
@@ -362,11 +367,13 @@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
-        <div class="label left-3" :class="{ 'show': showLabels, 'full': age?.length > 0,'infull': age?.length === 0 }">
+        <div class="label left-3" :class="{ 'show': showLabels, 
+            'full' : age !== '' && !isNaN(age) && Number(age) >= 10 && Number(age) <= 99,
+            'infull': age === '' || isNaN(age) || Number(age) < 10 || Number(age) > 99 }">
             @Resources.Age
-            <input type="number" id="Age" name="Age" placeholder="@Resources.Enter_your_age" required
+            <input type="text" id="Age" name="Age" placeholder="@Resources.Enter_your_age" required
                    x-model="age"
-                   maxlength="3"
+                   maxlength="2"
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
 
@@ -411,7 +418,7 @@
                 class="create-btn"
                 :class="(!allFilled || anyRed) ? 'inactive' : 'active'"
                 :disabled="!allFilled || anyRed">
-            Create Profile
+            @Resources.Create_an_account
         </button>
         
     </form>
