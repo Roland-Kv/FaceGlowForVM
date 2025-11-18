@@ -580,6 +580,8 @@ namespace FaceApp2.Controllers
                 Console.WriteLine("Код НЕ валидный. Метод SendAndCheckCode");
                 _logger.LogError("Код НЕ валидный. Метод SendAndCheckCode");
 
+                TempData["ErrorMessage"] = "Код НЕ валидный";
+
                 var referer = Request.Headers["Referer"].ToString();
                 return Redirect(referer);
             }

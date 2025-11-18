@@ -60,6 +60,15 @@
             gap: 20px; /* отступ вертикальный между внутренними элементами внутри окна*/
         }
 
+        .error-message {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            color: red;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
 
         .label {
             position: relative; /* или можно вообще без position */
@@ -119,6 +128,13 @@
     <div>
         <div class="window">
             <h1>@Resources.Reset_password</h1>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="error-message">
+                    @Resources.Incorrect_code
+                </div>
+            }
 
             <form method="post" action="@Url.Action("SendAndCheckCode", "Account")">
                 <div class="label">

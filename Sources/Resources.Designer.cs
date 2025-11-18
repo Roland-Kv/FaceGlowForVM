@@ -367,6 +367,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Incorrect code.
+        /// </summary>
+        public static string Incorrect_code {
+            get {
+                return ResourceManager.GetString("Incorrect_code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Incorrect login.
         /// </summary>
         public static string Incorrect_login {

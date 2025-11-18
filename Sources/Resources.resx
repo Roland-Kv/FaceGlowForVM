@@ -291,4 +291,7 @@
   <data name="Incorrect_login" xml:space="preserve">
     <value>Incorrect login</value>
   </data>
+  <data name="Incorrect_code" xml:space="preserve">
+    <value>Incorrect code</value>
+  </data>
 </root>
