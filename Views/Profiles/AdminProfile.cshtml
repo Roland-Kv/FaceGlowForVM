@@ -6,6 +6,9 @@
 
 
 <head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
     <style>
         body {
             margin: 0;
@@ -23,11 +26,12 @@
             color: white;
         }
 
+
         .Logout-btn {
             position: fixed;
             top: 20px;
             left: 20px;
-            padding: 10px 20px;
+            padding: 15px 30px;
             font-size: 16px;
             background-color: #8B5CF6;
             color: white;
@@ -59,6 +63,17 @@
         <button type="submit">@Resources.Exercises </button>
     </form>
 </div>
+
+<div>
+    <form method="post" action="@Url.Action("OnSettings", "Home")">
+        @{
+            var userPreferencesJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserPreferences); // Сериализация объекта UserPreferences в JSON
+        }
+        <input type="hidden" name="userPreferencesData" value="@userPreferencesJson" />
+        <button type="submit">@Resources.Settings </button>
+    </form>
+</div>
+
 
 <div>
     <form method="post" action="@Url.Action("OnSettings", "Home")">

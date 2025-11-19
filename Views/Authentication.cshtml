@@ -3,6 +3,8 @@
 @*ТЫ ПРОВЕРЬ, ВЕЗДЕ ЛИ, ГДЕ ЕСТЬ ВЫЗОВ МЕТОДОВ КОНТРОЛЛЕРА, КОГДА ЖМЕШЬ НА КНОПКУ, ВЫЗЫВАЮЩУЮ МЕТОД, ТО В РАЗОР КОДЕ СООТВЕТСТВУЮЩИЙ HTTP МЕТОД *@
 
 <head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
     <style>
 
         [x-cloak] {
@@ -101,7 +103,7 @@
 
         .login-btn {
             position: relative; 
-            padding: 10px 20px;
+            padding: 15px 30px;
             font-size: 16px;
             width: 200px;
             background-color: #8B5CF6;
@@ -118,6 +120,7 @@
                 transform: translateY(-3px); /* чуть поднимается при наведении */
             }
 
+        
         .forgot-password-btn {
             position: relative;
             padding: 10px 20px;

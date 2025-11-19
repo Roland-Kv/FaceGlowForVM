@@ -2,6 +2,9 @@
 @using FaceApp2.Sources
 
 <head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
     <style>
 
         .window {
@@ -50,13 +53,14 @@
 
         .exercise-btn {
             position: fixed; 
+            top: 20px;
             right: 20px;
             background-color: #8B5CF6;
             color: white;
-            font-size: 18px;
+            font-size: 16px;
             padding: 15px 30px;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
             transition: transform 0.2s ease, filter 0.2s ease;
         }
@@ -65,6 +69,44 @@
                 background-color: #7C3AED;
                 transform: translateY(-3px);
             }
+
+        /* Контейнер по центру экрана */
+        .videoContainer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* центрирование по вертикали и горизонтали */
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* центрирование по горизонтали */
+            justify-content: center; /* центрирование по вертикали внутри контейнера */
+            align-items: center;
+            gap: 20px; /* расстояние между заголовком, видео и кнопками */
+            text-align: center; /* центрирование текста */
+            width: 100%; /* чтобы контейнер занимал всю ширину */
+        }
+
+        /* Для заголовков добавьте, чтоб по центру были*/
+        #videoContainer h3,
+        #videoContainer p {
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Видео */
+        .video-wrapper video {
+            width: 640px;
+            height: 360px;
+            background-color: black;
+            display: block;
+        }
+
+        /* Кнопки */
+        .buttons-wrapper {
+            display: flex;
+            gap: 15px; /* расстояние между кнопками */
+            margin-top: 15px; /* отступ от видео */
+        }
 
         .move-btn {
             background-color: #008000;
@@ -81,6 +123,7 @@
                 filter: brightness(130%);
                 transform: translateY(-3px);
             }
+
     </style>
 </head>
 
@@ -114,15 +157,15 @@
         @Resources.The_exercises_will_start_in: <span x-text="countdown"></span> сек...
     </div>
 
-    <div id="videoContainer" x-show="showVideoPlayer && currentExercise"> 
-      
-        @*  *@
+    <div class="videoContainer" x-show="showVideoPlayer && currentExercise">
+
+
         @* Показываем, только если есть текущее упражнение *@ 
         <h3>@Resources.Current_exercise: <span x-text="currentExercise.name"></span></h3>
         <p>@Resources.Duration: <span x-text="currentExercise.durationseconds"></span> секунд</p>
 
-        <div style="width: 640px; height: 360px; margin: 0 auto; background-color: black;">
-            <video id="exerciseVideo" width="100%" height="100%" controls>
+        <div class ="video-wrapper">
+            <video id="exerciseVideo" controls>
                 <source x-bind:src="currentExercise.videoURL" type="video/mp4">
                 @*В вашей модели C# свойство называется VideoURL. •	В JSON, который приходит в Alpine.js, оно тоже называется videoURL. 
                 Но в разметке вы использовали currentExercise.videoUrl, а такого свойства не было — поэтому Alpine.js не мог найти
@@ -134,7 +177,7 @@
         @* <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;"> *@
        
 
-        <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+        <div class="buttons-wrapper">
             @*а раньше было так, но тип это более скудная верстка <div style="text-align: center; margin-top: 20px;"> *@
 
             <button x-show="currentExerciseIndex < exercises.length - 1"

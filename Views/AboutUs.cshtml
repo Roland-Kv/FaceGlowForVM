@@ -7,114 +7,116 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Opium&display=swap" rel="stylesheet">
 
-</head>
-
-<style>
-    body {
-        margin: 0;
-        background-image: url("../images/background4.jpg");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        font-family: "Segoe UI", sans-serif;
-        overflow-x: hidden;
-    }
-
-    .back-btn {
-        position: fixed;
-        top: 20px;
-        left: 20px;
-        padding: 10px 20px;
-        font-size: 16px;
-        background-color: #8B5CF6;
-        color: white;
-        border: none;
-        border-radius: 12px; /* скругленные края */
-        cursor: pointer;
-        opacity: 0; /* скрыта по умолчанию */
-        transition: opacity 0.7s ease; /* плавное появление */
-    }
-
-        .back-btn.show {
-            opacity: 1; /* появляется плавно */
+    <style>
+        body {
+            margin: 0;
+            background-image: url("../images/background4.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Segoe UI", sans-serif;
+            overflow-x: hidden;
         }
 
-        .back-btn:hover {
-            background-color: #7C3AED;
-            transform: translateY(-3px); /* чуть поднимается при наведении */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
         }
 
-
-    .presentation-window {
-        position: fixed;
-        top: 20%;
-        left: 45%;
-        transform: translateX(calc(-50% - 420px));
-        width: 90%;
-        max-width: 420px;
-        height: 280px;
-        padding: 15px 10px;
-        background-color: rgba(255, 255, 255, 0.9);
-        border: 2px solid #8b5cf6;
-        border-radius: 24px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        color: #6d28d9;
-        font-size: 21px;
-        font-weight: 600;
-        text-align: center;
-        font-family: "Open Sans", sans-serif; /* Плавное изменение прозрачности за 1 секунду */
-        opacity: 0;
-        transition: opacity 1s ease-in;
-        /* 🔹 УБРАЛ отсюда overflow-y: auto - теперь скролл не на основном окне */
-        /* 🔹 ДОБАВИЛ flex-контейнер для правильного расположения дочерних элементов */
-        display: flex; /* Чтобы текст правильно растягивался на всю высоту окна */
-        flex-direction: column; /* Чтобы .window-text занял всю доступную высоту и скролл работал правильно внутри него */
-    }
-
-        .presentation-window.show {
-            opacity: 1;
-        }
-
-    .window-text {
-        color: #6d28d9;
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        opacity: 0.85;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        text-align: center;
-        /* 🔹 ПЕРЕМЕСТИЛ скролл СЮДА + ограничил высоту */
-        height: 100%; /* Занимает всю высоту родителя */
-        overflow-y: auto; /* Скролл теперь ВНУТРИ текстового блока */
-        padding: 5px; /* Небольшие отступы чтобы текст не прилипал к краям */
-    }
-
-        /* 🔹 ДОБАВИЛ красивую стилизацию скроллбара */
-        .window-text::-webkit-scrollbar {
-            width: 8px; /* Тонкий скроллбар */
-        }
-
-        .window-text::-webkit-scrollbar-track {
-            background: rgba(139, 92, 246, 0.1); /* Светлый фиолетовый фон */
-            border-radius: 4px;
-        }
-
-        .window-text::-webkit-scrollbar-thumb {
-            background: #8b5cf6; /* Фиолетовый ползунок */
-            border-radius: 4px;
-        }
-
-            .window-text::-webkit-scrollbar-thumb:hover {
-                background: #6d28d9; /* Темнее при наведении */
+            .back-btn.show {
+                opacity: 1; /* появляется плавно */
             }
 
-    .scroll-content {
-        /* 🔹 Убрал возможные лишние отступы */
-        margin: 0;
-        padding: 0;
-    }
-</style>
+            .back-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+
+        .presentation-window {
+            position: fixed;
+            top: 20%;
+            left: 45%;
+            transform: translateX(calc(-50% - 420px));
+            width: 90%;
+            max-width: 420px;
+            height: 280px;
+            padding: 15px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #8b5cf6;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 21px;
+            font-weight: 600;
+            text-align: center;
+            font-family: "Open Sans", sans-serif; /* Плавное изменение прозрачности за 1 секунду */
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            /* 🔹 УБРАЛ отсюда overflow-y: auto - теперь скролл не на основном окне */
+            /* 🔹 ДОБАВИЛ flex-контейнер для правильного расположения дочерних элементов */
+            display: flex; /* Чтобы текст правильно растягивался на всю высоту окна */
+            flex-direction: column; /* Чтобы .window-text занял всю доступную высоту и скролл работал правильно внутри него */
+        }
+
+            .presentation-window.show {
+                opacity: 1;
+            }
+
+        .window-text {
+            color: #6d28d9;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            text-align: center;
+            /* 🔹 ПЕРЕМЕСТИЛ скролл СЮДА + ограничил высоту */
+            height: 100%; /* Занимает всю высоту родителя */
+            overflow-y: auto; /* Скролл теперь ВНУТРИ текстового блока */
+            padding: 5px; /* Небольшие отступы чтобы текст не прилипал к краям */
+        }
+
+            /* 🔹 ДОБАВИЛ красивую стилизацию скроллбара */
+            .window-text::-webkit-scrollbar {
+                width: 8px; /* Тонкий скроллбар */
+            }
+
+            .window-text::-webkit-scrollbar-track {
+                background: rgba(139, 92, 246, 0.1); /* Светлый фиолетовый фон */
+                border-radius: 4px;
+            }
+
+            .window-text::-webkit-scrollbar-thumb {
+                background: #8b5cf6; /* Фиолетовый ползунок */
+                border-radius: 4px;
+            }
+
+                .window-text::-webkit-scrollbar-thumb:hover {
+                    background: #6d28d9; /* Темнее при наведении */
+                }
+
+        .scroll-content {
+            /* 🔹 Убрал возможные лишние отступы */
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+
+</head>
+
+
 
 <div>
     <form method="get" action="@Url.Action("OnMyIndex", "Home")">

@@ -16,6 +16,9 @@
 @*<label> — это подпись к полю ввода. *@
 
 <head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
     <style>
 
         [x-cloak] {
@@ -121,10 +124,46 @@
                 transform: translateY(-3px); /* чуть поднимается при наведении */
             }
 
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .back-btn.show {
+                opacity: 1; /* появляется плавно */
+            }
+
+            .back-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
     </style>
 </head>
 
 <body>
+    <div>
+        <form method="get" action="@Url.Action("OnMyIndex", "Home")">
+            <button class="back-btn"
+                    type="submit"
+                    x-data="{ showBack: false }"
+                    x-init="setTimeout(() => showBack = true, 1000)"
+                    :class="{ 'show': showBack }">
+                @Resources.Back
+            </button>
+        </form>
+    </div>
+
     <div>
         <div class="window">
             <h1>@Resources.Reset_password</h1>

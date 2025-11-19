@@ -22,18 +22,7 @@
 
 
 @* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS. AboutUs  *@
-    <div class="my-button-group">
-        
-        @* <form method="get" action="@Url.Action("OnRegistration", "Home")">
-        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Registration </button>
-        </form> *@
-
-        <form method="get" action="@Url.Action("OnAuthentication", "Home")"
-          style="position: fixed; top: 20px; left: 20px; z-index: 1000;">
-        <button type="submit" style=" padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Sign_in</button>
-        </form>
-
-    </div>
+    
 
 
 
@@ -58,144 +47,161 @@
         [x-cloak] {
             display: none !important;
         }
+
+        body {
+            margin: 0;
+            background-image: url("../images/background2.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Segoe UI", sans-serif;
+            overflow-x: hidden;
+        }
+
+        .login-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 1; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .login-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+
+
+        .swipe-area {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%; /* вместо 900px. Типо юзаем относительные единицы, тоже для экрана смартфона*/
+            max-width: 900px; /* оставляем максимум 900px */
+            height: 90px; /* чуть ниже, визуально лучше для свайпа */
+            background-color: rgba(139, 92, 246, 0.1);
+            border: 2px solid #8b5cf6;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 8px; /* почти впритык к краю */
+            z-index: 1000;
+            overflow: hidden; /* чтобы стрелка не вылезала за пределы */
+        }
+
+        .arrow {
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 30%, #a78bfa 0%, #6d28d9 100%);
+            border-radius: 50%; /* превращаем в круг */
+            opacity: 0.95;
+            cursor: grab;
+            transition: transform 0.1s ease-out, background 0.2s;
+        }
+
+        /* добавили надпись в области свайпа*/
+        .swipe-text {
+            position: absolute; /* ставит текст в середину.*/
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #6d28d9;
+            font-size: 22px;
+            font-weight: 600;
+            pointer-events: none; /* чтобы не мешала свайпу */
+            user-select: none;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        /* добавляем стиль для будущего окна  ЭТО CSS и есть*/
+        .greeting-window {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(calc(-50% - 420px));
+            width: 90%; /* 🔹 изменено с фиксированных 420px → адаптивно */
+            max-width: 420px;
+            height: 280px;
+            padding: 15px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #8b5cf6;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 21px;
+            font-weight: 600;
+            text-align: center;
+            font-family: "Open Sans", sans-serif;
+            opacity: 0;
+            transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
+        }
+            /* это CSS-правило для показа окна, когда ему добавляют класс show .show это доп класс для .greeting-window  */
+            /*  Работает вместе с transition из .greeting-window, поэтому окно появляется плавно, а не мгновенно.*/
+            .greeting-window.show {
+                opacity: 1;
+            }
+
+        .window-text {
+            color: #6d28d9;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            text-align: center;
+        }
+
+        .info-window {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translateX(calc(-50% + 420px));
+            width: 90%;
+            max-width: 420px;
+            padding: 15px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #8b5cf6;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #6d28d9;
+            font-size: 21px;
+            font-weight: 600;
+            text-align: center;
+            font-family: "Open Sans", sans-serif;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+            .info-window.show {
+                opacity: 1;
+            }
+        /* 🔹 медиазапрос для маленьких экранов */
+
+
+        .info-text {
+            color: #6d28d9;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            text-align: center;
+        }
     </style>
 </head>
-
-<style>
-    body {
-        margin: 0;
-        background-image: url("../images/background2.jpg");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        font-family: "Segoe UI", sans-serif;
-        overflow-x: hidden;
-    }
-
-    .swipe-area {
-        position: fixed;
-        bottom: 100px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 90%; /* вместо 900px. Типо юзаем относительные единицы, тоже для экрана смартфона*/
-        max-width: 900px; /* оставляем максимум 900px */ 
-        height: 90px; /* чуть ниже, визуально лучше для свайпа */
-        background-color: rgba(139, 92, 246, 0.1);
-        border: 2px solid #8b5cf6;
-        border-radius: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        padding-left: 8px; /* почти впритык к краю */
-        z-index: 1000;
-        overflow: hidden; /* чтобы стрелка не вылезала за пределы */
-    }
-
-    .arrow {
-        width: 70px;
-        height: 70px;
-        background: radial-gradient(circle at 30% 30%, #a78bfa 0%, #6d28d9 100%);
-        border-radius: 50%; /* превращаем в круг */
-        opacity: 0.95;
-        cursor: grab;
-        transition: transform 0.1s ease-out, background 0.2s;
-    }
-
-    /* добавили надпись в области свайпа*/
-    .swipe-text {
-        position: absolute; /* ставит текст в середину.*/
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        color: #6d28d9;
-        font-size: 22px;
-        font-weight: 600;
-        pointer-events: none; /* чтобы не мешала свайпу */
-        user-select: none;
-        letter-spacing: 1px;
-        opacity: 0.7;
-    }
-
-    /* добавляем стиль для будущего окна  ЭТО CSS и есть*/
-    .greeting-window {
-        position: fixed;
-        top: 20%;
-        left: 50%;
-        transform: translateX(calc(-50% - 420px));
-        width: 90%; /* 🔹 изменено с фиксированных 420px → адаптивно */
-        max-width: 420px;
-        height: 280px;
-        padding: 15px 10px;
-        background-color: rgba(255, 255, 255, 0.9);
-        border: 2px solid #8b5cf6;
-        border-radius: 24px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        color: #6d28d9;
-        font-size: 21px;
-        font-weight: 600;
-        text-align: center;
-        font-family: "Open Sans", sans-serif;
-        opacity: 0;
-        transition: opacity 1s ease-in; /* из за этого он плавно появляется походу */
-    }
-        /* это CSS-правило для показа окна, когда ему добавляют класс show .show это доп класс для .greeting-window  */
-        /*  Работает вместе с transition из .greeting-window, поэтому окно появляется плавно, а не мгновенно.*/
-        .greeting-window.show {
-            opacity: 1;
-        }
-
-    .window-text {
-        color: #6d28d9;
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        opacity: 0.85;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        text-align: center;
-    }
-    
-    .info-window {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translateX(calc(-50% + 420px));
-        width: 90%;
-        max-width: 420px;
-        padding: 15px 10px;
-        background-color: rgba(255, 255, 255, 0.9);
-        border: 2px solid #8b5cf6;
-        border-radius: 24px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        color: #6d28d9;
-        font-size: 21px;
-        font-weight: 600;
-        text-align: center;
-        font-family: "Open Sans", sans-serif;
-        opacity: 0;
-        transition: opacity 1s ease-in;
-    }
-
-        .info-window.show {
-            opacity: 1;
-        }
-     /* 🔹 медиазапрос для маленьких экранов */
-
-
-    .info-text {
-        color: #6d28d9;
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        opacity: 0.85;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        text-align: center;
-    }
-    
-
-</style>
-
 
 <!-- 🔹 Твоя свайп-зона -->
 <div x-data="{
@@ -241,6 +247,20 @@
         x-on:touchend="endDrag"
     ></div>
 </div>
+
+<div>
+
+    @* <form method="get" action="@Url.Action("OnRegistration", "Home")">
+        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">@Resources.Registration </button>
+        </form> *@
+
+    <form method="get" action="@Url.Action("OnAuthentication", "Home")">
+        <button class="login-btn" type="submit">@Resources.Sign_in</button>
+    </form>
+
+</div>
+
+
 
 <!-- 🔹Привет это Face Glow, отныне я твой помощник. Наша общая цель — раскрыть твою врождённую, природную красоту. Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать. Приступим? Тогда свайпни. Подробно обо мне ты можешь прочитать здесь.) -->
 <!-- Теперь элемент не будет виден сразу. При рендинге он будет по началу игнориться, только на верху где ссылка Альпины, надо добавить запись -->
