@@ -166,11 +166,14 @@
                            style="background: transparent; border: none; color: black; outline: none;" />
                 </div>
 
+                @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
                 <button class="login-btn" type="submit">@Resources.login</button>
             </form>
 
 
             <form method="post" action="@Url.Action("ForgotPassword", "Account")">
+
+                @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
                 <button class="forgot-password-btn" type="submit">@Resources.Forgot_password</button>
             </form>
 

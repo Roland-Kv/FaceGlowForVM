@@ -142,6 +142,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на  Click me.
+        /// </summary>
+        public static string Click_me {
+            get {
+                return ResourceManager.GetString("Click_me", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Complete the exercises.
         /// </summary>
         public static string Complete_the_exercises {
@@ -358,6 +367,27 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на here.
+        /// </summary>
+        public static string Here {
+            get {
+                return ResourceManager.GetString("Here", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Hi!) This is Face Glow, and from now on I’m your personal beauty guide.
+        ///Our goal is to help you reveal your natural, authentic beauty.
+        ///We’ll do it gently, effectively, and you’ll start seeing results sooner than you think.
+        ///Ready to begin? Then swipe and let’s get started!).
+        /// </summary>
+        public static string Hi {
+            get {
+                return ResourceManager.GetString("Hi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на I forgot my password.
         /// </summary>
         public static string I_forgot_my_password {
@@ -399,6 +429,15 @@ namespace FaceApp2.Sources {
         public static string Last_name {
             get {
                 return ResourceManager.GetString("Last_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на To learn more about me, click here.
+        /// </summary>
+        public static string Learn_me {
+            get {
+                return ResourceManager.GetString("Learn_me", resourceCulture);
             }
         }
         
@@ -565,6 +604,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Swipe me.
+        /// </summary>
+        public static string Swipe_me {
+            get {
+                return ResourceManager.GetString("Swipe_me", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на The exercises are complete.
         /// </summary>
         public static string The_exercises_are_complete {
@@ -579,6 +627,24 @@ namespace FaceApp2.Sources {
         public static string The_exercises_will_start_in {
             get {
                 return ResourceManager.GetString("The_exercises_will_start_in", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на The password must be between 6 and 12 characters long, contain numbers, and preferably one capital letter..
+        /// </summary>
+        public static string The_password_must {
+            get {
+                return ResourceManager.GetString("The_password_must", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на We are Face Glow, and we are launching something special for everyone who wants to take care of themselves and feel more refreshed and youthful..
+        /// </summary>
+        public static string We_are {
+            get {
+                return ResourceManager.GetString("We_are", resourceCulture);
             }
         }
         

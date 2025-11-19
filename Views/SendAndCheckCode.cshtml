@@ -145,6 +145,7 @@
                            style="background: transparent; border: none; color: black; outline: none;" />
                 </div>
 
+                @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
                 <button class="getCode-btn" type="submit">@Resources.Send_code</button>
             </form>
 

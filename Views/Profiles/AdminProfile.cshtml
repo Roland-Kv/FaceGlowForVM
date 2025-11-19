@@ -1,12 +1,10 @@
-﻿<p>Ваш профиль.</p>
-<p>Страница Admin</p>
-
+﻿<h1>Профиль пользователя @Model.Client.Email</h1>
 
 @using FaceApp2.Sources
 @using FaceApp2.Models
 @model ContainerForModels
 
-<html>
+
 <head>
     <style>
         body {
@@ -24,78 +22,91 @@
             background: black;
             color: white;
         }
+
+        .Logout-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .Logout-btn.show {
+                opacity: 1; /* появляется плавно */
+            }
+
+            .Logout-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+
     </style>
 </head>
-<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
-</body>
-</html>
 
-<h1>Профиль пользователя @Model.Client.Email</h1>
-<h1>Айди @Model.Client.Id</h1>
-<h1>Айди @Model.UserPreferences.Theme</h1>
-<h1>Айди @Model.UserPreferences.Language</h1>
-<h1>Айди @Model.UserPreferences.AccountStatus</h1>
-
-<form method="get" action="@Url.Action("OnVideos", "Video")">
-    <button type="submit">@Resources.Menu </button>
-</form>
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")"> </body>
 
 
-<form method="get" action="@Url.Action("OnVideos", "Video")">
-    <button type="submit">@Resources.Exercises </button>
-</form>
+<div>
+    <form method="get" action="@Url.Action("OnVideos", "Video")">
+        <button type="submit">@Resources.Exercises </button>
+    </form>
+</div>
 
-<form method="post" action="@Url.Action("OnSettings", "Home")">
-    @{
-        var userPreferencesJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserPreferences); // Сериализация объекта UserPreferences в JSON
-    }
-    <input type="hidden" name="userPreferencesData" value="@userPreferencesJson" /> 
-    <button type="submit">@Resources.Settings </button>
-</form>
-
-<form method="post" action="@Url.Action("LogOut", "Account")">
-    <button type="submit">@Resources.Logout </button>
-</form> 
-@*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
-@* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
-@*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
-Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
-
-<form method="post" action="@Url.Action("DeleteAccount", "Account")">
-    <button type="submit">@Resources.Delete_account </button>
-</form>
-
-
-<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
-
-    @* <form method="get" action="@Url.Action("GoBackOnUrl", "Home")">
-        
-        <input type="hidden" name="returnUrl" value="@Context.Request.Headers["Referer"].FirstOrDefault()" />
-        <button type="submit">Назад</button>
-    </form> *@
-    <button type="button" onclick="history.back()">Назад</button>
+<div>
+    <form method="post" action="@Url.Action("OnSettings", "Home")">
+        @{
+            var userPreferencesJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserPreferences); // Сериализация объекта UserPreferences в JSON
+        }
+        <input type="hidden" name="userPreferencesData" value="@userPreferencesJson" />
+        <button type="submit">@Resources.Settings </button>
+    </form>
 </div>
 
 
-@*Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. *@
-@*Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.*@
+<div>
+    <form method="post" action="@Url.Action("LogOut", "Account")">
+
+        @Html.AntiForgeryToken()
+        <button class="Logout-btn"
+                type="submit"
+                x-data="{ showBack: false }"
+                x-init="setTimeout(() => showBack = true, 1000)"
+                :class="{ 'show': showBack }">
+            @Resources.Logout
+        </button>
+    </form>
+    @*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
+    @* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
+    @*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
+    Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
+</div>
 
 
-<form asp-action="SecondMethod" method="post">
-    <input type="hidden" asp-for="Client.Email" />  <!-- Скрытое поле -->
-    <button type="submit">Отправить в SecondMethod</button>
-</form>
+
+
+
+
+
+
+
+
+
+
+
 
 
 @*asp-for="Login" автоматически связывает поле с свойством Login модели, которая передана во View. Не нужно вручную указывать name и id — они генерируются на основе модели.*@
 @*В первом варианте @Url.Action() тоже работает, но требует больше кода. Вариант с ручной формой (если Model не используется)*@
 
 
-<form method="post" action="/Controller/SecondMethod">
-    <input type="hidden" name="Login" value="Admin" />
-    @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
-    <button type="submit">Отправить</button>
-</form>
 
 
 
@@ -103,7 +114,7 @@
 
 
 
-// Навигационное меню есть всегда, не важно в профиле ты или нет  // вкладки посмотри какие
+@* // Навигационное меню есть всегда, не важно в профиле ты или нет  // вкладки посмотри какие
 // Везде есть вкладка "о нас" и она закреплена, как и меню.
 
 // АВАТАРКА
@@ -120,15 +131,8 @@
 
 
 // под каждым видосом описание, на что оно, как правильно делать и т д.
-//
+// *@
 
-
-<!-- Теперь здесь можно выводить данные пользователя -->
-
-
-
-<h1>Videos</h1>
-<p>Ну давай будем видео включать</p>
 
 
 @*@{

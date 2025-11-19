@@ -301,14 +301,14 @@
                 x-data="{ showBack: false }"
                 x-init="setTimeout(() => showBack = true, 1000)"
                 :class="{ 'show': showBack }">
-            Back
+            @Resources.Back
         </button>
     </form>
 
     <!-- Инфо-окно, которое реагирует на windowshow -->
     <div class="info-window" :class="{ 'show': windowshow }">
         <div class="info-text">
-            Пароль должен содержать от 6 до 12 символов, в нем должны быть цифры, и желательно одна заглавная буква
+            @Resources.The_password_must
         </div>
     </div>
 
@@ -326,7 +326,7 @@
             showLabels = true, 600);"
             x-show="!showLabels"
             x-cloak>
-        Click me
+        @Resources.Click_me
     </button>
 
     @*Не ставь коменты внутрь такой <> и такой </> фигни, т.е. внутрь тега*@
@@ -413,17 +413,23 @@
                    style="background: transparent; border: none; color: white; outline: none;">
         </div>
        
+        @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
+
         @* Чтоб кнопка была не и сера и доступна при !allFilled || anyRed.А то уберешь что то одно, то она будет сера и доступна или недоступна но не сера *@
+       
         <button type="submit"
                 class="create-btn"
                 :class="(!allFilled || anyRed) ? 'inactive' : 'active'"
                 :disabled="!allFilled || anyRed">
             @Resources.Create_an_account
         </button>
-        
     </form>
 
 </body>
+
+@*Cуть в том, что type="hidden"> Не отображается, как type="text" пользователь не видит это поле. *@
+@*Используется для передачи данных, которые не нужно показывать пользователю, но которые должны быть отправлены на сервер.*@
+
 
     @* <form method="post" action="@Url.Action("ProfileCreate", "Account")">
         @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) --> 

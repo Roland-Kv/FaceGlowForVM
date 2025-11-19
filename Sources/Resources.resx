@@ -294,4 +294,28 @@
   <data name="Incorrect_code" xml:space="preserve">
     <value>Incorrect code</value>
   </data>
+  <data name="Click_me" xml:space="preserve">
+    <value> Click me</value>
+  </data>
+  <data name="The_password_must" xml:space="preserve">
+    <value>The password must be between 6 and 12 characters long, contain numbers, and preferably one capital letter.</value>
+  </data>
+  <data name="Swipe_me" xml:space="preserve">
+    <value>Swipe me</value>
+  </data>
+  <data name="Hi" xml:space="preserve">
+    <value>Hi!) This is Face Glow, and from now on I’m your personal beauty guide.
+Our goal is to help you reveal your natural, authentic beauty.
+We’ll do it gently, effectively, and you’ll start seeing results sooner than you think.
+Ready to begin? Then swipe and let’s get started!)</value>
+  </data>
+  <data name="Learn_me" xml:space="preserve">
+    <value>To learn more about me, click here</value>
+  </data>
+  <data name="Here" xml:space="preserve">
+    <value>here</value>
+  </data>
+  <data name="We_are" xml:space="preserve">
+    <value>We are Face Glow, and we are launching something special for everyone who wants to take care of themselves and feel more refreshed and youthful.</value>
+  </data>
 </root>

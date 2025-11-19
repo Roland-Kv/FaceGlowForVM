@@ -230,7 +230,7 @@
     x-on:mouseleave="endDrag"
 
     <!-- добавлено -->
-    <div class="swipe-text">Swipe me</div>
+    <div class="swipe-text">@Resources.Swipe_me</div>
 
     <div
         class="arrow"
@@ -250,10 +250,7 @@
      x-bind:class="visible ? 'greeting-window show' : 'greeting-window'"
      x-cloak>
     <div class="window-text">
-        Привет это Face Glow, отныне я твой помощник.
-        Наша общая цель — раскрыть твою врождённую, природную красоту.
-        Наша задача — сделать это эффективно и правильно, и результат не заставит себя долго ждать.
-        Приступим? Тогда свайпни
+        @Resources.Hi
     </div>
 </div>
 
@@ -262,10 +259,10 @@
      x-bind:class="visible ? 'info-window show' : 'info-window'"
      x-cloak>
     <div class="info-text">
-        Чтобы узнать обо мне подробнее — жми 
+        @Resources.Learn_me
         <a href="@Url.Action("OnAboutUs", "Home")"
            style="color: #6d28d9; text-decoration: underline; cursor: pointer;">
-            здесь
+            @Resources.Here
         </a>
     </div>
 </div>
