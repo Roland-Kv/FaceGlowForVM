@@ -141,7 +141,9 @@
 @*это главный div и в нем слушатели событий, daysList, backToDays  *@
 <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
 
-    <div style="width: 80%; margin: 20px auto; text-align: center; font-family: sans-serif; color: grey;">
+    @* x-show="!exercisesLoaded" — это уже есть у контейнера с днями. Тогда, когда ты вызываешь loadDayExercises() и делается this.exercisesLoaded = true;, 
+    шкала прогресса скроется вместе с кнопками дней.  *@
+    <div x-show="!exercisesLoaded" style="width: 80%; margin: 20px auto; text-align: center; font-family: sans-serif; color: grey;">
         <div>@Resources.Progress:</div>
         <div style="width: 100%; height: 20px; border-radius: 5px; background-color: lightgrey; margin-top: 5px;">
             <div class="progress-bar" x-bind:style="'width: ' + progressPercentage + '%; background-color: green; height: 20px; transition: width 0.5s ease-in-out; border-radius: 5px;'"></div>
@@ -180,7 +182,7 @@
             @* x-on:click="loadDayExercises(@i)" вызывает функцию loadDayExercises из Alpine.js компонента, передавая ID дня *@
             @* Чекбокс пока без динамической логики, <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none"> но уже с data-day-id *@
             @* border:1px solid black; это поставит рамку вокруг чего угодно, просто засунь в стайл *@
-        }
+         }
     </div>
     <!-- Контейнер для упражнений, который будет загружаться динамически -->
 
