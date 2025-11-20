@@ -98,11 +98,11 @@ namespace FaceApp2.services
                     string query;
                     if (dayNumber >= 31) // 31 просто чтоб шкала прогресса доходила до конца, все равно в цикле вью она до 30 обрезается и больше 30 кнопок не покажет
                     {
-                        query = $"UPDATE userpreferences SET last_completed_day = 31 WHERE client_id = @client_id ";
+                        query = $"UPDATE {userpreferences} SET last_completed_day = 31 WHERE client_id = @client_id ";
                     }
                     else
                     {
-                        query = $"UPDATE userpreferences SET last_completed_day = " +
+                        query = $"UPDATE {userpreferences} SET last_completed_day = " +
                                 "CASE " +
                                 "WHEN @dayNumber = last_completed_day THEN @dayNumber + 1 " +
                                 "ELSE last_completed_day " +
@@ -157,7 +157,7 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
 
-                    string query = "UPDATE userpreferences SET last_completed_day = 0 WHERE client_id = @client_id";
+                    string query = $"UPDATE {userpreferences} SET last_completed_day = 0 WHERE client_id = @client_id";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
@@ -189,10 +189,101 @@ namespace FaceApp2.services
 
         }
 
-        //  меняет последний просмотренный видoc
-        public async Task<bool> WatchedAnotherVideoService(string login)
+        public async Task<bool> ChangeFirstAndLastNameService(Guid Id, string FirstName, string LastName)
         {
-            return false;
+            Console.WriteLine($"Метод ChangeFirstAndLastNameService вызван");
+            _logger.LogInformation($"Метод ChangeFirstAndLastNameService вызван");
+
+            string dataofclients = "dataofclients"; // Tables name
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    int actualDay = 0;
+
+                    await connection.OpenAsync();
+
+
+                    string query = $"UPDATE {dataofclients} SET firstName = @FirstName, lastName = @LastName WHERE id = @id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@id", Id);
+                        command.Parameters.AddWithValue("@FirstName", FirstName);
+                        command.Parameters.AddWithValue("@LastName", LastName);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"FirstName и LastName успешно изменены");
+                            _logger.LogWarning($"FirstName и LastName успешно изменены");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось изменить FirstName и LastName");
+                            _logger.LogWarning($"Не удалось изменить FirstName и LastName");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе ChangeFirstAndLastNameService: {ex}");
+                _logger.LogWarning($"Ошибка в методе ChangeFirstAndLastNameService: {ex}");
+                return false;
+            }
+        }
+
+        public async Task<bool> ChangeLoginService(Guid Id, string Email)
+        {
+            Console.WriteLine($"Метод ChangeLoginService вызван");
+            _logger.LogInformation($"Метод ChangeLoginService вызван");
+
+            string dataofclients = "dataofclients"; // Tables name
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    int actualDay = 0;
+
+                    await connection.OpenAsync();
+
+
+                    string query = $"UPDATE {dataofclients} SET login = @Login,  WHERE client_id = @id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@id", Id);
+                        command.Parameters.AddWithValue("@Login", Email);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Login успешно изменен");
+                            _logger.LogWarning($"Login успешно изменен");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось изменить Login");
+                            _logger.LogWarning($"Не удалось изменить Login");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе ChangeLoginService: {ex}");
+                _logger.LogWarning($"Ошибка в методе ChangeLoginService: {ex}");
+                return false;
+            }
         }
 
 
@@ -209,7 +300,7 @@ namespace FaceApp2.services
                 {
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET language = @language WHERE client_id = @client_id;";
+                    string query = $"UPDATE {userpreferences} SET language = @language WHERE client_id = @client_id;";
                         
 
                     using (var command = new NpgsqlCommand(query, connection))
@@ -258,7 +349,7 @@ namespace FaceApp2.services
 
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET last_login_date = {DateTime.UtcNow} WHERE client_id = @client_id";
+                    string query = $"UPDATE {userpreferences} SET last_login_date = {DateTime.UtcNow} WHERE client_id = @client_id";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
@@ -305,7 +396,7 @@ namespace FaceApp2.services
                 {
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET notifications_enabled = " +
+                    string query = $"UPDATE {userpreferences} SET notifications_enabled = " +
                         "CASE " +
                         "WHEN notifications_enabled = TRUE THEN FALSE " +
                         "WHEN notifications_enabled = FALSE THEN TRUE " +
@@ -383,7 +474,7 @@ namespace FaceApp2.services
                 {
                     await connection.OpenAsync();
 
-                    string query = $"UPDATE userpreferences SET {columnName} = " +
+                    string query = $"UPDATE {userpreferences} SET {columnName} = " +
                         "CASE " +
                         $"WHEN {columnName} IS NULL THEN @value1 " +
                         $"WHEN {columnName} = @value1 THEN @value2 " +

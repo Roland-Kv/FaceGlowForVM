@@ -171,81 +171,100 @@ namespace FaceApp2.services
         // Использование БД Добавь NuGet-пакет Npgsql (официальный .NET-драйвер для Postgres).
         public async Task<AuthenticationResult> AuthenticationService(string email, string password)
         {
-
-            Console.WriteLine("Метод AuthenticationService вызван!"); 
-            _logger.LogInformation("Метод AuthenticationService вызван!");
-            // Подключение к Postgres (замени строку подключения на свою)
-            //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433 
-
-
-            // Это чистый ADO.NET, а не Entity Framework. Уровень абстракции Низкий(ручной SQL), а у Entity Framework высокий (LINQ)
-            // у чистого ADO.NET(Npgsql) производительность максимальная(быстрая), т.к. нет накладных расходов ORM. Выполняет ровно тот SQL, который написали. Контроль полный
-            // у EF Core медленнее, но оптимальная, но с оверхедом из-за абстракций. Откуда оверхед? LINQ → SQL трансляция. Контроль не полный(ограничен ORM), но защищен от инъекций
-            string dataOfClientsTable = "dataofclients";
-            string userPreferences = "userpreferences";
-            using (var connection = new NpgsqlConnection(_connectionString)) 
+            try
             {
-                await connection.OpenAsync();
+                Console.WriteLine("Метод AuthenticationService вызван!");
+                _logger.LogInformation("Метод AuthenticationService вызван!");
+                // Подключение к Postgres (замени строку подключения на свою)
+                //string connectionString = "Host=localhost; Port=5433; Username=postgres;Password=shpak333;Database=postgres";      //Port=5433
 
-                // Проверяем, есть ли пользователь с таким логином и паролем
-                string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
-
-                using (var command = new NpgsqlCommand(query, connection))
+                // Это чистый ADO.NET, а не Entity Framework. Уровень абстракции Низкий(ручной SQL), а у Entity Framework высокий (LINQ)
+                // у чистого ADO.NET(Npgsql) производительность максимальная(быстрая), т.к. нет накладных расходов ORM. Выполняет ровно тот SQL, который написали. Контроль полный
+                // у EF Core медленнее, но оптимальная, но с оверхедом из-за абстракций. Откуда оверхед? LINQ → SQL трансляция. Контроль не полный(ограничен ORM), но защищен от инъекций
+                string dataOfClientsTable = "dataofclients";
+                string userPreferences = "userpreferences";
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@login", email);
-                    //command.Parameters.AddWithValue("@password", password);
+                    await connection.OpenAsync();
 
-                    using (var reader = await command.ExecuteReaderAsync())
+                    // Проверяем, есть ли пользователь с таким логином и паролем
+                    string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
+
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        if (await reader.ReadAsync()) // Если есть совпадение по логину
-                        {
-                            bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(2)); 
-                            // Сверяем хэши операция верификации хэша выполняется в памяти и не требует I/O.
+                        command.Parameters.AddWithValue("@login", email);
+                        //command.Parameters.AddWithValue("@password", password);
 
-                            if (isСorrectPasswordHash == true)  
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync()) // Если есть совпадение по логину
                             {
-                                var authenticationResult = new AuthenticationResult 
+
+                                // Проверка на NULL для каждого поля
+                                var dbPassword = reader.IsDBNull(2) ? null : reader.GetString(2);
+                                var dbRole = reader.IsDBNull(3) ? null : reader.GetString(3);
+                                var dbLanguage = reader.IsDBNull(4) ? null : reader.GetString(4);
+
+                                if (dbPassword == null || dbRole == null || dbLanguage == null)
                                 {
-                                    //Id = reader.GetInt32("id"), // для jwt это надо и для сесии тоже.
-                                    //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
-                                    // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
-                                    ClientId = reader.GetGuid(0), 
-                                    Email = reader.GetString(1),
-                                    Role = reader.GetString(3),
-                                    Language = reader.GetString(4)
-                                };
+                                    return new AuthenticationResult { ErrorMessage = "В БД отсутствует необходимые данные" };
+                                }
 
-                                // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
-                                // roles – роли пользователя (например, ["Admin", "User"]) Роль – это метка, которая даёт доступ к определённым действиям.
-                                // Admin – может удалять пользователей.
-                                // User – может только читать данные.
-                                //  Manager – может редактировать, но не удалять.
-                                // у меня в бд у столбца id тип данных IDENTITY, так как SERIAL устарел. Плюс Можно отключить автоинкремент, тогда как SERIAL жёстко привязан,
-                                // а еще скрыто создает SEQUENCE(последовательность) а IDENTITY явное объявление
-                                // Если последовательность(IDENTITY или SERIAL) не синхронизирована с таблицей, новые записи могут получать дублирующиеся ID но вроде такое только с SERIAL
-                                // НО ЗДЕСЬ ТЫ НЕ ИЗБЕГАЕШЬ БОКСИНГА И АНБОКСИНГА, ТАК КАК ToString 
+                                bool isСorrectPasswordHash = BCrypt.Net.BCrypt.Verify(password, reader.GetString(2));
+                                // Сверяем хэши операция верификации хэша выполняется в памяти и не требует I/O.
 
-                                Console.WriteLine("Данные пользователя успешно получены. Метод AuthenticationService");
-                                _logger.LogInformation("Данные пользователя успешно получены. Метод AuthenticationService");
+                                if (isСorrectPasswordHash == true)
+                                {
+                                    var authenticationResult = new AuthenticationResult
+                                    {
+                                        //Id = reader.GetInt32("id"), // для jwt это надо и для сесии тоже.
+                                        //Это ручной маппинг полей, т.к. явно указываем, как преобразовать данные из БД в объект. Лучше использовать имена: reader.GetInt32("id") чем по индексам
+                                        // а автомапинг - когда ORM сам заполняет свойства объекта: var user = await _db.Users.FirstAsync(u => u.Id == 1); 
+                                        ClientId = reader.GetGuid(0),
+                                        Email = reader.GetString(1),
+                                        Role = reader.GetString(3),
+                                        Language = reader.GetString(4)
+                                    };
 
-                                return authenticationResult;           
+                                    // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
+                                    // roles – роли пользователя (например, ["Admin", "User"]) Роль – это метка, которая даёт доступ к определённым действиям.
+                                    // Admin – может удалять пользователей.
+                                    // User – может только читать данные.
+                                    //  Manager – может редактировать, но не удалять.
+                                    // у меня в бд у столбца id тип данных IDENTITY, так как SERIAL устарел. Плюс Можно отключить автоинкремент, тогда как SERIAL жёстко привязан,
+                                    // а еще скрыто создает SEQUENCE(последовательность) а IDENTITY явное объявление
+                                    // Если последовательность(IDENTITY или SERIAL) не синхронизирована с таблицей, новые записи могут получать дублирующиеся ID но вроде такое только с SERIAL
+                                    // НО ЗДЕСЬ ТЫ НЕ ИЗБЕГАЕШЬ БОКСИНГА И АНБОКСИНГА, ТАК КАК ToString 
+
+                                    Console.WriteLine("Данные пользователя успешно получены. Метод AuthenticationService");
+                                    _logger.LogInformation("Данные пользователя успешно получены. Метод AuthenticationService");
+
+                                    return authenticationResult;
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Xэш-коды паролей не совпали. Метод AuthenticationService");
+                                    _logger.LogError("Xэш-коды паролей не совпали. Метод AuthenticationService");
+                                    return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль" };
+                                }
                             }
-                            else 
+                            else
                             {
-                                Console.WriteLine("Xэш-коды паролей не совпали. Метод AuthenticationService");
-                                _logger.LogError("Xэш-коды паролей не совпали. Метод AuthenticationService");
-                                return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль"};
+                                Console.WriteLine("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
+                                _logger.LogError("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
+                                return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль" };
                             }
-                        }
-                        else 
-                        {
-                            Console.WriteLine("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
-                            _logger.LogError("Нет совпадения в базе данных по логину, или не правильный запрос в БД. Метод AuthenticationService");
-                            return new AuthenticationResult { ErrorMessage = "Не правильный логин или пароль" };
                         }
                     }
                 }
             }
+            catch (Exception ex) 
+            {
+                
+                _logger.LogError(ex, "Ошибка при аутентификации пользователя");
+                return new AuthenticationResult { ErrorMessage = "Ошибка при аутентификации пользователя" };
+            }
+            
         }
         // (JS — единственный язык браузеров 20+ лет).
         // Миграции БД сделай, это – Для удобства можно добавить Entity Framework Core или Dapper.
@@ -263,7 +282,9 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = "SELECT id, firstname, lastname, login, password, age, role FROM DataOfClients WHERE id = @guidId ";
+                string dataofclients = "dataofclients";
+
+                string query = $"SELECT id, firstname, lastname, login, password, age, role FROM {dataofclients} WHERE id = @guidId ";
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
@@ -306,7 +327,9 @@ namespace FaceApp2.services
             {
                 await connection.OpenAsync();
 
-                string query = "SELECT client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM userpreferences WHERE client_id = @guidId ";
+                string userpreferences = "userpreferences";
+
+                string query = $"SELECT client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @guidId ";
 
                 using (var command = new NpgsqlCommand(query, connection))
                 {
@@ -346,7 +369,74 @@ namespace FaceApp2.services
             }
         }
 
-        
+        public async Task<ContainerForModels> GetContainerForModelsAsync(Guid Id)
+        {
+            Console.WriteLine("Метод GetContainerForModelsAsync вызван!");
+            _logger.LogInformation("Метод GetContainerForModelsAsync вызван!");
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                string query = @" SELECT c.id, c.firstname, c.lastname, c.login, c.password, c.age, c.role,  
+                               p.client_id, p.last_completed_day, p.last_watched_video_id,  p.theme, p.language, p.notifications_enabled, p.last_login_date, p.account_status 
+                              FROM dataofclients c LEFT JOIN userpreferences p ON p.client_id = c.id  WHERE c.id = @Id;";
+
+                // Здесь используется LEFT JOIN, чтобы получить данные клиента даже если у него нет связанных предпочтений пользователя, исключит NullReferenceException 
+                using (var command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", Id);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (!await reader.ReadAsync())
+                        {
+                            Console.WriteLine("Нет данных по ClientId");
+                            _logger.LogError("Нет данных по ClientId в GetContainerForModelsAsync");
+                            return null;
+                        }
+
+                        // ---------- CLIENT ----------
+                        var client = new Client
+                        {
+                            Id = reader.GetGuid(0),
+                            FirstName = reader.GetString(1),
+                            LastName = reader.GetString(2),
+                            Email = reader.GetString(3),
+                            Password = reader.GetString(4),
+                            Age = reader.GetInt32(5),
+                            Role = reader.GetString(6)
+                        };
+
+                        // ---------- USER PREFERENCES ----------
+                        UserPreferences userPrefs = null;
+
+                        // Если подчинённой строки нет — reader[7] = NULL
+                        if (!reader.IsDBNull(7))
+                        {
+                            userPrefs = new UserPreferences
+                            {
+                                ClientId = reader.GetGuid(7),
+                                LastCompletedDay = reader.GetInt32(8),
+                                LastWatchedVideoId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                                Theme = reader.GetString(10),
+                                Language = reader.GetString(11),
+                                NotificationsEnabled = reader.GetBoolean(12),
+                                LastLoginDate = reader.GetDateTime(13),
+                                AccountStatus = reader.GetString(14)
+                            };
+                        }
+
+                        return new ContainerForModels
+                        {
+                            Client = client,
+                            UserPreferences = userPrefs,
+                            ErrorMessage = null
+                        };
+                    }
+                }
+            }
+        }
 
 
         public async Task<bool> IsPasswordStrongOrNot(string password) // Проверка пароля на валидацию
@@ -540,7 +630,7 @@ namespace FaceApp2.services
             // в error все исключения, ошибки логики, валидации и всё такое. 
             // warn - операцию выполняли, но она сильно больше потребовала ресурсов. 
             // И потом напишем код, пропускающий в elasticsearch все логи, кроме debug, пользовватели много клацают, и все эти оги не ососбо нужны нам 
-            return false;
+           
         }
     }
 }

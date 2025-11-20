@@ -54,21 +54,13 @@ namespace FaceApp2.Controllers
 
       
         [HttpPost]
-        public async Task<IActionResult> OnSettings(string userPreferencesData = null)  
+        public async Task<IActionResult> OnSettings(string containerForModels = null)  
         {
             // Десериализация JSON-строки обратно в объект UserPreferences
-            UserPreferences userPreferences = Newtonsoft.Json.JsonConvert.DeserializeObject<UserPreferences>(userPreferencesData);
+            ContainerForModels container = Newtonsoft.Json.JsonConvert.DeserializeObject<ContainerForModels>(containerForModels);
 
 
-           /* var userLoginClaim = User.FindFirst(ClaimTypes.Name);
-
-            if (userLoginClaim != null)
-            {
-                await HttpContext.SignOutAsync("Cookies");
-            }*/
-
-
-            if (userPreferences == null)
+            if (container == null)
             {
                 Console.WriteLine("Десериализация JSON-строки не получилась, Метод OnSettings");
                 _logger.LogInformation("Десериализация JSON-строки не получилась, Метод OnSettings");
@@ -78,10 +70,28 @@ namespace FaceApp2.Controllers
                     return Redirect(referer);
                 }
             } 
-            HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(userPreferences));
+            HttpContext.Session.SetString("ContainerForModels", JsonConvert.SerializeObject(container));
           
             return RedirectToAction("OnViewSettings", "Home");
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> OnViewSettings() // UserPreferences userPreferences // Guid ClientId = null
+        {
+            var json = HttpContext.Session.GetString("UserPreferences");
+            if (string.IsNullOrEmpty(json))
+            {
+                Console.WriteLine("UserPreferences не найден в Session");
+                _logger.LogWarning("UserPreferences не найден в Session");
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+            var containerForModels = JsonConvert.DeserializeObject<ContainerForModels>(json);
+
+            return View("~/Views/Profiles/Settings.cshtml", containerForModels);
+        }
+
+
 
         public async Task<IActionResult> OnTheEndOfTheDay(int dayNumber)  // это уже в профиле пользователя
         {
@@ -131,16 +141,16 @@ namespace FaceApp2.Controllers
 
             bool result = await _userPreferencesService.ChangeLanguageService(ClientId, language);
 
-            UserPreferences userPreferences = new UserPreferences(); 
+            ContainerForModels сontainerForModels = new ContainerForModels(); // создай модель
 
             if (result == true)
             {
                 Console.WriteLine($"Метод ChangeLanguage. статус language изменен в БД");
                 _logger.LogInformation($"Метод ChangeLanguage. статус language изменен в БД");
 
-                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
 
-                if (userPreferences == null)
+                if (сontainerForModels == null)
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения language. Метод ChangeLanguage");
@@ -149,11 +159,11 @@ namespace FaceApp2.Controllers
                 }
                 else
                 {
-                    if (!string.IsNullOrEmpty(userPreferences?.Language))
+                    if (!string.IsNullOrEmpty(сontainerForModels.UserPreferences?.Language))
                     {
                         var cultureService = HttpContext.RequestServices.GetRequiredService<CultureService>();
                         
-                        cultureService.SetLanguageService(userPreferences.Language);
+                        cultureService.SetLanguageService(сontainerForModels.UserPreferences.Language);
 
                         
 
@@ -165,7 +175,7 @@ namespace FaceApp2.Controllers
                     // Часто юзается при Сценарии Post → Redirect → Get. Минимизация нагрузки на БД. Но нам не подходит
                     
 
-                    HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(userPreferences));
+                    HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(сontainerForModels));
 
                     return RedirectToAction("OnViewSettings", "Home");
                 } 
@@ -176,21 +186,6 @@ namespace FaceApp2.Controllers
                 _logger.LogError($"Не удалось изменить статус language. Метод ChangeLanguage");
                 return Redirect(Request.Headers["Referer"].ToString());
             }
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> OnViewSettings() // UserPreferences userPreferences // Guid ClientId = null
-        {
-            var json = HttpContext.Session.GetString("UserPreferences");
-            if (string.IsNullOrEmpty(json))
-            {
-                Console.WriteLine("UserPreferences не найден в Session");
-                _logger.LogWarning("UserPreferences не найден в Session");
-                return Redirect(Request.Headers["Referer"].ToString());
-            }
-            var userPreferences = JsonConvert.DeserializeObject<UserPreferences>(json);
-
-            return View("~/Views/Profiles/Settings.cshtml", userPreferences);
         }
 
 
@@ -211,24 +206,24 @@ namespace FaceApp2.Controllers
 
             bool result = await _userPreferencesService.NotificationsService(ClientId);
 
-            UserPreferences userPreferences = new UserPreferences(); // создай модель
+            ContainerForModels сontainerForModels = new ContainerForModels(); // создай модель // создай модель
 
             if (result == true)
             {
                 Console.WriteLine($"Метод статус Notifications изменен");
                 _logger.LogInformation($"Метод статус Notifications изменен");
 
-                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
-                
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
 
-                if (userPreferences == null)
+
+                if (сontainerForModels == null)
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения Notifications. Метод Notifications");
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
-                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                    return View("~/Views/Profiles/Settings.cshtml", сontainerForModels);  // сюда передай осел жэс модель
             }
             else
             {
@@ -246,24 +241,24 @@ namespace FaceApp2.Controllers
 
             bool result = await _userPreferencesService.ChangeScreenThemeService(ClientId);
 
-            UserPreferences userPreferences = new UserPreferences(); // создай модель
+            ContainerForModels сontainerForModels = new ContainerForModels(); // создай модель; // создай модель
 
             if (result == true)
             {
                 Console.WriteLine($"Метод статус ChangeScreenTheme изменен");
                 _logger.LogInformation($"Метод статус ChangeScreenTheme изменен");
 
-                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
 
 
-                if (userPreferences == null)
+                if (сontainerForModels == null)
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения theme. Метод ChangeScreenTheme");
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
-                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                    return View("~/Views/Profiles/Settings.cshtml", сontainerForModels);  // сюда передай осел жэс модель
             }
             else
             {
@@ -279,6 +274,7 @@ namespace FaceApp2.Controllers
 
 
         // Пока не знаю что с этим делать, но если придумаю, то в принципе логика такая же как и с ChangeScreenTheme  их сервисы оин метод юзают 
+        [HttpPost]
         public async Task<IActionResult> ChangeAccountStatus(Guid ClientId)  
         {
             Console.WriteLine($"Метод ChangeAccountStatus вызван");
@@ -286,29 +282,104 @@ namespace FaceApp2.Controllers
 
             bool result = await _userPreferencesService.ChangeAccountStatusService(ClientId);
 
-            UserPreferences userPreferences = new UserPreferences(); // создай модель
+            ContainerForModels сontainerForModels = new ContainerForModels(); // создай модель // создай модель
 
             if (result == true)
             {
                 Console.WriteLine($"Метод ChangeAccountStatus. статус account_status изменен");
                 _logger.LogInformation($"Метод ChangeAccountStatus. статус account_status изменен");
 
-                userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
 
 
-                if (userPreferences == null)
+                if (сontainerForModels == null)
                 {
                     Console.WriteLine($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
                     _logger.LogError($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeAccountStatus");
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
                 else
-                    return View("~/Views/Profiles/Settings.cshtml", userPreferences);  // сюда передай осел жэс модель
+                    return View("~/Views/Profiles/Settings.cshtml", сontainerForModels);  // сюда передай осел жэс модель
             }
             else
             {
                 Console.WriteLine($"Не удалось изменить статус account_status. Метод ChangeAccountStatus");
-                _logger.LogError($"Не удалось изменить статус account_status. Метод ChangeScrChangeAccountStatuseenTheme");
+                _logger.LogError($"Не удалось изменить статус account_status. Метод ChangeAccountStatus");
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeFirstAndLastName(Guid Id, string FirstName, string LastName)
+        {
+            Console.WriteLine($"Метод ChangeFirstAndLastName вызван");
+            _logger.LogInformation($"Метод ChangeFirstAndLastName вызван");
+
+            bool result = await _userPreferencesService.ChangeFirstAndLastNameService(Id, FirstName, LastName);
+
+            ContainerForModels сontainerForModels = new ContainerForModels(); // создай модель
+
+            if (result == true)
+            {
+                Console.WriteLine($"Метод ChangeFirstAndLastName. статус account_status изменен");
+                _logger.LogInformation($"Метод ChangeFirstAndLastName. статус account_status изменен");
+
+
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(Id);
+
+
+                if (сontainerForModels == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeFirstAndLastName");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeFirstAndLastName");
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", сontainerForModels);  // сюда передай осел жэс модель*/
+            }
+            else
+            {
+                Console.WriteLine($"Не удалось изменить статус FirstAndLastName. Метод ChangeFirstAndLastName");
+                _logger.LogError($"Не удалось изменить статус FirstAndLastName. Метод ChangeFirstAndLastName");
+                return Redirect(Request.Headers["Referer"].ToString());
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeLogin(Guid Id, string Email)
+        {
+            Console.WriteLine($"Метод ChangeLogin вызван");
+            _logger.LogInformation($"Метод ChangeLogin вызван");
+
+            bool result = await _userPreferencesService.ChangeLoginService(Id, Email);
+
+            ContainerForModels сontainerForModels = new ContainerForModels(); ; // создай модель
+
+            if (result == true)
+            {
+                Console.WriteLine($"Метод ChangeLogin. Login изменен");
+                _logger.LogInformation($"Метод ChangeLogin. Login изменен");
+
+
+
+                сontainerForModels = await _accountService.GetContainerForModelsAsync(Id);
+
+
+                if (сontainerForModels == null)
+                {
+                    Console.WriteLine($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeFirstAndLastName");
+                    _logger.LogError($"Не удалось получить настройки пользователя после изменения account_status. Метод ChangeFirstAndLastName");
+                    return Redirect(Request.Headers["Referer"].ToString());
+                }
+                else
+                    return View("~/Views/Profiles/Settings.cshtml", сontainerForModels);  // сюда передай осел жэс модель*/
+            }
+            else
+            {
+                Console.WriteLine($"Не удалось изменить статус Login. Метод ChangeLogin");
+                _logger.LogError($"Не удалось изменить статус Login. Метод ChangeLogin");
                 return Redirect(Request.Headers["Referer"].ToString());
             }
 

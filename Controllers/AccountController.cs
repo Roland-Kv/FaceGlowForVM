@@ -384,7 +384,7 @@ namespace FaceApp2.Controllers
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-            ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
+           ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
 
             if (client.Role == "Admin")
                 return View("~/Views/Profiles/AdminProfile.cshtml", container);
@@ -432,6 +432,8 @@ namespace FaceApp2.Controllers
             // ЭТО РАНЬШЕ БЫЛО HttpContext.Session.Clear();
             //Response.Cookies.Delete(".AspNetCore.Session"); //.AspNetCore.Session стандартное название сессионной куки.
         }
+
+
 
         // Удаление клиента
         [HttpPost]

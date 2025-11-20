@@ -15,7 +15,20 @@
 
 @using FaceApp2.Sources
 
-@model UserPreferences
+@model ContainerForModels
+
+@if (Model == null)
+{
+    <h1>Model == null</h1>
+}
+@if (Model.Client == null)
+{
+    <h1>Model.Client == null</h1>
+}
+@if (Model.UserPreferences == null)
+{
+    <h1>Model.UserPreferences == null</h1>
+}
 
 <html>
 <head>
@@ -40,7 +53,7 @@
         }
     </style>
 </head>
-<body class="@(Model.Theme == "dark" ? "dark-theme" : "light-theme")">
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
 </body>
 </html>
 
@@ -54,12 +67,12 @@
 
 <form asp-controller="Home" asp-action="ChangeLanguage" method="post"
       style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
-    <input type="hidden" name="ClientId" value="@Model.ClientId" />
+    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
     <select name="language" onchange="this.form.submit();"
             style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
-        <option value="en" selected="@(Model.Language == "en")"
+        <option value="en" selected="@(Model.UserPreferences.Language == "en")"
                 style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
-        <option value="ru" selected="@(Model.Language == "ru")"
+        <option value="ru" selected="@(Model.UserPreferences.Language == "ru")"
                 style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
     </select>
 </form>   
@@ -67,20 +80,22 @@
 
 @*NullReferenceException: Object reference not set to an instance of an object.: Это классическая ошибка, которая говорит о том, что переменная, на которую вы ссылаетесь, не указывает ни на какой объект.*@
 
-<h1>Айди @Model.ClientId</h1>
-<h1>Айди @Model.NotificationsEnabled</h1>
-<h1>Айди @Model.Theme</h1>
-<h1>Айди @Model.AccountStatus</h1>
-<h1>Вот язык  @Model.Language</h1>
+<h1>Айди @Model.UserPreferences.ClientId</h1>
+<h1>Айди @Model.UserPreferences.NotificationsEnabled</h1>
+<h1>Айди @Model.UserPreferences.Theme</h1>
+<h1>Айди @Model.UserPreferences.AccountStatus</h1>
+<h1>Вот язык  @Model.UserPreferences.Language</h1>
+<h1>Айди @Model.Client.FirstName</h1>
+<h1>Айди @Model.Client.LastName</h1>
 
 <h1>Делать ли отвязку и привязку к новой почте</h1>
 
-@if (@Model.NotificationsEnabled == false)
+@if (@Model.UserPreferences.NotificationsEnabled == false)
 {
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("Notifications", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit">@Resources.Enable_notifications </button>
         </form>
 
@@ -92,7 +107,7 @@ else
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("Notifications", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit"> @Resources.Disable_notifications </button>
         </form>
 
@@ -101,12 +116,12 @@ else
 
 
 
-@if (@Model.Theme == "dark")
+@if (@Model.UserPreferences.Theme == "dark")
 {
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit">@Resources.Change_screen_theme_to_light </button>
         </form>
 
@@ -117,19 +132,19 @@ else
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit">@Resources.Change_screen_theme_to_dark </button>
         </form>
 
     </div>
 }
 
-@if (@Model.AccountStatus != "active")
+@if (@Model.UserPreferences.AccountStatus != "active")
 {
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit">@Resources.Activate_account </button>
         </form>
 
@@ -140,7 +155,7 @@ else
     <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
         <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.ClientId" />
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
             <button type="submit">@Resources.Deactivate_account </button>
         </form>
 
@@ -150,7 +165,7 @@ else
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
     <form method="post" action="@Url.Action("GetCode", "Account")">
-        <input type="hidden" name="ClientId" value="@Model.ClientId" />
+        <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
         <button type="submit">Сменить пароль </button>
     </form>
 
@@ -158,12 +173,40 @@ else
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
-    <form method="post" action="@Url.Action("GetCode", "Account")">
-        <input type="hidden" name="ClientId" value="@Model.ClientId" />
-        <button type="submit">Сменить имя пользователя </button>
+    <form method="post" action="@Url.Action("ChangeFirstAndLastName", "Home")">
+        <div>
+            <label for="FirstName">@Resources.First_name:</label>
+            <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
+        </div>
+        <div>
+            <label for="LastName">@Resources.Last_name:</label>
+            <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required />
+        </div>
+        <div>   
+            <input type="hidden" name="Id" value="@Model.Client.Id" />
+            <input type="hidden" name="FirstName" value="@Model.Client.FirstName" />
+            <input type="hidden" name="LastName" value="@Model.Client.LastName" />
+            <button type="submit">Сменить имя пользователя </button>
+        </div>
     </form>
 
 </div>
+
+<div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+    <form method="post" action="@Url.Action("ChangeLogin", "Home")">
+        <div>
+            <label for="LastName">@Resources.Last_name:</label>
+            <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required />
+        <div>
+        <div>
+            <input type="hidden" name="Id" value="@Model.Client.Id" />
+            <input type="hidden" name="Email" value="@Model.Client.Email" />
+            <button type="submit">Сменить Логин </button>
+        <div>
+    </form>
+    
+</div>
+
 
 <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
 
