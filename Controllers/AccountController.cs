@@ -373,10 +373,11 @@ namespace FaceApp2.Controllers
             }
 
             // убери здесь повторное использование БД, И юзай сессию. Так ты и БД не нагружаешь, и клаймс-cookie не раздул, и настройки не теряются.
-            Client client = await _accountService.GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+            //Client client = await _accountService.GetClientByIdAsync(clientId);
+            //UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+            ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
 
-            if (client == null || userPreferences == null)
+            if (container == null)
             {
                 Console.WriteLine("Что то пошло не так. Метод LoginGoOnProfile");
                 _logger.LogInformation("Что то пошло не так. Метод LoginGoOnProfile");
@@ -384,15 +385,15 @@ namespace FaceApp2.Controllers
                 await HttpContext.SignOutAsync("Cookies");
                 return RedirectToAction("Authentication", "Account");
             }
-           ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
+            //ContainerForModels container = new ContainerForModels {Client = client, UserPreferences = userPreferences };
 
-            if (client.Role == "Admin")
+            if (container.Client.Role == "Admin")
                 return View("~/Views/Profiles/AdminProfile.cshtml", container);
 
-            else if (client.Role == "Moderator")
+            else if (container.Client.Role == "Moderator")
                 return View("~/Views/Profiles/ModeratorProfile.cshtml", container);
 
-            else if (client.Role == "User")
+            else if (container.Client.Role == "User")
                 return View("~/Views/Profiles/UserProfile.cshtml", container);
 
             else

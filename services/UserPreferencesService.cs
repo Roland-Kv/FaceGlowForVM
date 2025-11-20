@@ -254,7 +254,7 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
 
-                    string query = $"UPDATE {dataofclients} SET login = @Login,  WHERE client_id = @id";
+                    string query = $"UPDATE {dataofclients} SET login = @Login WHERE client_id = @id";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {

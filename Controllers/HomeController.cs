@@ -70,7 +70,7 @@ namespace FaceApp2.Controllers
                     return Redirect(referer);
                 }
             } 
-            HttpContext.Session.SetString("ContainerForModels", JsonConvert.SerializeObject(container));
+            HttpContext.Session.SetString("UserPreferences", JsonConvert.SerializeObject(container));
           
             return RedirectToAction("OnViewSettings", "Home");
         }
