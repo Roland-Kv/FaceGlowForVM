@@ -120,20 +120,29 @@
         }
 
             .move-btn:hover {
-                filter: brightness(130%);
+                filter: brightness(130%); /* делает на 30% ярче */
                 transform: translateY(-3px);
             }
 
         .circle {
-            width: 150px; /* размер круга */
-            height: 150px; /* размер круга */
-            background-color: #008000;
+            width: 400px; /* размер круга */
+            height: 400px; /* размер круга */
+            background-color: #00A600;
             border-radius: 50%;
+            color: white;
             /* центрирование самого круга */
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            /* центрирование текста внутри круга */
+            display: flex;
+            flex-direction: column; /* чтобы текст был сверху вниз */
+            justify-content: center; /* центр по вертикали */
+            align-items: center; /* центр по горизонтали */
+            text-align: center; /* если несколько строк */
+            font-size: 300px; /* можешь менять */
+            padding: 20px; /* чтобы текст не прилипал к краям */
         }
 
 
@@ -167,7 +176,7 @@
 
     <!-- Таймер обратного отсчёта -->
     <div x-show="isCountdownActive" class="circle">
-        @Resources.The_exercises_will_start_in: <span x-text="countdown"></span> сек...
+        <span x-text="countdown"></span> 
     </div>
 
     <div class="videoContainer" x-show="showVideoPlayer && currentExercise">
@@ -175,10 +184,10 @@
 
         @* Показываем, только если есть текущее упражнение *@ 
         <h3>@Resources.Current_exercise: <span x-text="currentExercise.name"></span></h3>
-        <p>@Resources.Duration: <span x-text="currentExercise.durationseconds"></span> секунд</p>
 
+        @* controls для того, чтоб был плей и пауза видео *@
         <div class ="video-wrapper">
-            <video id="exerciseVideo" controls>
+            <video id="exerciseVideo" autoplay muted playsinline controls>
                 <source x-bind:src="currentExercise.videoURL" type="video/mp4">
                 @*В вашей модели C# свойство называется VideoURL. •	В JSON, который приходит в Alpine.js, оно тоже называется videoURL. 
                 Но в разметке вы использовали currentExercise.videoUrl, а такого свойства не было — поэтому Alpine.js не мог найти

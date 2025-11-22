@@ -215,6 +215,11 @@
 
             // НОВЫЙ МЕТОД: Запускается при нажатии кнопки "Начать тренировку"
             startTraining: function() {
+
+                // 🔥 ВКЛЮЧАЕМ ЗВУК ПОСЛЕ ПЕРВОГО КЛИКА
+                var video = document.getElementById('exerciseVideo');
+                if (video) {video.muted = false  }
+
                 // Устанавливаем флаг, что тренировка начата
                 this.trainingStarted = true;
                 this.isCountdownActive = true; // Показываем таймер
@@ -233,30 +238,37 @@
                 }.bind(this), 1000); // а это что значит? 
             },
             
-            // Выносим логику воспроизведения видео в отдельный метод
+             // Выносим логику воспроизведения видео в отдельный метод
             startVideoPlayback: function() {
-                // $nextTick гарантирует, что DOM обновился перед обращением к видеоэлементу
-                this.$nextTick(function() {
-                    var videoElement = document.getElementById('exerciseVideo');
-                    if (videoElement) {
-                        // Пытаемся запустить видео, когда оно готово к воспроизведению, а раньше это стояло в блоке if, функции  init: function() { if
-                        //Прям здесь videoElement.loop = true; // Включаем зацикливание но оно будет по кругу крутить, и паузу и действия между не получится. Либо...
-                        videoElement.addEventListener('canplay', function() {
-                            videoElement.play().catch(function(e) {
-                                // Обработка ошибки автовоспроизведения
-                                alert("Видео не может быть автоматически воспроизведено. Пожалуйста, нажмите 'Play'.");
-                            });
-                        }, { once: true }); // Обработчик сработает только один раз
+                            // $nextTick гарантирует, что DOM обновится перед обращением к видеоэлементу
+                this.$nextTick(() => {
+                    var video = document.getElementById('exerciseVideo');
+                    if (!video) return;
 
-                        // Добавляем обработчик для повторного воспроизведения. Оно обязатьльно для зацикливания. И не получится добавить
-                        // videoElement.currentTime = 0 и  videoElement.play() в событие 'canplay', не сработает, один раз всё равно проиграется
-                        videoElement.addEventListener('ended', function() {
-                             videoElement.currentTime = 0; // Перемотка в начало
-                             videoElement.play(); // Запуск снова 
-                        });
+                    // Разблокируем звук и включаем autoplay
+                    video.muted = false;
+                    video.autoplay = true;
+
+                    // Если видео уже готово к воспроизведению — играем сразу
+                    if (video.readyState >= 2) {
+                        video.play().catch(err => console.log(err));
+                        return;
                     }
+
+                    // Если ещё не готово — ждём события loadeddata
+                    video.addEventListener('loadeddata', () => {
+                    video.play().catch(err => console.log(err));
+                    }, { once: true });
+
+                    // Зацикливание видео
+                    video.addEventListener('ended', () => {
+                    video.currentTime = 0;
+                    video.play();
+                    });
                 });
-            },
+             },
+
+                   
 
             // НОВЫЙ МЕТОД ДЛЯ КНОПКИ "ДАЛЕЕ"
             // НО можно логику Сброса и Перезагрузки сделать общую на двоих. Засунуть в отдельный метод, поставить его выше prevExercise и nextExercise и вызывать его в конце них this.метод
