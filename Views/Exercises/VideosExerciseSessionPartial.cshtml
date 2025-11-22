@@ -186,6 +186,7 @@
         <h3>@Resources.Current_exercise: <span x-text="currentExercise.name"></span></h3>
 
         @* controls для того, чтоб был плей и пауза видео *@
+        @* autoplay - видео автоматически запускается. muted - видео без звука, иначе само не включится без клика. А за клик мы саму кнопку берем. playsinline - для мобильных Safari/Chrome.*@ 
         <div class ="video-wrapper">
             <video id="exerciseVideo" autoplay muted playsinline controls>
                 <source x-bind:src="currentExercise.videoURL" type="video/mp4">

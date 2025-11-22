@@ -217,6 +217,8 @@
             startTraining: function() {
 
                 // 🔥 ВКЛЮЧАЕМ ЗВУК ПОСЛЕ ПЕРВОГО КЛИКА
+                // потому что браузер разрешает видео со звуком включать, ток после клика, поэтому первое автоматом не включалось а последующие да
+                // но мы за клик решили установить эту кнопку. 
                 var video = document.getElementById('exerciseVideo');
                 if (video) {video.muted = false  }
 
@@ -245,7 +247,7 @@
                     var video = document.getElementById('exerciseVideo');
                     if (!video) return;
 
-                    // Разблокируем звук и включаем autoplay
+                    // Разблокируем звук и включаем autoplay еще раз, на всякий
                     video.muted = false;
                     video.autoplay = true;
 
