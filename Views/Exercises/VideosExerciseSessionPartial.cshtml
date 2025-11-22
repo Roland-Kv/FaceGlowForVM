@@ -124,6 +124,19 @@
                 transform: translateY(-3px);
             }
 
+        .circle {
+            width: 150px; /* размер круга */
+            height: 150px; /* размер круга */
+            background-color: #008000;
+            border-radius: 50%;
+            /* центрирование самого круга */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+
     </style>
 </head>
 
@@ -153,7 +166,7 @@
     </div>
 
     <!-- Таймер обратного отсчёта -->
-    <div x-show="isCountdownActive" style="text-align: center; font-size: 24px; background: red; margin: 20px 0;">
+    <div x-show="isCountdownActive" class="circle">
         @Resources.The_exercises_will_start_in: <span x-text="countdown"></span> сек...
     </div>
 
