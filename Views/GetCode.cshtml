@@ -58,6 +58,16 @@
             text-align: center;
         }
 
+        .message {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            color: green;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
         .label {
             position: relative; /* или можно вообще без position */
             background: #BBBBBB;
@@ -158,6 +168,12 @@
             {
                 <div class="error-message">
                     @Resources.Incorrect_login
+                </div>
+            }
+            @if (TempData["ErrorMessage"] == null)
+            {
+                <div class="message">
+                    @Resources.Enter_your_login_correctly
                 </div>
             }
 

@@ -309,6 +309,7 @@ namespace FaceApp2.Controllers
             }
 
         }
+     
 
         [HttpPost]
         public async Task<IActionResult> ChangeFirstAndLastName(Guid Id, string FirstName, string LastName)

@@ -2365,6 +2365,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter your login correctly.
+        /// </summary>
+        public static string Enter_your_login_correctly {
+            get {
+                return ResourceManager.GetString("Enter_your_login_correctly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Enter your password.
         /// </summary>
         public static string Enter_your_password {

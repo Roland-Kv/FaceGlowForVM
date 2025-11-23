@@ -28,53 +28,61 @@ namespace FaceApp2.services
         {
             Console.WriteLine($"Метод SetDefoultValuesService вызван");
             _logger.LogInformation($"Метод SetDefoultValuesService вызван");
-
-            string userpreferences = "userpreferences"; // Tables name
-
-            UserPreferences userPref = new UserPreferences
+            try
             {
-                ClientId = ClientId,
-                LastCompletedDay = 1, // Начальный день
-                LastWatchedVideoId = null, // Нет просмотренных видео
-                Theme = "light", // Тема по умолчанию
-                Language = "eng", // Язык по умолчанию
-                NotificationsEnabled = true, // Уведомления включены по умолчанию
-                LastLoginDate = DateTime.UtcNow, // Текущая дата и время
-                AccountStatus = "active" // Статус аккаунта по умолчанию
-            };
-            using (var connection = new NpgsqlConnection(_connectionString))
-            {
-                await connection.OpenAsync();
+                string userpreferences = "userpreferences"; // Tables name
 
-                string insertQuery = $@"INSERT INTO {userpreferences} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
-
-                using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
+                UserPreferences userPref = new UserPreferences
                 {
-                    insertCommand.Parameters.AddWithValue("@client_id", ClientId);
-                    insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
-                    insertCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPref.LastWatchedVideoId ?? DBNull.Value);
-                    // Здесь нужно явно преобразовать null в DBNull.Value, а то Npgsql не знает, как обработать null
-                    insertCommand.Parameters.AddWithValue("@theme", userPref.Theme);
-                    insertCommand.Parameters.AddWithValue("@language", userPref.Language);
-                    insertCommand.Parameters.AddWithValue("@notifications_enabled", userPref.NotificationsEnabled);
-                    insertCommand.Parameters.AddWithValue("@last_login_date", userPref.LastLoginDate);
-                    insertCommand.Parameters.AddWithValue("@account_status", userPref.AccountStatus);
+                    ClientId = ClientId,
+                    LastCompletedDay = 1, // Начальный день
+                    LastWatchedVideoId = null, // Нет просмотренных видео
+                    Theme = "light", // Тема по умолчанию
+                    Language = "eng", // Язык по умолчанию
+                    NotificationsEnabled = true, // Уведомления включены по умолчанию
+                    LastLoginDate = DateTime.UtcNow, // Текущая дата и время
+                    AccountStatus = "active" // Статус аккаунта по умолчанию
+                };
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
 
-                    int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery
+                    string insertQuery = $@"INSERT INTO {userpreferences} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language, @notifications_enabled, @last_login_date, @account_status)";
 
-                    if (rowsAffected > 0)
+                    using (var insertCommand = new NpgsqlCommand(insertQuery, connection))
                     {
-                        Console.WriteLine($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
-                        _logger.LogInformation($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
-                        return true;
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService"); 
-                        _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService");
-                        return false;
+                        insertCommand.Parameters.AddWithValue("@client_id", ClientId);
+                        insertCommand.Parameters.AddWithValue("@last_completed_day", userPref.LastCompletedDay);
+                        insertCommand.Parameters.AddWithValue("@last_watched_video_id", (object)userPref.LastWatchedVideoId ?? DBNull.Value);
+                        // Здесь нужно явно преобразовать null в DBNull.Value, а то Npgsql не знает, как обработать null
+                        insertCommand.Parameters.AddWithValue("@theme", userPref.Theme);
+                        insertCommand.Parameters.AddWithValue("@language", userPref.Language);
+                        insertCommand.Parameters.AddWithValue("@notifications_enabled", userPref.NotificationsEnabled);
+                        insertCommand.Parameters.AddWithValue("@last_login_date", userPref.LastLoginDate);
+                        insertCommand.Parameters.AddWithValue("@account_status", userPref.AccountStatus);
+
+                        int rowsAffected = await insertCommand.ExecuteNonQueryAsync(); // Вот это критически важно!  // вместо insertCommand.ExecuteNonQuery
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
+                            _logger.LogInformation($"Запись в таблице {userpreferences} создана. Метод SetDefoultValuesService");
+                            return true;
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService");
+                            _logger.LogWarning($"Не удалось создать запись в таблице {userpreferences}. Метод SetDefoultValuesService");
+                            return false;
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе SetDefoultValuesService: {ex}");
+                _logger.LogError($"Ошибка в методе SetDefoultValuesService: {ex}");
+                return false;
             }
         }
 
@@ -120,7 +128,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"Успешно пройден еще один день");
-                            _logger.LogWarning($"Успешно пройден еще один день");
+                            _logger.LogInformation($"Успешно пройден еще один день");
                             return true;
                         }
                         else
@@ -135,7 +143,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе PlusOneMoreDayService: {ex}");
-                _logger.LogWarning($"Ошибка в методе PlusOneMoreDayService: {ex}");
+                _logger.LogError($"Ошибка в методе PlusOneMoreDayService: {ex}");
                 return false;
             }
            
@@ -168,7 +176,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"Успешно пройден еще один день");
-                            _logger.LogWarning($"Успешно пройден еще один день");
+                            _logger.LogInformation($"Успешно пройден еще один день");
                             return true;
                         }
                         else
@@ -183,7 +191,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе SetDefoultDayService: {ex}");
-                _logger.LogWarning($"Ошибка в методе SetDefoultDayService: {ex}");
+                _logger.LogError($"Ошибка в методе SetDefoultDayService: {ex}");
                 return false;
             }
 
@@ -218,7 +226,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"FirstName и LastName успешно изменены");
-                            _logger.LogWarning($"FirstName и LastName успешно изменены");
+                            _logger.LogInformation($"FirstName и LastName успешно изменены");
                             return true;
                         }
                         else
@@ -233,7 +241,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе ChangeFirstAndLastNameService: {ex}");
-                _logger.LogWarning($"Ошибка в методе ChangeFirstAndLastNameService: {ex}");
+                _logger.LogError($"Ошибка в методе ChangeFirstAndLastNameService: {ex}");
                 return false;
             }
         }
@@ -242,6 +250,11 @@ namespace FaceApp2.services
         {
             Console.WriteLine($"Метод ChangeLoginService вызван");
             _logger.LogInformation($"Метод ChangeLoginService вызван");
+
+            Console.WriteLine($"Id: {Id}");
+            _logger.LogInformation($"Id: {Id}");
+            Console.WriteLine($"Email: {Email}");
+            _logger.LogInformation($"Email: {Email}");
 
             string dataofclients = "dataofclients"; // Tables name
 
@@ -254,7 +267,7 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
 
-                    string query = $"UPDATE {dataofclients} SET login = @Login WHERE client_id = @id";
+                    string query = $"UPDATE {dataofclients} SET login = @Login WHERE id = @id";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
@@ -266,7 +279,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"Login успешно изменен");
-                            _logger.LogWarning($"Login успешно изменен");
+                            _logger.LogInformation($"Login успешно изменен");
                             return true;
                         }
                         else
@@ -281,7 +294,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе ChangeLoginService: {ex}");
-                _logger.LogWarning($"Ошибка в методе ChangeLoginService: {ex}");
+                _logger.LogError($"Ошибка в методе ChangeLoginService: {ex}");
                 return false;
             }
         }
@@ -313,7 +326,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"Язык успешно сменен");
-                            _logger.LogWarning($"Язык успешно сменен");
+                            _logger.LogInformation($"Язык успешно сменен");
                             return true;
                         }
                         else
@@ -328,7 +341,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе ChangeLanguageService: {ex}");
-                _logger.LogWarning($"Ошибка в методе ChangeLanguageService: {ex}");
+                _logger.LogError($"Ошибка в методе ChangeLanguageService: {ex}");
                 return false;
             }
         }
@@ -360,7 +373,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($" Дата последнего входа успешно обновлена");
-                            _logger.LogWarning($" Дата последнего входа успешно обновлена");
+                            _logger.LogInformation($" Дата последнего входа успешно обновлена");
                             return true;
                         }
                         else
@@ -376,7 +389,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе LastLoginDateService: {ex}");
-                _logger.LogWarning($"Ошибка в методе LastLoginDateService: {ex}");
+                _logger.LogError($"Ошибка в методе LastLoginDateService: {ex}");
                 return false;
             }
             
@@ -413,7 +426,7 @@ namespace FaceApp2.services
                         if (rowsAffected > 0)
                         {
                             Console.WriteLine($"Настройка notifications_enabled(уведомления) успешно обновлена");
-                            _logger.LogWarning($"Настройка notifications_enabled(уведомления) успешно обновлена");
+                            _logger.LogInformation($"Настройка notifications_enabled(уведомления) успешно обновлена");
                             return true;
                         }
                         else
@@ -428,7 +441,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка в методе NotificationsService: {ex}");
-                _logger.LogWarning($"Ошибка в методе NotificationsService: {ex}");
+                _logger.LogError($"Ошибка в методе NotificationsService: {ex}");
                 return false;
             }
         }
@@ -499,7 +512,7 @@ namespace FaceApp2.services
                         else
                         {
                             Console.WriteLine($"Не удалось обновить настройку '{columnName}'");
-                            _logger.LogWarning($"Не удалось обновить настройку '{columnName}'");
+                            _logger.LogInformation($"Не удалось обновить настройку '{columnName}'");
                             return false;
                         }
                     }
@@ -508,7 +521,7 @@ namespace FaceApp2.services
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка при обработке методом UpdateSomePreferenceService, данных из метода {MethodName}: {ex}");
-                _logger.LogWarning($"Ошибка при обработке методом UpdateSomePreferenceService, данных из метода {MethodName}: {ex}");
+                _logger.LogError($"Ошибка при обработке методом UpdateSomePreferenceService, данных из метода {MethodName}: {ex}");
                 return false;
             }
             

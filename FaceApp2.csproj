@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Views\Change\" />
     <Folder Include="wwwroot\MyVideos\" />
   </ItemGroup>
 

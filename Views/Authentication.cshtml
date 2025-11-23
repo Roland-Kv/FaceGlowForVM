@@ -210,7 +210,7 @@
             </form>
 
 
-            <form method="post" action="@Url.Action("ForgotPassword", "Account")">
+            <form method="get" action="@Url.Action("ForgotPassword", "Account")">
 
                 @Html.AntiForgeryToken() <!-- Защита от CSRF (обязательно в POST) -->
                 <button class="forgot-password-btn" type="submit">@Resources.Forgot_password</button>
