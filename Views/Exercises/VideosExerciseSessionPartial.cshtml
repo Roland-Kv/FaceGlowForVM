@@ -1,6 +1,7 @@
 ﻿@model FaceApp2.Models.ExerciseModelsSessionViewModel
 @using FaceApp2.Sources
 
+
 <head>
     @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
@@ -217,6 +218,7 @@
 
             <form method="post" action="@Url.Action("OnTheEndOfTheDay", "Home")"> @*x-ref="endForm"*@
                 <input type="hidden" name="dayNumber" :value="dayId" />
+                @*Так как Model.ContainerForModels.UserPreferences.Theme это разор код, а альпин не разор модели, поэтому и Убрать двоеточие : и поставить @@.  Никакого Alpine тут не нужно *@ 
                 <button x-show="currentExerciseIndex == exercises.length - 1"class="move-btn">
 
                     @*x-on:click="endTraining(dayId)" *@

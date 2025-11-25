@@ -52,7 +52,14 @@ namespace FaceApp2.Controllers
             return View("~/Views/Authentication.cshtml");
         }
 
-      
+        
+        public async Task<IActionResult> OnArticles()
+        {
+            
+            return View("Articles", "Home");
+        }
+
+
         [HttpPost]
         public async Task<IActionResult> OnSettings(string containerForModels = null)  
         {

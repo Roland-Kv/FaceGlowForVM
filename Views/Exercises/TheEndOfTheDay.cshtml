@@ -1,15 +1,128 @@
 ﻿@using FaceApp2.Sources
 @model int
 
-<h2>@Resources.Exercises_completed!</h2>
-<p> @Resources.You_have_completed_day: <strong>@Model</strong></p>
+<head>  
 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+    
+    <link href="https://fonts.googleapis.com/css2?family=Opium&display=swap" rel="stylesheet"> 
 
-<form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
-    <input type="hidden" name="dayNumber" value="@Model" />   @*здесь  value="@Model а не :value="@Model, так как тут альпины нет *@
-    <button x-show="currentExerciseIndex == exercises.length - 1"
-            class="btn btn-secondary"
-            style="padding: 10px 20px; font-size: 16px;">    
-        @Resources.Next 
-    </button>
-</form>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+
+   
+    
+    <style> 
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+       /*  body {
+            margin: 0;
+            background-image: url("../images/Animeted_GIF.gif");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Segoe UI", sans-serif;
+            overflow-x: hidden;
+        } */
+
+        body {
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+            overflow-y: auto; /* прокрутка для тела */
+
+            display: flex;
+            justify-content: center; /* центр по горизонтали */
+            align-items: flex-start; /* не центрировать по вертикали */
+            /* Для Firefox: невидимая полоса прокрутки */
+        }
+            /* скрыть сам scrollbar */
+            body::-webkit-scrollbar {
+                display: none;
+            }
+
+        .popup-wrapper {
+            position: fixed; /* в этом контейнере все те стили, которые были бы в window, если бы мы не ставили window в контейнер, а ставим, чтоб другие элементы по отношению к
+                    window установить, на опред позиции*/
+            top: 47%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px; /* расстояние между гифкой и кнопкой */
+
+            z-index: 9999; /* сверху всех */
+
+            color: #6d28d9;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Кнопка по центру под гифкой */
+        .next-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            background-color: green;
+            color: white;
+            cursor: pointer;
+        }
+
+            .next-btn:hover {
+            filter: brightness(130%);
+            transform: translateY(-3px); /* чуть поднимается при наведении */
+        }
+
+        .window {
+            width: 800px;
+            height: 500px;
+            padding: 12px 10px;
+            background-image: url("../images/Animeted_GIF.gif");
+            background-size: cover; /* растягивает гифку на весь блок */
+            background-position: center; /* центрирует */
+            background-repeat: no-repeat; /* чтобы не повторялась */
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+    </style>
+    
+</head>
+
+<body>
+
+    <div class="popup-wrapper">
+        <h2>@Resources.Exercises_completed!</h2>
+        <p> @Resources.You_have_completed_day: <strong>@Model</strong></p>
+
+        <!-- Всплывающее окно -->
+        <div x-show="showWindow"
+             x-transition.opacity.duration.500ms
+             class="window">
+        </div>
+
+        <div>
+            <form method="post" action="@Url.Action("PlusOneMoreDay", "Home")">
+                <input type="hidden" name="dayNumber" value="@Model" />   @*здесь  value="@Model а не :value="@Model, так как тут альпины нет *@
+                <button class="next-btn">
+                    @Resources.Next
+                </button>
+            </form>
+        </div>
+    </div>
+
+</body>
+    
+

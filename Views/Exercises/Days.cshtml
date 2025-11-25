@@ -7,6 +7,8 @@
 @using FaceApp2.Models
 @model DaysViewModel
 
+
+
 <html>
 <head>
     @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
@@ -122,40 +124,39 @@
         
     </style>
 </head>
+
+
 <body class="@(Model.ContainerForModels.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
-</body>
-</html>
-
-<!-- Кнопка Back -->
-<form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
-    <button class="back-btn"
-            type="submit"
-            x-data="{ showBack: false }"
-            x-init="setTimeout(() => showBack = true, 1000)"
-            :class="{ 'show': showBack }">
-        @Resources.Back
-    </button>
-</form>
+    <!-- Кнопка Back -->
+    <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
+        <button class="back-btn"
+                type="submit"
+                x-data="{ showBack: false }"
+                x-init="setTimeout(() => showBack = true, 1000)"
+                :class="{ 'show': showBack }">
+            @Resources.Back
+        </button>
+    </form>
 
 
-@*это главный div и в нем слушатели событий, daysList, backToDays  *@
-<div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
+    @*это главный div и в нем слушатели событий, daysList, backToDays  *@
+    <div id="app" x-data="daysList()" x-on:back-to-days.window="backToDays()">
 
-    @* x-show="!exercisesLoaded" — это уже есть у контейнера с днями. Тогда, когда ты вызываешь loadDayExercises() и делается this.exercisesLoaded = true;, 
+        @* x-show="!exercisesLoaded" — это уже есть у контейнера с днями. Тогда, когда ты вызываешь loadDayExercises() и делается this.exercisesLoaded = true;, 
     шкала прогресса скроется вместе с кнопками дней.  *@
-    <div x-show="!exercisesLoaded" style="width: 80%; margin: 20px auto; text-align: center; font-family: sans-serif; color: grey;">
-        <div>@Resources.Progress:</div>
-        <div style="width: 100%; height: 20px; border-radius: 5px; background-color: lightgrey; margin-top: 5px;">
-            <div class="progress-bar" x-bind:style="'width: ' + progressPercentage + '%; background-color: green; height: 20px; transition: width 0.5s ease-in-out; border-radius: 5px;'"></div>
+        <div x-show="!exercisesLoaded" style="width: 80%; margin: 20px auto; text-align: center; font-family: sans-serif; color: grey;">
+            <div>@Resources.Progress:</div>
+            <div style="width: 100%; height: 20px; border-radius: 5px; background-color: lightgrey; margin-top: 5px;">
+                <div class="progress-bar" x-bind:style="'width: ' + progressPercentage + '%; background-color: green; height: 20px; transition: width 0.5s ease-in-out; border-radius: 5px;'"></div>
+            </div>
         </div>
-    </div>
-    @* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
-    @* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
-    @* HTML-код шкалы прогресса должень быть внутри <div id="app" x-data="daysList()">. так как альпин код по шлкале и отображении дней в методе function daysList()  *@
+        @* x-bind:style: Эта директива Alpine.js динамически связывает ширину внутреннего div со значением переменной progressPercentage, которую мы определим дальше. *@
+        @* transition: Добавлена анимация, чтобы заполнение шкалы выглядело плавно. *@
+        @* HTML-код шкалы прогресса должень быть внутри <div id="app" x-data="daysList()">. так как альпин код по шлкале и отображении дней в методе function daysList()  *@
 
-    <div id="daysListContainer" x-show="!exercisesLoaded">
-        @* Создаем переменную, чтобы использовать ее в цикле, если значение из модели больше 30 *@
-        @* @{
+        <div id="daysListContainer" x-show="!exercisesLoaded">
+            @* Создаем переменную, чтобы использовать ее в цикле, если значение из модели больше 30 *@
+            @* @{
             int maxDays = Model.ContainerForModels.UserPreferences.LastCompletedDay;
             if (maxDays > 30)
             {
@@ -163,36 +164,42 @@
             }
         } а то он будет показывать столько дней, сколько было пройдено, а мы ушли от этой логики *@
 
-        @for (int i = 1; i <= 30; i++) // Предположим, у вас 6 дней
-        {
-            bool isUnlocked = i <= Model.ContainerForModels.UserPreferences.LastCompletedDay;
+            @for (int i = 1; i <= 30; i++) // Предположим, у вас 6 дней
+            {
+                bool isUnlocked = i <= Model.ContainerForModels.UserPreferences.LastCompletedDay;
 
-            <button type="button"
-                    class="day-button @(isUnlocked ? "" : "locked")"
-                    x-on:click="loadDayExercises(@i)"
-                    @(isUnlocked ? "" : "disabled")>
-                <div style="font-weight:bold">@Resources.Day: @i</div>
-                <div>6 exercises</div> @* Количество упражнений может быть динамическим *@
-            </button>
-            @* 1. Убрал <form>, так как AJAX-запросы будут отправляться JavaScript'ом. Т.к. когда <button> внутри <form>, то нажатие на кнопку отправляет форму на URL, указанный в атрибуте action.
+                <button type="button"
+                        class="day-button @(isUnlocked ? "" : "locked")"
+                        x-on:click="loadDayExercises(@i)"
+                        @(isUnlocked ? "" : "disabled")>
+                    <div style="font-weight:bold">@Resources.Day: @i</div>
+                    <div>6 exercises</div> @* Количество упражнений может быть динамическим *@
+                </button>
+                @* 1. Убрал <form>, так как AJAX-запросы будут отправляться JavaScript'ом. Т.к. когда <button> внутри <form>, то нажатие на кнопку отправляет форму на URL, указанный в атрибуте action.
             2. Добавил type="button". Типо для <button> сделали type="button". Т.к. если кнопка не внутри тега <form>, то она ведет себя как type="submit". Тип явно указали.
             Т.к. Type="submit" означает, что кнопка отправляет форму, в которой она находится.
             3. Добавил класс "day-button" для удобного выбора в JavaScript.
             4. Добавил data-day-id="@i" для передачи ID дня.*@
-            @* x-on:click="loadDayExercises(@i)" вызывает функцию loadDayExercises из Alpine.js компонента, передавая ID дня *@
-            @* Чекбокс пока без динамической логики, <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none"> но уже с data-day-id *@
-            @* border:1px solid black; это поставит рамку вокруг чего угодно, просто засунь в стайл *@
-         }
-    </div>
-    <!-- Контейнер для упражнений, который будет загружаться динамически -->
+                @* x-on:click="loadDayExercises(@i)" вызывает функцию loadDayExercises из Alpine.js компонента, передавая ID дня *@
+                @* Чекбокс пока без динамической логики, <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none"> но уже с data-day-id *@
+                @* border:1px solid black; это поставит рамку вокруг чего угодно, просто засунь в стайл *@
+            }
+        </div>
+        <!-- Контейнер для упражнений, который будет загружаться динамически -->
 
-    <div id="exerciseContent" style="margin-top: 20px;" x-show="exercisesLoaded" x-html="exercisePartialContent">
+        <div id="exerciseContent" style="margin-top: 20px;" x-show="exercisesLoaded" x-html="exercisePartialContent">
+        </div>
     </div>
-</div>
+</body>
+</html>
+
+
 
 
 @section Scripts {
     <script>
+
+
         document.addEventListener('alpine:init', function() { Alpine.data('exerciseSession', function(exercises, dayId) {
         return {
             exercises: exercises,     // Массив упражнений (без изменений). Вообще он из модели

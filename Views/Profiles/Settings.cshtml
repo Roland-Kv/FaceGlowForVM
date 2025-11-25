@@ -36,16 +36,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
 
     <style>
-        body {
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
+
+        @* Проблема в том, что Alpine.js инициализируется после загрузки DOM, и  до этого момента элементы с x-show="showForm" отображаются как обычные блоки. 
+        Нужно скрыть их сразу с помощью x-cloak, а не то окошки будут на мгновение мигать*@
+
+        [x-cloak] {
+            display: none !important;
         }
 
-        .light-theme {
-            background: white;
-            color: black;
+        html {
+            overflow-y: scroll; /* прокрутка всегда */
         }
+
+
+        body {
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+            overflow-y: auto; /* прокрутка для тела */
+
+            display: flex;
+            justify-content: center; /* центр по горизонтали */
+            align-items: flex-start; /* не центрировать по вертикали */
+            /* Для Firefox: невидимая полоса прокрутки */
+        }
+            /* скрыть сам scrollbar */
+            body::-webkit-scrollbar {
+                display: none;
+            }
+
 
         .dark-theme {
             background: black;
@@ -76,8 +95,9 @@
                 transform: translateY(-3px); /* чуть поднимается при наведении */
             }
 
-        .button-btn {
-            margin-top: 20px;
+        @* Чтобы кнопки были в центре экрана и располагались друг под другом, нужно: Сделать контейнер, который центрирует элементы. *@
+
+        .main-button-btn {
             padding: 15px 30px;
             font-size: 16px;
             background-color: #8B5CF6;
@@ -90,12 +110,51 @@
             transition: opacity 0.7s ease; /* плавное появление */
         }
 
+        .buttons-container {
+            /* position: fixed; */ /* контейнер фиксирован в центре экрана  но тогда, он не будет скролиться, поэтому не фиксируем, и коментим всё*/
+            /*  top: 50%; */
+            /* left: 50%; */
+            /* transform: translate(-50%, -50%); */
+            margin-top: 50px; /* чтобы не прилипало к верху */
+            display: flex;
+            flex-direction: column; /* кнопки друг под другом */
+            gap: 15px; /* расстояние между кнопками */
+            align-items: center; /* выравнивание кнопок */
+        }
+
+        .button-btn {
+            width: 300px; /* любая ширина */ 
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            gap: 10px;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 1; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .button-btn:hover {
+            background-color: #7C3AED;
+            transform: translateY(-3px); /* чуть поднимается при наведении */
+        }
+
+        
+
         .popup-box {
             margin-top: 10px;
             padding: 15px;
             background: white;
             border: 2px solid green;
             border-radius: 8px;
+            width: 300px;
+
+            /* Чтобы элементы внутри .popup-box автоматически становились по центру по ширине, тебе нужно: контейнер сделать флекс- */
+            display: flex; /* делаем флекс-контейнер */
+            flex-direction: column; /* элементы друг под другом */
+            align-items: center; /* центр по горизонтали */
         }
 
         .label {
@@ -107,9 +166,12 @@
             width: 250px;
             display: flex;
             flex-direction: column; /* Текст над input */
-            align-items: flex-start;
             gap: 6px;
             margin-bottom: 25px;
+            align-items: center; /* центрируем текст в лейбле */
+            display: flex; /* делаем флекс-контейнер */
+            flex-direction: column; /* элементы друг под другом */
+            
         }
 
             .label input {
@@ -119,193 +181,269 @@
                 color: #333; /* сделал нормальный текст, а то A9A9A9 трудно читать */
                 font-size: 16px;
                 width: 100%;
+                text-align: center; /* центрируем текст в инпуте */
             }
+
+        .confirm-btn {
+            background-color: green; /* цвет кнопки */
+            color: white; /* цвет текста */
+            font-size: 16px; /* размер текста */
+            border-radius: 12px; /* скругление */
+
+            display: block; /* Чтобы центрировался. А display: flex — это поведение контейнера, центрировать несколько элементов, применять gap*/
+            margin: 0 auto; /* Центрирование по горизонтали */
+            padding: 10px 20px; /* Чтобы не была слишком маленькой */
+
+            border: none; /* убирает серый бордер */
+            outline: none; /* убирает чёрный контур */
+        }
+
+            .confirm-btn:hover {
+                filter: brightness(130%);
+                transform: translateY(-3px);
+            }
+
+        @* Проблема в том, что стилизация элементов <option> в выпадающем списке сильно ограничена в разных браузерах, и в одном может сработать, а в другом нет
+        или кастомный CSS сделать, но работает не во всех браузерах. Это не получилось*@
+        /* Выпадающие опции */
+
+        .language-btn select {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            background-color: #8B5CF6; /* фиолетовая форма */
+            color: white;
+            cursor: pointer;
+            appearance: none; /* убирает стандартные стрелки браузера */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            outline: none; /* Убираем стандартный outline */
+        }
+
+            .language-btn select option {
+                background-color: green; /* зеленый фон у выпадающих элементов */
+                color: white; /* белый текст */
+            }
+
+            .language-btn select:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px);
+            }
+
+        
+
+        
+        
+        /* чуть поднимается при наведении */
 
     </style>
 </head>
+
 <body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+    <div>
+        <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
+            <button class="back-btn"
+                    type="submit"
+                    x-data="{ showBack: false }"
+                    x-init="setTimeout(() => showBack = true, 1000)"
+                    :class="{ 'show': showBack }">
+                @Resources.Back
+            </button>
+        </form>
+    </div>
+
+    <div class="language-btn">
+        <form asp-controller="Home" asp-action="ChangeLanguage" method="post">
+            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+            <select name="language" onchange="this.form.submit()">
+                <option value="en" selected="@(Model.UserPreferences.Language == "en")">English</option>
+                <option value="ru" selected="@(Model.UserPreferences.Language == "ru")">Русский</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="buttons-container">
+
+        @*NullReferenceException: Object reference not set to an instance of an object.: Это классическая ошибка, которая говорит о том, что переменная, на которую вы ссылаетесь, не указывает ни на какой объект.*@
+
+
+        @if (@Model.UserPreferences.NotificationsEnabled == false)
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("Notifications", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit">@Resources.Enable_notifications </button>
+                </form>
+
+            </div>
+
+        }
+        else
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("Notifications", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit"> @Resources.Disable_notifications </button>
+                </form>
+
+            </div>
+        }
+
+
+
+        @if (@Model.UserPreferences.Theme == "dark")
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit">@Resources.Change_screen_theme_to_light </button>
+                </form>
+
+            </div>
+        }
+        else
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit">@Resources.Change_screen_theme_to_dark </button>
+                </form>
+
+            </div>
+        }
+
+        @if (@Model.UserPreferences.AccountStatus != "active")
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit">@Resources.Activate_account </button>
+                </form>
+
+            </div>
+        }
+        else
+        {
+            <div>
+
+                <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
+                    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                    <button class="button-btn" type="submit">@Resources.Deactivate_account </button>
+                </form>
+
+            </div>
+        }
+
+        <div>
+
+            <form method="post" action="@Url.Action("GetCode", "Account")">
+                <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
+                <button class="button-btn" type="submit">@Resources.Change_password </button>
+            </form>
+
+        </div>
+
+        <div x-data="{ showForm: false }" x-cloak>
+
+            <!-- Кнопка для переключения формы -->
+            <button class="button-btn" type="button" @@click="showForm = !showForm">
+                @Resources.Change_username
+
+                <span x-show="!showForm">▼</span>
+                <span x-show="showForm">▲</span>
+
+            </button>
+
+            <!-- Форма, которая появляется/исчезает  confirm -->
+            <div x-show="showForm" class="popup-box">
+                <form method="post" action="@Url.Action("ChangeFirstAndLastName", "Home")">
+                    <div class="label">
+                        <label for="FirstName">@Resources.First_name:</label>
+                        <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
+                    </div>
+                    <div class="label">
+                        <label for="LastName">@Resources.Last_name:</label>
+                        <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required />
+                    </div>
+                    <div>
+                        <input type="hidden" name="Id" value="@Model.Client.Id" />
+                        <input type="hidden" name="FirstName" value="@Model.Client.FirstName" />
+                        <input type="hidden" name="LastName" value="@Model.Client.LastName" />
+                        <button class="confirm-btn" type="submit">@Resources.Commit_changes </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        <div x-data="{ showForm: false }" x-cloak>
+
+            <!-- Кнопка для переключения формы -->
+            <button class="button-btn" type="button" @@click="showForm = !showForm">
+                @Resources.Change_email
+
+                <span x-show="!showForm">▼</span>
+                <span x-show="showForm">▲</span>
+
+            </button>
+
+            <!-- Форма, которая появляется/исчезает -->
+            <div x-show="showForm" class="popup-box">
+                <form method="post" action="@Url.Action("ChangeLogin", "Home")">
+                    <div class="label">
+                        <label for="LastName">@Resources.Email:</label>
+                        <input type="text" id="Email" name="Email" placeholder="@Resources.Enter_your_email" required />
+                    </div>
+                    <div>
+                        <input type="hidden" name="Id" value="@Model.Client.Id" />
+                        <button class="confirm-btn" type="submit">@Resources.Commit_changes </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div x-data="{ showForm: false }" x-cloak>
+
+            <!-- Кнопка для переключения формы -->
+            <button class="button-btn" type="button" @@click="showForm = !showForm">
+                @Resources.Delete_account
+
+                <span x-show="!showForm">▼</span>
+                <span x-show="showForm">▲</span>
+
+            </button>
+
+            <!-- Форма, которая появляется/исчезает -->
+            <div x-show="showForm" class="popup-box">
+                <form method="post" action="@Url.Action("DeleteAccount", "Account")">
+                    <button class="confirm-btn" type="submit">@Resources.Are_you_sure </button>
+                </form>
+            </div>
+        </div>
+
+        
+    </div>
 </body>
 </html>
 
-<form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
-    <button class="back-btn"
-            type="submit"
-            x-data="{ showBack: false }"
-            x-init="setTimeout(() => showBack = true, 1000)"
-            :class="{ 'show': showBack }">
-        @Resources.Back
-    </button>
-</form>
-
-
-
-<form asp-controller="Home" asp-action="ChangeLanguage" method="post"
-      style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
-    <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-    <select name="language" onchange="this.form.submit();"
-            style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
-        <option value="en" selected="@(Model.UserPreferences.Language == "en")"
-                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
-        <option value="ru" selected="@(Model.UserPreferences.Language == "ru")"
-                style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
-    </select>
-</form>   
-
-
-@*NullReferenceException: Object reference not set to an instance of an object.: Это классическая ошибка, которая говорит о том, что переменная, на которую вы ссылаетесь, не указывает ни на какой объект.*@
-
-
-@if (@Model.UserPreferences.NotificationsEnabled == false)
-{
-    <div>
-
-        <form method="post" action="@Url.Action("Notifications", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit">@Resources.Enable_notifications </button>
-        </form>
-
-    </div>
-
-}
-else
-{
-    <div>
-
-        <form method="post" action="@Url.Action("Notifications", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit"> @Resources.Disable_notifications </button>
-        </form>
-
-    </div>
-}
-
-
-
-@if (@Model.UserPreferences.Theme == "dark")
-{
-    <div>
-
-        <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit">@Resources.Change_screen_theme_to_light </button>
-        </form>
-
-    </div>
-}
-else
-{
-    <div>
-
-        <form method="post" action="@Url.Action("ChangeScreenTheme", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit">@Resources.Change_screen_theme_to_dark </button>
-        </form>
-
-    </div>
-}
-
-@if (@Model.UserPreferences.AccountStatus != "active")
-{
-    <div>
-
-        <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit">@Resources.Activate_account </button>
-        </form>
-
-    </div>
-}
-else
-{
-    <div>
-
-        <form method="post" action="@Url.Action("ChangeAccountStatus", "Home")">
-            <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-            <button class="button-btn" type="submit">@Resources.Deactivate_account </button>
-        </form>
-
-    </div>
-}
-
-<div>
-
-    <form method="post" action="@Url.Action("GetCode", "Account")">
-        <input type="hidden" name="ClientId" value="@Model.UserPreferences.ClientId" />
-        <button class="button-btn" type="submit">Сменить пароль </button>
-    </form>
-
-</div>
-
-<div x-data="{ showForm: false }">
-
-    <!-- Кнопка для переключения формы -->
-    <button class="button-btn" type="button" @@click="showForm = !showForm">
-        Сменить имя пользователя
-
-        <span x-show="!showForm">▼</span>
-        <span x-show="showForm">▲</span>
-
-    </button>
-
-    <!-- Форма, которая появляется/исчезает -->
-    <div x-show="showForm" class="popup-box">
-        <form method="post" action="@Url.Action("ChangeFirstAndLastName", "Home")">
-            <div class="label">
-                <label for="FirstName">@Resources.First_name:</label>
-                <input type="text" id="FirstName" name="FirstName" placeholder="@Resources.Enter_your_first_name" required />
-            </div>
-            <div class="label">
-                <label for="LastName">@Resources.Last_name:</label>
-                <input type="text" id="LastName" name="LastName" placeholder="@Resources.Enter_your_last_name" required />
-            </div>
-            <div>
-                <input type="hidden" name="Id" value="@Model.Client.Id" />
-                <input type="hidden" name="FirstName" value="@Model.Client.FirstName" />
-                <input type="hidden" name="LastName" value="@Model.Client.LastName" />
-                <button type="submit">Зафиксировать изменения </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-
-<div x-data="{ showForm: false }">
-
-    <!-- Кнопка для переключения формы -->
-    <button class="button-btn" type="button" @@click="showForm = !showForm">
-        Сменить Логин
-
-        <span x-show="!showForm">▼</span>
-        <span x-show="showForm">▲</span>
-
-    </button>
-
-    <!-- Форма, которая появляется/исчезает -->
-    <div x-show="showForm" class="popup-box">
-        <form method="post" action="@Url.Action("ChangeLogin", "Home")">
-            <div class="label">
-            <label for="LastName">@Resources.Email:</label>
-            <input type="text" id="Email" name="Email" placeholder="@Resources.Enter_your_email" required />
-        <div>
-        <div class="label">
-            <input type="hidden" name="Id" value="@Model.Client.Id" />
-            <button type="submit">зафиксировать изменения </button>
-        <div>
-        
-        </form>
-    </div>
-</div>
 
 
 
 
-<div>
 
-    <form method="post" action="@Url.Action("DeleteAccount", "Account")">
-        <button class="button-btn" type="submit">@Resources.Delete_account </button>
-    </form>
 
-</div>
+
+
+
 
 
 

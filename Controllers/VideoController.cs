@@ -352,7 +352,7 @@ namespace FaceApp2.Controllers
 
         // Это действие будет возвращать ЧАСТИЧНОЕ ПРЕДСТАВЛЕНИЕ для упражнений дня
         [HttpGet] // Важно: это GET-запрос, так как JS отправляет GET
-        public IActionResult GetExercisesForDay(int dayId)
+        public IActionResult GetExercisesForDay(int dayId, string theme)
         {
             // 1. Получаем список упражнений для выбранного дня (пока что тестовые данные)
             var exercises = GetTestExercisesForDay(dayId);
@@ -363,6 +363,8 @@ namespace FaceApp2.Controllers
                 DayId = dayId,
                 Exercises = exercises
             };
+
+            
 
             // 3. Важно: возвращаем PartialView!
             // Указываем имя вашего частичного представления: "_VideosExerciseSessionPartial"

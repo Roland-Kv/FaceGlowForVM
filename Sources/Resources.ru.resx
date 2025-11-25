@@ -126,7 +126,7 @@
   <data name="Age" xml:space="preserve">
     <value>Возраст</value>
   </data>
-  <data name="Are_you_sure?" xml:space="preserve">
+  <data name="Are_you_sure" xml:space="preserve">
     <value>Вы уверенны?</value>
   </data>
   <data name="Authentication" xml:space="preserve">
@@ -318,7 +318,349 @@
   <data name="We_are" xml:space="preserve">
     <value>Мы команда Face Glow, и мы запускаем что-то особенное для всех, кто хочет заботиться о себе и выглядеть лучше и моложе. Наш продукт — это приложение, которое помогает улучшить тонус и выразительность лица, снять напряжение и усталость мышц. Мы только начинаем свой путь и предлагаем тебе быть вместе с нами, чтобы не пропустить ежедневные короткие тренировки с видео и подсказками. Также будущие программы, находящиеся в разработке, такие как: избавление от головной боли и панических атак, нормализация сосудистой системы и кровообращения и многое другое. Хочешь чувствовать себя хорошо, быть здоровым, выглядеть свежо, естественно и уверенно каждый день? Тогда оставайся с нами, а также получай советы от экспертов, эксклюзивные бонусы и обновления приложения. Будь частью нас, и вместе мы изменим нашу жизнь к лучшему! </value>
   </data>
+  <data name="1_name" xml:space="preserve">
+    <value>Подтяжка подбородка и овала лица</value>
+  </data>
+  <data name="2_name" xml:space="preserve">
+    <value>Подтяжка овала лица</value>
+  </data>
+  <data name="3_name" xml:space="preserve">
+    <value>Разглаживание носогубных складок</value>
+  </data>
+  <data name="4_name" xml:space="preserve">
+    <value>Лифтинг щёк</value>
+  </data>
+  <data name="5_name" xml:space="preserve">
+    <value>Лимфодренажный массаж</value>
+  </data>
+  <data name="6_name" xml:space="preserve">
+    <value>Лифтинг линии лба</value>
+  </data>
+  <data name="7_name" xml:space="preserve">
+    <value>Тонизирующий массаж лица</value>
+  </data>
+  <data name="8_name" xml:space="preserve">
+    <value>Подтяжка лица и шеи</value>
+  </data>
+  <data name="9_name" xml:space="preserve">
+    <value>Укрепление мышц вокруг глаз</value>
+  </data>
+  <data name="10_name" xml:space="preserve">
+    <value>Укрепление зоны вокруг глаз</value>
+  </data>
+  <data name="11_name" xml:space="preserve">
+    <value>Моргание с растяжкой уголков глаз</value>
+  </data>
+  <data name="12_name" xml:space="preserve">
+    <value>Интенсивное моргание с глубоким растяжением уголков глаз</value>
+  </data>
+  <data name="13_name" xml:space="preserve">
+    <value>Растяжение губ в стороны</value>
+  </data>
+  <data name="14_name" xml:space="preserve">
+    <value>Пальчиковый массаж от щёк до висков</value>
+  </data>
+  <data name="15_name" xml:space="preserve">
+    <value>Вертикальная волна на лбу</value>
+  </data>
+  <data name="16_name" xml:space="preserve">
+    <value>Улыбка с подтягиванием губ внутрь</value>
+  </data>
+  <data name="17_name" xml:space="preserve">
+    <value>Карандашная гимнастика для губ</value>
+  </data>
+  <data name="18_name" xml:space="preserve">
+    <value>Кулаки от подбородка к ушам</value>
+  </data>
+  <data name="19_name" xml:space="preserve">
+    <value>Скользящие тыльные стороны ладоней от подбородка к ушам</value>
+  </data>
+  <data name="20_name" xml:space="preserve">
+    <value>Лифтинг-касание</value>
+  </data>
+  <data name="21_name" xml:space="preserve">
+    <value>Акупрессура средней зоны лица</value>
+  </data>
+  <data name="22_name" xml:space="preserve">
+    <value>Разглаживание носогубных складок вверх</value>
+  </data>
+  <data name="23_name" xml:space="preserve">
+    <value>Разглаживание от носа к вискам</value>
+  </data>
+  <data name="24_name" xml:space="preserve">
+    <value>Лёгкий массаж лица с постукиванием и разглаживанием</value>
+  </data>
+  <data name="25_name" xml:space="preserve">
+    <value>Расслабляющий массаж лба и висков</value>
+  </data>
+  <data name="26_name" xml:space="preserve">
+    <value>Комплекс для расслабления лба и височной зоны</value>
+  </data>
+  <data name="27_name" xml:space="preserve">
+    <value>Комплексное упражнение для гладкости и тонуса лица</value>
+  </data>
+  <data name="28_name" xml:space="preserve">
+    <value>Сияющие щёки</value>
+  </data>
+  <data name="29_name" xml:space="preserve">
+    <value>Массаж височной зоны</value>
+  </data>
+  <data name="30_name" xml:space="preserve">
+    <value>Тонизирующий массаж лба</value>
+  </data>
+  <data name="31_name" xml:space="preserve">
+    <value>Щипковый массаж бровей</value>
+  </data>
+  <data name="32_name" xml:space="preserve">
+    <value>Точечное надавливание для расслабления глаз</value>
+  </data>
+  <data name="33_name" xml:space="preserve">
+    <value>Подтяжка щёк</value>
+  </data>
+  <data name="34_name" xml:space="preserve">
+    <value>Подтяжка овала через уши</value>
+  </data>
+  <data name="35_name" xml:space="preserve">
+    <value>Разглаживание подбородка</value>
+  </data>
+  <data name="36_name" xml:space="preserve">
+    <value>Скульптурирование линии челюсти</value>
+  </data>
+  <data name="37_name" xml:space="preserve">
+    <value>Лифтинг уголков губ</value>
+  </data>
+  <data name="38_name" xml:space="preserve">
+    <value>Воздушный поцелуй</value>
+  </data>
+  <data name="39_name" xml:space="preserve">
+    <value>Фиксированный поцелуй</value>
+  </data>
+  <data name="40_name" xml:space="preserve">
+    <value>Подтяжка уголков губ</value>
+  </data>
+  <data name="41_name" xml:space="preserve">
+    <value>Упражнение "Лошадка"</value>
+  </data>
+  <data name="42_name" xml:space="preserve">
+    <value>Упражнение "Перекатывание воздуха"</value>
+  </data>
+  <data name="43_name" xml:space="preserve">
+    <value>Упражнение "Массаж щёк кулаком"</value>
+  </data>
+  <data name="44_name" xml:space="preserve">
+    <value>Упражнение "Лимфодренажный массаж лица и шеи"</value>
+  </data>
+  <data name="45_name" xml:space="preserve">
+    <value>"Подтяжка подбородка и шеи"</value>
+  </data>
+  <data name="46_name" xml:space="preserve">
+    <value>Перекатывание воздуха с давлением рук</value>
+  </data>
+  <data name="47_name" xml:space="preserve">
+    <value>Поддержка подбородка</value>
+  </data>
+  <data name="48_name" xml:space="preserve">
+    <value>Языковая гимнастика для щёк</value>
+  </data>
+  <data name="49_name" xml:space="preserve">
+    <value>Разглаживание скул</value>
+  </data>
+  <data name="50_name" xml:space="preserve">
+    <value>Надавливание на брови</value>
+  </data>
+  <data name="51_name" xml:space="preserve">
+    <value>Надавливание на лоб</value>
+  </data>
+  <data name="52_name" xml:space="preserve">
+    <value>Давление на виски</value>
+  </data>
+  <data name="53_name" xml:space="preserve">
+    <value>Пощипывание бровей</value>
+  </data>
+  <data name="54_name" xml:space="preserve">
+    <value>Надавливание на точки под глазами</value>
+  </data>
+  <data name="55_name" xml:space="preserve">
+    <value>Указательное на виски</value>
+  </data>
+  <data name="56_name" xml:space="preserve">
+    <value>Надавливание между бровями</value>
+  </data>
+  <data name="57_name" xml:space="preserve">
+    <value>Точечный массаж щёк</value>
+  </data>
+  <data name="58_name" xml:space="preserve">
+    <value>Подтяжка скул</value>
+  </data>
+  <data name="59_name" xml:space="preserve">
+    <value>Щипки для щёк</value>
+  </data>
+  <data name="60_name" xml:space="preserve">
+    <value>Нажим на скуловые точки</value>
+  </data>
+  <data name="61_name" xml:space="preserve">
+    <value>Подъём уголков губ</value>
+  </data>
+  <data name="62_name" xml:space="preserve">
+    <value>Улыбка с сопротивлением</value>
+  </data>
+  <data name="63_name" xml:space="preserve">
+    <value>Дренаж носогубной зоны</value>
+  </data>
+  <data name="64_name" xml:space="preserve">
+    <value>Подбородочный лифт</value>
+  </data>
+  <data name="65_name" xml:space="preserve">
+    <value>Разгрузка жевательной мышцы</value>
+  </data>
+  <data name="66_name" xml:space="preserve">
+    <value>Поглаживание от подбородка к щеке</value>
+  </data>
+  <data name="67_name" xml:space="preserve">
+    <value>Массаж щёк с открытым ртом</value>
+  </data>
+  <data name="68_name" xml:space="preserve">
+    <value>Поглаживание щёк и линии нижней челюсти</value>
+  </data>
+  <data name="69_name" xml:space="preserve">
+    <value>Кольцо губ</value>
+  </data>
+  <data name="70_name" xml:space="preserve">
+    <value>Рыбка с поддержкой лба</value>
+  </data>
+  <data name="71_name" xml:space="preserve">
+    <value>Подъём от подбородка к скулам</value>
+  </data>
+  <data name="72_name" xml:space="preserve">
+    <value>Поднятие уголков губ</value>
+  </data>
+  <data name="73_name" xml:space="preserve">
+    <value>Массажный лифтинг лица</value>
+  </data>
+  <data name="74_name" xml:space="preserve">
+    <value>Массаж головы</value>
+  </data>
+  <data name="75_name" xml:space="preserve">
+    <value>Щипки на лбу</value>
+  </data>
+  <data name="76_name" xml:space="preserve">
+    <value>Гладящие и надавливающие движения на лбу</value>
+  </data>
+  <data name="77_name" xml:space="preserve">
+    <value>Разглаживание лба</value>
+  </data>
+  <data name="78_name" xml:space="preserve">
+    <value>Разглаживание межбровной зоны</value>
+  </data>
+  <data name="79_name" xml:space="preserve">
+    <value>Лифтинг уголков глаз</value>
+  </data>
+  <data name="80_name" xml:space="preserve">
+    <value>Подъём носогубных мышц</value>
+  </data>
+  <data name="81_name" xml:space="preserve">
+    <value>Дренажный массаж для лица и шеи</value>
+  </data>
+  <data name="82_name" xml:space="preserve">
+    <value>Ладони на глаза</value>
+  </data>
+  <data name="83_name" xml:space="preserve">
+    <value>Подтяжка линии нижней челюсти</value>
+  </data>
+  <data name="84_name" xml:space="preserve">
+    <value>Постукивание от верхней части груди до подбородка</value>
+  </data>
+  <data name="85_name" xml:space="preserve">
+    <value>Скручивание кожи костяшками вдоль нижней челюсти</value>
+  </data>
+  <data name="86_name" xml:space="preserve">
+    <value>Перекаты воздуха в щеках</value>
+  </data>
+  <data name="87_name" xml:space="preserve">
+    <value>Улыбка с закрытым ртом</value>
+  </data>
+  <data name="88_name" xml:space="preserve">
+    <value>Поцелуй потолка</value>
+  </data>
+  <data name="89_name" xml:space="preserve">
+    <value>Лифтинг лба с морганием</value>
+  </data>
+  <data name="90_name" xml:space="preserve">
+    <value>Повороты головы</value>
+  </data>
+  <data name="91_name" xml:space="preserve">
+    <value>Лёгкие постукивания по лицу</value>
+  </data>
+  <data name="92_name" xml:space="preserve">
+    <value>Подъёмы и опускания головы</value>
+  </data>
+  <data name="93_name" xml:space="preserve">
+    <value>Лифтинг шеи и овала с подтягиванием ушей</value>
+  </data>
+  <data name="94_name" xml:space="preserve">
+    <value>Львиный взгляд</value>
+  </data>
+  <data name="95_name" xml:space="preserve">
+    <value>Подтягивание боков шеи</value>
+  </data>
+  <data name="96_name" xml:space="preserve">
+    <value>Улыбка с сопротивлением мышцам</value>
+  </data>
+  <data name="97_name" xml:space="preserve">
+    <value>Поцелуи в потолок</value>
+  </data>
+  <data name="98_name" xml:space="preserve">
+    <value>Грациозная улыбка</value>
+  </data>
+  <data name="99_name" xml:space="preserve">
+    <value>Подтяжка нижней челюсти</value>
+  </data>
+  <data name="100_name" xml:space="preserve">
+    <value>Пальцевой лифтинг линии подбородка</value>
+  </data>
+  <data name="101_name" xml:space="preserve">
+    <value>Пробуждение шеи</value>
+  </data>
+  <data name="102_name" xml:space="preserve">
+    <value>Подъём кулаком</value>
+  </data>
+  <data name="103_name" xml:space="preserve">
+    <value>Воздушный шарик</value>
+  </data>
+  <data name="104_name" xml:space="preserve">
+    <value>Воздушная волна</value>
+  </data>
+  <data name="105_name" xml:space="preserve">
+    <value>Гладкие носогубки</value>
+  </data>
+  <data name="106_name" xml:space="preserve">
+    <value>Массаж носогубной зоны</value>
+  </data>
+  <data name="107_name" xml:space="preserve">
+    <value>Разглаживание носослёзной и скуловой зоны</value>
+  </data>
+  <data name="108_name" xml:space="preserve">
+    <value>Моргание с фиксацией лба</value>
+  </data>
+  <data name="109_name" xml:space="preserve">
+    <value>Разглаживание морщин лба</value>
+  </data>
+  <data name="110_name" xml:space="preserve">
+    <value>Комплексный лимфодренажный самомассаж</value>
+  </data>
   <data name="Enter_your_login_correctly" xml:space="preserve">
     <value>Введите логин правильно</value>
+  </data>
+  <data name="Change_password" xml:space="preserve">
+    <value>Сменить пароль</value>
+  </data>
+  <data name="Change_email" xml:space="preserve">
+    <value>Сменить email</value>
+  </data>
+  <data name="Commit_changes" xml:space="preserve">
+    <value>Зафиксировать изменения</value>
+  </data>
+  <data name="Change_username" xml:space="preserve">
+    <value>Сменить имя пользователя</value>
   </data>
 </root>

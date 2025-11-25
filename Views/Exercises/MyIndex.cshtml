@@ -4,36 +4,6 @@
 @*Файл .csproj — это основной файл проекта. В нем перечислены все файлы исходного кода.  (.cs, .cshtml), файлы ресурсов (.resx) и другие элементы, которые входят в ваш проект.*@
 
 
-@{
-    var currentCulture = Context.Request.Cookies[".AspNetCore.Culture"]?.Contains("ru") == true ? "ru" : "en";
-}
-
-<form asp-controller="Culture" asp-action="SetLanguage" method="post"
-      style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
-    <select name="language" onchange="this.form.submit();"
-            style="padding: 8px 12px; border-radius: 8px; border: 2px solid #8B5CF6; background-color: #8B5CF6;  color: black; font-size: 14px; cursor: pointer; outline: none;  appearance: none;  -webkit-appearance: none;  -moz-appearance: none;">
-        <option value="en" selected="@(currentCulture == "en")" 
-            style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6; ">English</option>
-        <option value="ru" selected="@(currentCulture == "ru")" 
-            style="background-color: white; color: black; border-radius: 8px; border: 2px solid #8B5CF6;">Русский</option>
-    </select>
-</form>
-
-
-
-@* my-button-group это крафтовое название, Главная цель таких классов — сделать ваш код более читаемым и позволить вам легко стилизовать группу элементов с помощью CSS. AboutUs  *@
-    
-
-
-
-
-@* Когда вообще использовать div, и внутри него использовать class, form, button *@
-
-@* #0b0b0b;  color: #fff;*@
-
-@{
-    ViewData["Title"] = "Home page";
-}
 
 <!-- Подключаем Alpine.js -->
 <head>
@@ -200,8 +170,37 @@
             word-break: break-word;
             text-align: center;
         }
+
+        .language-btn select {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            background-color: #8B5CF6; /* фиолетовая форма */
+            color: white;
+            cursor: pointer;
+            appearance: none; /* убирает стандартные стрелки браузера */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            outline: none; /* Убираем стандартный outline */
+        }
+
+            .language-btn select option {
+                background-color: green; /* зеленый фон у выпадающих элементов */
+                color: white; /* белый текст */
+            }
+
+            .language-btn select:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px);
+            }
+
     </style>
 </head>
+
 
 <!-- 🔹 Твоя свайп-зона -->
 <div x-data="{
@@ -286,3 +285,17 @@
         </a>
     </div>
 </div>
+
+@{
+    var currentCulture = Context.Request.Cookies[".AspNetCore.Culture"]?.Contains("ru") == true ? "ru" : "en";
+}
+
+<div class="language-btn">
+    <form asp-controller="Culture" asp-action="SetLanguage" method="post">
+        <select name="language" onchange="this.form.submit();">
+            <option value="en" selected="@(currentCulture == "en")">English</option>
+            <option value="ru" selected="@(currentCulture == "ru")">Русский</option>
+        </select>
+    </form>
+</div>
+

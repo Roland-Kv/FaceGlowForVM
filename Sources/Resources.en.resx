@@ -126,7 +126,7 @@
   <data name="Age" xml:space="preserve">
     <value>Age</value>
   </data>
-  <data name="Are_you_sure?" xml:space="preserve">
+  <data name="Are_you_sure" xml:space="preserve">
     <value>Are you sure?</value>
   </data>
   <data name="Authentication" xml:space="preserve">
@@ -328,7 +328,349 @@ Then stay with us, and also get tips from experts, exclusive bonuses, and app up
 
 Be a part of our community, and together we will make our lives better!</value>
   </data>
+  <data name="1_name" xml:space="preserve">
+    <value>Chin and Jawline Lift</value>
+  </data>
+  <data name="2_name" xml:space="preserve">
+    <value>Jawline &amp; Face Lift</value>
+  </data>
+  <data name="3_name" xml:space="preserve">
+    <value>Nasolabial Fold Smoothing</value>
+  </data>
+  <data name="4_name" xml:space="preserve">
+    <value>Cheek Lift</value>
+  </data>
+  <data name="5_name" xml:space="preserve">
+    <value>Lymphatic Drainage Massage</value>
+  </data>
+  <data name="6_name" xml:space="preserve">
+    <value>Forehead Lifting Massage</value>
+  </data>
+  <data name="7_name" xml:space="preserve">
+    <value>Revitalizing Face Massage</value>
+  </data>
+  <data name="8_name" xml:space="preserve">
+    <value>Face &amp; Neck Lift</value>
+  </data>
+  <data name="9_name" xml:space="preserve">
+    <value>Eye Muscle Strengthening</value>
+  </data>
+  <data name="10_name" xml:space="preserve">
+    <value>Eye Contour Strengthening</value>
+  </data>
+  <data name="11_name" xml:space="preserve">
+    <value>Blinking with Eye Corner Stretch</value>
+  </data>
+  <data name="12_name" xml:space="preserve">
+    <value>Intense Blinking with Deep Eye Corner Stretch</value>
+  </data>
+  <data name="13_name" xml:space="preserve">
+    <value>Horizontal Lip Stretch</value>
+  </data>
+  <data name="14_name" xml:space="preserve">
+    <value>Finger Piano Massage from Cheeks to Temples</value>
+  </data>
+  <data name="15_name" xml:space="preserve">
+    <value>Vertical Wave Forehead Massage</value>
+  </data>
+  <data name="16_name" xml:space="preserve">
+    <value>Lip-Tucked Smile Exercise </value>
+  </data>
+  <data name="17_name" xml:space="preserve">
+    <value>Pencil Lip Workout</value>
+  </data>
+  <data name="18_name" xml:space="preserve">
+    <value>Fists from Chin to Ears</value>
+  </data>
+  <data name="19_name" xml:space="preserve">
+    <value>Back-of-hand glide from chin to ears</value>
+  </data>
+  <data name="20_name" xml:space="preserve">
+    <value>Jawline Lift</value>
+  </data>
+  <data name="21_name" xml:space="preserve">
+    <value>Mid-Face Acupressure</value>
+  </data>
+  <data name="22_name" xml:space="preserve">
+    <value>Smoothing Nasolabial Folds</value>
+  </data>
+  <data name="23_name" xml:space="preserve">
+    <value>Nasolabial to Temples Smoothing</value>
+  </data>
+  <data name="24_name" xml:space="preserve">
+    <value>Gentle Facial Massage with Tapping and Smoothing</value>
+  </data>
+  <data name="25_name" xml:space="preserve">
+    <value>Forehead and Temple Relaxation Massage</value>
+  </data>
+  <data name="26_name" xml:space="preserve">
+    <value>Forehead and Temple Relaxation Routine</value>
+  </data>
+  <data name="27_name" xml:space="preserve">
+    <value>Comprehensive Exercise for Facial Smoothness and Tone</value>
+  </data>
+  <data name="28_name" xml:space="preserve">
+    <value>Cheek Lift &amp; Glow</value>
+  </data>
+  <data name="29_name" xml:space="preserve">
+    <value>Temple Area Massage</value>
+  </data>
+  <data name="30_name" xml:space="preserve">
+    <value>Toning Massage for Forehead</value>
+  </data>
+  <data name="31_name" xml:space="preserve">
+    <value>Eyebrow Pinching Massage</value>
+  </data>
+  <data name="32_name" xml:space="preserve">
+    <value>Pressure Point Eye Relaxation</value>
+  </data>
+  <data name="33_name" xml:space="preserve">
+    <value>Cheek Elevation Massage</value>
+  </data>
+  <data name="34_name" xml:space="preserve">
+    <value>Ear Pull Jawline Lift</value>
+  </data>
+  <data name="35_name" xml:space="preserve">
+    <value>Chin Smoothing</value>
+  </data>
+  <data name="36_name" xml:space="preserve">
+    <value>Jawline Sculpting</value>
+  </data>
+  <data name="37_name" xml:space="preserve">
+    <value>Mouth Corner Lift</value>
+  </data>
+  <data name="38_name" xml:space="preserve">
+    <value>Air Kiss Stretch</value>
+  </data>
+  <data name="39_name" xml:space="preserve">
+    <value>Fixed Air Kiss</value>
+  </data>
+  <data name="40_name" xml:space="preserve">
+    <value>Lip Corner Lift</value>
+  </data>
+  <data name="41_name" xml:space="preserve">
+    <value>Horse Lips" Exercise</value>
+  </data>
+  <data name="42_name" xml:space="preserve">
+    <value>Air Rolling" Exercise</value>
+  </data>
+  <data name="43_name" xml:space="preserve">
+    <value>"Cheek Massage with Fist" Exercise</value>
+  </data>
+  <data name="44_name" xml:space="preserve">
+    <value>"Lymphatic Drainage Face &amp; Neck Massage" Exercise</value>
+  </data>
+  <data name="45_name" xml:space="preserve">
+    <value>"Chin and Neck Lift"</value>
+  </data>
+  <data name="46_name" xml:space="preserve">
+    <value>Air Rolling with Hand Pressure</value>
+  </data>
+  <data name="47_name" xml:space="preserve">
+    <value>Chin Support</value>
+  </data>
+  <data name="48_name" xml:space="preserve">
+    <value>Cheek Tongue Workout</value>
+  </data>
+  <data name="49_name" xml:space="preserve">
+    <value>Cheek Smoothing</value>
+  </data>
+  <data name="50_name" xml:space="preserve">
+    <value>Eyebrow Pressure</value>
+  </data>
+  <data name="51_name" xml:space="preserve">
+    <value>Forehead Pressure Taps</value>
+  </data>
+  <data name="52_name" xml:space="preserve">
+    <value>Temple Pressure</value>
+  </data>
+  <data name="53_name" xml:space="preserve">
+    <value>Eyebrow Pinching</value>
+  </data>
+  <data name="54_name" xml:space="preserve">
+    <value>Pressure Points Under Eyes</value>
+  </data>
+  <data name="55_name" xml:space="preserve">
+    <value>Index to Temples</value>
+  </data>
+  <data name="56_name" xml:space="preserve">
+    <value>Pressure Between Brows</value>
+  </data>
+  <data name="57_name" xml:space="preserve">
+    <value>Cheek Acupressure Massage</value>
+  </data>
+  <data name="58_name" xml:space="preserve">
+    <value>Cheekbone Lift</value>
+  </data>
+  <data name="59_name" xml:space="preserve">
+    <value>Cheek Pinches</value>
+  </data>
+  <data name="60_name" xml:space="preserve">
+    <value>Cheekbone Pressure Points</value>
+  </data>
+  <data name="61_name" xml:space="preserve">
+    <value>Corner Lift</value>
+  </data>
+  <data name="62_name" xml:space="preserve">
+    <value>Smiling Resistance</value>
+  </data>
+  <data name="63_name" xml:space="preserve">
+    <value>Nasolabial Drainage</value>
+  </data>
+  <data name="64_name" xml:space="preserve">
+    <value>Chin Lift</value>
+  </data>
+  <data name="65_name" xml:space="preserve">
+    <value>Masseter Release</value>
+  </data>
+  <data name="66_name" xml:space="preserve">
+    <value>Stroking from Chin to Cheek</value>
+  </data>
+  <data name="67_name" xml:space="preserve">
+    <value>Cheek Massage with Open Mouth</value>
+  </data>
+  <data name="68_name" xml:space="preserve">
+    <value>Cheek and Jawline Smoothing Massage</value>
+  </data>
+  <data name="69_name" xml:space="preserve">
+    <value>Lip Ring</value>
+  </data>
+  <data name="70_name" xml:space="preserve">
+    <value>Forehead-Supported Fish Face</value>
+  </data>
+  <data name="71_name" xml:space="preserve">
+    <value>Chin-to-Cheek Lift</value>
+  </data>
+  <data name="72_name" xml:space="preserve">
+    <value>Corner Lift Exercise</value>
+  </data>
+  <data name="73_name" xml:space="preserve">
+    <value>Facial Lifting Massage</value>
+  </data>
+  <data name="74_name" xml:space="preserve">
+    <value>Scalp Stimulation</value>
+  </data>
+  <data name="75_name" xml:space="preserve">
+    <value>Forehead Pinches</value>
+  </data>
+  <data name="76_name" xml:space="preserve">
+    <value>Smoothing and Pressing Forehead Motions</value>
+  </data>
+  <data name="77_name" xml:space="preserve">
+    <value>Forehead Smoothing</value>
+  </data>
+  <data name="78_name" xml:space="preserve">
+    <value>Glabella Smoothing</value>
+  </data>
+  <data name="79_name" xml:space="preserve">
+    <value>Eye Corner Lifting</value>
+  </data>
+  <data name="80_name" xml:space="preserve">
+    <value>Nasolabial Muscle Lift</value>
+  </data>
+  <data name="81_name" xml:space="preserve">
+    <value>Lymphatic Drainage Massage for Face and Neck</value>
+  </data>
+  <data name="82_name" xml:space="preserve">
+    <value>Palm Eye Relaxation</value>
+  </data>
+  <data name="83_name" xml:space="preserve">
+    <value>Lower Jaw Contour Lift</value>
+  </data>
+  <data name="84_name" xml:space="preserve">
+    <value>Tapping from Upper Chest to Chin</value>
+  </data>
+  <data name="85_name" xml:space="preserve">
+    <value>Jawline Skin Twisting with Knuckles</value>
+  </data>
+  <data name="86_name" xml:space="preserve">
+    <value>Air Rolling in Cheeks</value>
+  </data>
+  <data name="87_name" xml:space="preserve">
+    <value>Closed-Mouth Smile</value>
+  </data>
+  <data name="88_name" xml:space="preserve">
+    <value>Kiss the Ceiling</value>
+  </data>
+  <data name="89_name" xml:space="preserve">
+    <value>Forehead Lift with Blinking</value>
+  </data>
+  <data name="90_name" xml:space="preserve">
+    <value>Head Turns</value>
+  </data>
+  <data name="91_name" xml:space="preserve">
+    <value>Gentle Tapping on the Face</value>
+  </data>
+  <data name="92_name" xml:space="preserve">
+    <value>Head Lifts and Drops</value>
+  </data>
+  <data name="93_name" xml:space="preserve">
+    <value>Neck and Jawline Lift with Ear Pull</value>
+  </data>
+  <data name="94_name" xml:space="preserve">
+    <value>Lion’s Gaze</value>
+  </data>
+  <data name="95_name" xml:space="preserve">
+    <value>Side Neck Lift</value>
+  </data>
+  <data name="96_name" xml:space="preserve">
+    <value>Smiling with Resistance</value>
+  </data>
+  <data name="97_name" xml:space="preserve">
+    <value>Kisses to the Ceiling</value>
+  </data>
+  <data name="98_name" xml:space="preserve">
+    <value>Graceful Smile</value>
+  </data>
+  <data name="99_name" xml:space="preserve">
+    <value>Defined Jawline Exercise</value>
+  </data>
+  <data name="100_name" xml:space="preserve">
+    <value>Chin Line Finger Lift</value>
+  </data>
+  <data name="101_name" xml:space="preserve">
+    <value>Neck Awakening</value>
+  </data>
+  <data name="102_name" xml:space="preserve">
+    <value>Fist Lift</value>
+  </data>
+  <data name="103_name" xml:space="preserve">
+    <value>Air Balloon</value>
+  </data>
+  <data name="104_name" xml:space="preserve">
+    <value>Air Wave</value>
+  </data>
+  <data name="105_name" xml:space="preserve">
+    <value>Smooth Smile Lines</value>
+  </data>
+  <data name="106_name" xml:space="preserve">
+    <value>Nasolabial Zone Massage</value>
+  </data>
+  <data name="107_name" xml:space="preserve">
+    <value>Tear Trough and Cheek Line Smoothing</value>
+  </data>
+  <data name="108_name" xml:space="preserve">
+    <value>Blinking with Forehead Hold</value>
+  </data>
+  <data name="109_name" xml:space="preserve">
+    <value>Forehead Wrinkle Smoothing</value>
+  </data>
+  <data name="110_name" xml:space="preserve">
+    <value>Lymphatic Drainage Self-Massage Routine</value>
+  </data>
   <data name="Enter_your_login_correctly" xml:space="preserve">
     <value>Enter your login correctly</value>
+  </data>
+  <data name="Change_password" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Change_email" xml:space="preserve">
+    <value>Change email</value>
+  </data>
+  <data name="Commit_changes" xml:space="preserve">
+    <value>Commit changes</value>
+  </data>
+  <data name="Change_username" xml:space="preserve">
+    <value>Change username</value>
   </data>
 </root>
