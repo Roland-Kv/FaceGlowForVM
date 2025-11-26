@@ -56,7 +56,7 @@ namespace FaceApp2.Controllers
         public async Task<IActionResult> OnArticles()
         {
             
-            return View("Articles", "Home");
+            return View("~/Views/Exercises/Articles.cshtml");
         }
 
 

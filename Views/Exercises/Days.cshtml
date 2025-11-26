@@ -195,10 +195,9 @@
 
 
 
-
+@* ГПТ говорит что это не спагетти-код, а дипсик что да, тут alpine перемешан с vanilla js в любом случае надо рефакторить, на чистый Alpine? Хотя реакт же будет, пока работает, для мвп нормально. *@
 @section Scripts {
     <script>
-
 
         document.addEventListener('alpine:init', function() { Alpine.data('exerciseSession', function(exercises, dayId) {
         return {
@@ -243,7 +242,7 @@
             
              // Выносим логику воспроизведения видео в отдельный метод
             startVideoPlayback: function() {
-                            // $nextTick гарантирует, что DOM обновится перед обращением к видеоэлементу
+                            // $nextTick гарантирует, что DOM обновится перед обращением к видеоэлементу. Это альпиновский функционал
                 this.$nextTick(() => {
                     var video = document.getElementById('exerciseVideo');
                     if (!video) return;
