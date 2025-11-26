@@ -55,8 +55,21 @@ namespace FaceApp2.Controllers
         
         public async Task<IActionResult> OnArticles()
         {
-            
-            return View("~/Views/Exercises/Articles.cshtml");
+            var clientIdClaim = User.FindFirst("ClientId");
+            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+            {
+                Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
+                _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
+                return RedirectToAction("Authentication", "Account");
+            }
+
+            // Так лучше или это антипатерн???
+            //Client client = await _accountService.GetClientByIdAsync(clientId);
+            //UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId); 
+            ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
+
+           
+            return View("~/Views/Exercises/Articles.cshtml", container);
         }
 
 

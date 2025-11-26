@@ -1,5 +1,148 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿@using FaceApp2.Sources
+@using FaceApp2.Models
+@model ContainerForModels
+
+
+
+<html>
+<head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .light-theme {
+            background: white;
+            color: black;
+        }
+
+        .dark-theme {
+            background: black;
+            color: white;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .back-btn.show {
+                opacity: 1; /* появляется плавно */
+            }
+
+            .back-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+        /* Контейнер, в котором расположены все дни */
+        #daysListContainer {
+            display: grid; /* Сетка вместо flex которая располагает кнопки в линию. Это не жёсткое ограничение, что “строка появится только если есть ровно 5 элементов”.*/
+            /* flex-wrap: wrap;  Этот параметр используется только с display: flex  чтобы элементы переносились на новую строку, если не помещаются.*/
+            /* она говорит браузеру: “в каждой строке можно разместить до 5 элементов, а дальше переноси на следующую”.*/
+            grid-template-columns: repeat(5, 1fr); /* Ровно 5 кнопок в ряду */
+            justify-content: center; /* Центрируем кнопки по центру */
+            gap: 72px; /* Отступ между кнопками */
+            width: 80%; /* Та же ширина, что у шкалы прогресса */
+            margin: 20px auto; /* Центрируем блок по горизонтали */
+        }
+
+        /* Стили кнопок дней */
+        .day-button {
+            width: 150px; /* фиксированная ширина кнопки */
+            height: 100px; /* фиксированная высота */
+            border-radius: 10px;
+            border: none;
+            background-color: #8B5CF6; /* фиолетовая кнопка */
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+
+            /* Эффект при наведении */
+            .day-button:hover {
+                background-color: #7C3AED; /* темнее */
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+            .day-button.locked {
+                background-color: #b3b3b3; /* серый цвет */
+                color: #666;
+                cursor: not-allowed;
+                box-shadow: none;
+                transform: none;
+            }
+
+                .day-button.locked:hover {
+                    background-color: #b3b3b3; /* без эффекта наведения */
+                    transform: none;
+                }
+
+    </style>
+</head>
+
+
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+    <!-- Кнопка Back -->
+    <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
+        <button class="back-btn"
+                type="submit"
+                x-data="{ showBack: false }"
+                x-init="setTimeout(() => showBack = true, 1000)"
+                :class="{ 'show': showBack }">
+            @Resources.Back
+        </button>
+    </form>
+
+
+
+    <div>
+
+        <div class="daysListContainer">
+
+            @for (int i = 1; i <= 30; i++) // Предположим, у вас 6 дней
+            {
+                bool isUnlocked = i < Model.UserPreferences.LastCompletedDay;
+
+                <button type="button"
+                        class="day-button @(isUnlocked ? "" : "locked")"
+                        x-on:click="loadDayExercises(@i)"
+                        @(isUnlocked ? "" : "disabled")>
+                    <div style="font-weight:bold">@Resources.Day: @i</div>
+                </button>
+                @* 1. Убрал <form>, так как AJAX-запросы будут отправляться JavaScript'ом. Т.к. когда <button> внутри <form>, то нажатие на кнопку отправляет форму на URL, указанный в атрибуте action.
+            2. Добавил type="button". Типо для <button> сделали type="button". Т.к. если кнопка не внутри тега <form>, то она ведет себя как type="submit". Тип явно указали.
+            Т.к. Type="submit" означает, что кнопка отправляет форму, в которой она находится.
+            3. Добавил класс "day-button" для удобного выбора в JavaScript.
+            4. Добавил data-day-id="@i" для передачи ID дня.*@
+                @* x-on:click="loadDayExercises(@i)" вызывает функцию loadDayExercises из Alpine.js компонента, передавая ID дня *@
+                @* Чекбокс пока без динамической логики, <input type="checkbox" class="day-checkbox" data-day-id="@i" style="width:20px; height:20px; pointer-events:none"> но уже с data-day-id *@
+                @* border:1px solid black; это поставит рамку вокруг чего угодно, просто засунь в стайл *@
+            }
+        </div>
+        <!-- Контейнер для упражнений, который будет загружаться динамически -->
+    </div>
+</body>
+</html>

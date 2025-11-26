@@ -138,9 +138,10 @@ namespace FaceApp2.Controllers
                 return RedirectToAction("Authentication", "Account");
             }
 
-            Client client = await _accountService.GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
-            ContainerForModels container = new ContainerForModels { Client = client, UserPreferences = userPreferences };
+            // Так лучше или это антипатерн???
+            //Client client = await _accountService.GetClientByIdAsync(clientId);
+            //UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId); 
+            ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
 
             DaysViewModel daysViewModel = new DaysViewModel
             {
