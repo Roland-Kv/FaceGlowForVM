@@ -35,30 +35,35 @@ namespace FaceApp2.Controllers
     {
         private readonly AccountService _accountService;
         private readonly ILogger<VideoController> _logger;
+        private readonly VideoService _videoService;
 
         public List<string> urls = new List<string>();
         public List<string> videoPaths = new List<string>();
-        
+
         //Если приложение перезапускается(например, из-за изменения кода или перезагрузки сервера),
         //статическая переменная сбрасывается в исходное значение.Так как сбрасывается всё в оперативной памяти
 
-        public string url = "https://drive.google.com/uc?export=download&id=1GV4LLVHKcnbZ0ezdHB3dzKOfTAysoEHU";
-        public string url2 = "https://drive.google.com/uc?export=download&id=15EMbHhn3F4xIu_1x2JwbAfTKEjTk7OfS";
-        public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
+        //public string url = "https://drive.google.com/uc?export=download&id=1GV4LLVHKcnbZ0ezdHB3dzKOfTAysoEHU";
+        //public string url2 = "https://drive.google.com/uc?export=download&id=15EMbHhn3F4xIu_1x2JwbAfTKEjTk7OfS";
+        //public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
 
-       
-        public VideoController(ILogger<VideoController> logger, AccountService accountService)
+        public VideoController(ILogger<VideoController> logger, AccountService accountService, VideoService videoService)
         {
             this._logger = logger;
             this._accountService = accountService;
+            this._videoService = videoService;
 
-            urls.Add(url);
-            urls.Add(url2);
-            urls.Add(url3);
+
+            
+            // urls.Add(url);
+            // urls.Add(url2);
+            // urls.Add(url3);
         }
 
         public async Task<IActionResult> DownloadVideo()  // ОСТАВИТЬ ТУТ
         {
+            urls = await _videoService.GetVideos();
+
             if (!Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "MyVideos")))
             {
                 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "MyVideos"));

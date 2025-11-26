@@ -24,7 +24,7 @@ namespace FaceApp2
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args); 
+            var builder = WebApplication.CreateBuilder(args);
             // В ASP.NET Core работает Dependency Injection (DI), который автоматически передаёт зарегистрированные сервисы в конструкторы контроллеров (и других классов).
 
             builder.Logging.AddConsole();
@@ -65,20 +65,24 @@ namespace FaceApp2
 
             // Регистрируем конфигурацию DatabaseSettingsService
             builder.Services.Configure<DatabaseSettingsService>(builder.Configuration.GetSection("ConnectionStrings")); // Секция из appsettings.json
+            builder.Services.Configure<VideoLinksSettingServise>(builder.Configuration.GetSection("VideoLinksSettingServise")); // Секция из appsettings.json
+            
+
             builder.Services.AddScoped<SendCodeOnMale>(); // Регистрируем генерацию кода. ASP.NET Core автоматически внедрит IMemoryCache в конструктор SendCodeOnMale
                                                           // Ведь IMemoryCache уже зарегистрирован в DI-контейнере по умолчанию. DI сделает это за тебя автоматически. 
             builder.Services.AddScoped<MyDatabaseService>(); //Регистрируем MyDatabaseService(если он зависит от конфигурации)  Или Transient/Singleton, в зависимости от логики
+
 
             builder.Services.AddHttpContextAccessor();  // теперь контейнер DI сможет найти и предоставить IHttpContextAccessor вашему CultureService
 
             builder.Services.AddScoped<CultureService>(provider =>
             {
-                var logger = provider.GetRequiredService<ILogger<CultureService>>(); 
+                var logger = provider.GetRequiredService<ILogger<CultureService>>();
                 var httpContextAccessor = provider.GetRequiredService<IHttpContextAccessor>(); // Добавляем логгер
-                return new CultureService(httpContextAccessor, logger); 
+                return new CultureService(httpContextAccessor, logger);
             }); // Сервис для управления культурой (локализацией) приложения. 
 
-            
+
             // builder.Services.AddSingleton<GenerateJWTtokenService>(); если сервис не будет иметь состояния то быть синглтоном(Сервис не хранит данных между вызовами методов)
             // Scoped создаёт один экземпляр на HTTP-запрос.
             // Singleton создаёт один экземпляр на всё время работы приложения. состояние сохраняется между запросами. В моем случае подходят оба. 
@@ -99,16 +103,24 @@ namespace FaceApp2
                 var dbService = provider.GetRequiredService<MyDatabaseService>();
                 var sendCodeService = provider.GetRequiredService<SendCodeOnMale>();
                 var logger = provider.GetRequiredService<ILogger<AccountService>>(); // Добавляем логгер
-                var userpreferencesservice = provider.GetRequiredService<UserPreferencesService>();  
+                var userpreferencesservice = provider.GetRequiredService<UserPreferencesService>();
 
                 return new AccountService(dbService.GetConnectionString(), sendCodeService, logger, userpreferencesservice);
             }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 
+            builder.Services.AddScoped<VideoService>(provider =>
+            {
+                var logger = provider.GetRequiredService<ILogger<VideoService>>();
+                var settings = provider.GetRequiredService<IOptions<VideoLinksSettingServise>>();
+                return new VideoService(settings, logger);
+            }); 
+
+            // VideoServise
             //Configure — для настроек Привязывает секцию конфигурации(например, из appsettings.json) к классу-модели и регистрирует её как IOptions<T>.
             // AddScoped - для сервисов Регистрирует класс в DI-контейнере с указанным временем жизни (Scoped, Transient, Singleton).
 
-            
+
 
 
             builder.Services.AddAuthorization();
