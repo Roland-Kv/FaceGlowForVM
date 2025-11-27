@@ -673,4 +673,7 @@ Be a part of our community, and together we will make our lives better!</value>
   <data name="Change_username" xml:space="preserve">
     <value>Change username</value>
   </data>
+  <data name="Admin_Control_Panel" xml:space="preserve">
+    <value>AdminControlPanel</value>
+  </data>
 </root>

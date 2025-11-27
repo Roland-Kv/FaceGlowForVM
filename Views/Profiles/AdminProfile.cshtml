@@ -82,6 +82,13 @@
         </form>
     </div>
 
+    <div>
+        <form method="get" action="@Url.Action("OnAdminControlPanel", "Admin")">
+            @Html.AntiForgeryToken()
+            <button type="submit"> @Resources.Admin_Control_Panel </button>
+        </form>
+    </div>
+
 
     <div>
         <form method="post" action="@Url.Action("LogOut", "Account")">

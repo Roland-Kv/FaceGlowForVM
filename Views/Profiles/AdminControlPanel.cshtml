@@ -1,0 +1,99 @@
+﻿@using FaceApp2.Sources
+@using FaceApp2.Models
+@model ContainerForModels
+
+
+<head>
+    @* для адаптивности на мобилах, чтоб открывало через дев тулз width=device-width → страница будет соответствовать ширине экрана устройства. initial-scale=1.0 *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--  -->
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .light-theme {
+            background: white;
+            color: black;
+        }
+
+        .dark-theme {
+            background: black;
+            color: white;
+        }
+
+
+        .Logout-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #8B5CF6;
+            color: white;
+            border: none;
+            border-radius: 12px; /* скругленные края */
+            cursor: pointer;
+            opacity: 0; /* скрыта по умолчанию */
+            transition: opacity 0.7s ease; /* плавное появление */
+        }
+
+            .Logout-btn.show {
+                opacity: 1; /* появляется плавно */
+            }
+
+            .Logout-btn:hover {
+                background-color: #7C3AED;
+                transform: translateY(-3px); /* чуть поднимается при наведении */
+            }
+
+    </style>
+</head>
+
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+    <div>
+        <form method="get" action="@Url.Action("OnVideos", "Video")">
+            <button type="submit">@Resources.Exercises </button>
+        </form>
+    </div>
+
+    <div>
+        <form method="post" action="@Url.Action("OnSettings", "Home")">
+            @{
+                var containerForModels = Newtonsoft.Json.JsonConvert.SerializeObject(Model); // Сериализация объекта UserPreferences в JSON
+            }
+            <input type="hidden" name="containerForModels" value="@containerForModels" />
+            <button type="submit">@Resources.Settings </button>
+        </form>
+    </div>
+
+
+    <div>
+        <form method="post" action="@Url.Action("OnArticles", "Home")">
+
+            <button type="submit">OnArticles </button>
+        </form>
+    </div>
+
+
+    <div>
+        <form method="post" action="@Url.Action("LogOut", "Account")">
+
+            @Html.AntiForgeryToken()
+            <button class="Logout-btn"
+                    type="submit"
+                    x-data="{ showBack: false }"
+                    x-init="setTimeout(() => showBack = true, 1000)"
+                    :class="{ 'show': showBack }">
+                @Resources.Logout
+            </button>
+        </form>
+        @*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
+        @* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
+        @*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
+    Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
+    </div>
+
+</body>

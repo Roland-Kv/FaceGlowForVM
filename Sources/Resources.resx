@@ -1023,4 +1023,7 @@ Ready to begin? Then swipe and let’s get started!)</value>
   <data name="Change_username" xml:space="preserve">
     <value>Change username</value>
   </data>
+  <data name="Admin_Control_Panel" xml:space="preserve">
+    <value>AdminControlPanel</value>
+  </data>
 </root>

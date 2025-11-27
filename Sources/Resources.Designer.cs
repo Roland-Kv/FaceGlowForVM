@@ -1114,6 +1114,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на AdminControlPanel.
+        /// </summary>
+        public static string Admin_Control_Panel {
+            get {
+                return ResourceManager.GetString("Admin_Control_Panel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Age.
         /// </summary>
         public static string Age {

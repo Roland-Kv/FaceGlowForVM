@@ -43,21 +43,20 @@ namespace FaceApp2.Controllers
         //Если приложение перезапускается(например, из-за изменения кода или перезагрузки сервера),
         //статическая переменная сбрасывается в исходное значение.Так как сбрасывается всё в оперативной памяти
 
-        //public string url = "https://drive.google.com/uc?export=download&id=1GV4LLVHKcnbZ0ezdHB3dzKOfTAysoEHU";
-        //public string url2 = "https://drive.google.com/uc?export=download&id=15EMbHhn3F4xIu_1x2JwbAfTKEjTk7OfS";
-        //public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
-
+      /*  public string url = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
+        public string url2 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
+        public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
+*/
         public VideoController(ILogger<VideoController> logger, AccountService accountService, VideoService videoService)
         {
             this._logger = logger;
             this._accountService = accountService;
             this._videoService = videoService;
 
-
             
-            // urls.Add(url);
-            // urls.Add(url2);
-            // urls.Add(url3);
+            /*urls.Add(url);
+            urls.Add(url2);
+            urls.Add(url3)*/;
         }
 
         public async Task<IActionResult> DownloadVideo()  // ОСТАВИТЬ ТУТ

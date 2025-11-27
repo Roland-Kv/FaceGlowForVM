@@ -22,10 +22,13 @@ namespace FaceApp2.Controllers
             this._sendCodeOnMale = sendCodeOnMale;
         }
         // GET: AdminController
-        public ActionResult Index()
+        public async Task<IActionResult> OnAdminControlPanel()
         {
-            return View();
+            return View("~/Views/Profiles/AdminControlPanel.cshtml");
         }
+
+
+
 
         // GET: AdminController/Details/5
         public ActionResult Details(int id)

@@ -663,4 +663,7 @@
   <data name="Change_username" xml:space="preserve">
     <value>Сменить имя пользователя</value>
   </data>
+  <data name="Admin_Control_Panel" xml:space="preserve">
+    <value>Административная панель</value>
+  </data>
 </root>

@@ -186,10 +186,11 @@
         @* Показываем, только если есть текущее упражнение *@ 
         <h3>@Resources.Current_exercise: <span x-text="currentExercise.name"></span></h3>
 
-        @* controls для того, чтоб был плей и пауза видео *@
-        @* autoplay - видео автоматически запускается. muted - видео без звука, иначе само не включится без клика. А за клик мы саму кнопку берем. playsinline - для мобильных Safari/Chrome.*@ 
+        @* controls (я его убрал) для того, чтоб был плей и пауза видео *@
+        @* autoplay (я его убрал, был перед muted)- видео автоматически запускается, до рендинга страницы(а после рендинга звук включал), так как иначе,  
+        при рендинге со звуком бы оно автоматом не запускалось бы. muted - видео без звука, иначе само не включится без клика. А за клик мы саму кнопку берем. playsinline - для мобильных Safari/Chrome.*@ 
         <div class ="video-wrapper">
-            <video id="exerciseVideo" autoplay muted playsinline controls>
+            <video id="exerciseVideo"  muted playsinline>
                 <source x-bind:src="currentExercise.videoURL" type="video/mp4">
                 @*В вашей модели C# свойство называется VideoURL. •	В JSON, который приходит в Alpine.js, оно тоже называется videoURL. 
                 Но в разметке вы использовали currentExercise.videoUrl, а такого свойства не было — поэтому Alpine.js не мог найти

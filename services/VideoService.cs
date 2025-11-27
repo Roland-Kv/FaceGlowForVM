@@ -56,11 +56,11 @@ namespace FaceApp2.services
                 //videoPaths.Add(GetUrlVideo("link1").ToString());
                 string a = await GetUrlVideo("link2");
                 string b = await GetUrlVideo("link2");
-                //string v = await GetUrlVideo("link2");
+                string v = await GetUrlVideo("link2");
 
                 videoPaths.Add(a);
                 videoPaths.Add(b);
-                //videoPaths.Add(v);
+                videoPaths.Add(v);
 
                 return videoPaths;
 
