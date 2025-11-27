@@ -105,18 +105,18 @@
 
 
 <body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
-    <!-- Кнопка Back -->
-    <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
-        <button class="back-btn"
-                type="submit"
-                x-data="{ showBack: false }"
-                x-init="setTimeout(() => showBack = true, 1000)"
-                :class="{ 'show': showBack }">
-            @Resources.Back
-        </button>
-    </form>
-
-
+    
+    <div>
+        <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
+            <button class="back-btn"
+                    type="submit"
+                    x-data="{ showBack: false }"
+                    x-init="setTimeout(() => showBack = true, 1000)"
+                    :class="{ 'show': showBack }">
+                @Resources.Back
+            </button>
+        </form>
+    </div>
 
     <div>
 

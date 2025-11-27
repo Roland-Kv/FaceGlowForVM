@@ -1,6 +1,9 @@
 ﻿using FaceApp2.services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
 
 namespace FaceApp2.Controllers
 {
@@ -22,8 +25,32 @@ namespace FaceApp2.Controllers
             this._sendCodeOnMale = sendCodeOnMale;
         }
         // GET: AdminController
-        public async Task<IActionResult> OnAdminControlPanel()
+
+        [Authorize]
+        public async Task<IActionResult> OnAdminControlPanel() 
         {
+            Console.WriteLine("Метод OnAdminControlPanel вызван!");
+            _logger.LogInformation("Метод OnAdminControlPanel вызван!");
+
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод OnAdminControlPanel");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, { User.Identity?.Name} Метод OnAdminControlPanel");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+                // Пользователь будет перенаправлен, а не просто увидит страницу MyIndex.
+                // LogOut удаляет сессионные куки, т.е. состояние пользователя, а здесь пользователь не изменял состояние, он просто пытался открыть страницу.
+                // LogOut имеет смысл только если хочешь принудительно завершить сессию для нарушителя. Обычно это делают только для подозрительных действий,
+                // например, подозрительная активность
+
+            }
+
+
             return View("~/Views/Profiles/AdminControlPanel.cshtml");
         }
 

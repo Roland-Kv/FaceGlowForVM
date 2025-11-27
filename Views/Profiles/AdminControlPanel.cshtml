@@ -1,6 +1,4 @@
 ﻿@using FaceApp2.Sources
-@using FaceApp2.Models
-@model ContainerForModels
 
 
 <head>
@@ -25,7 +23,7 @@
         }
 
 
-        .Logout-btn {
+        .back-btn {
             position: fixed;
             top: 20px;
             left: 20px;
@@ -40,11 +38,11 @@
             transition: opacity 0.7s ease; /* плавное появление */
         }
 
-            .Logout-btn.show {
+            .back-btn.show {
                 opacity: 1; /* появляется плавно */
             }
 
-            .Logout-btn:hover {
+            .back-btn:hover {
                 background-color: #7C3AED;
                 transform: translateY(-3px); /* чуть поднимается при наведении */
             }
@@ -52,48 +50,21 @@
     </style>
 </head>
 
-<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
-    <div>
-        <form method="get" action="@Url.Action("OnVideos", "Video")">
-            <button type="submit">@Resources.Exercises </button>
-        </form>
-    </div>
+<body>
+    
 
     <div>
-        <form method="post" action="@Url.Action("OnSettings", "Home")">
-            @{
-                var containerForModels = Newtonsoft.Json.JsonConvert.SerializeObject(Model); // Сериализация объекта UserPreferences в JSON
-            }
-            <input type="hidden" name="containerForModels" value="@containerForModels" />
-            <button type="submit">@Resources.Settings </button>
-        </form>
-    </div>
-
-
-    <div>
-        <form method="post" action="@Url.Action("OnArticles", "Home")">
-
-            <button type="submit">OnArticles </button>
-        </form>
-    </div>
-
-
-    <div>
-        <form method="post" action="@Url.Action("LogOut", "Account")">
-
+        <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
             @Html.AntiForgeryToken()
-            <button class="Logout-btn"
+            <button class="back-btn"
                     type="submit"
                     x-data="{ showBack: false }"
                     x-init="setTimeout(() => showBack = true, 1000)"
                     :class="{ 'show': showBack }">
-                @Resources.Logout
+                @Resources.Back
             </button>
         </form>
-        @*Здесь не надо <input type="hidden" id="Login" name="Login" value="@Model.Login" />  *@
-        @* value="@Model.Login" потому, что в метод LogOut не нужно передавать  параметров, вся инфа для выхода уже находится в Claims внутри  *@
-        @*<input type="hidden"> — это поле, которое невидимо для пользователя. Оно для отправки на сервер данных. 
-    Когда юзер отправляет POST-запрос на LogOut, его аутентификационный cookie уже отправляется вместе с запросом. />  *@
     </div>
 
+    
 </body>

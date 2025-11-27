@@ -299,6 +299,8 @@ namespace FaceApp2.Controllers
         {
             var claims = new List<Claim>
             {
+                // почему не new Claim(ClaimTypes.Email, authResult.Email). Так как ClaimTypes.Email желательно, для валидного, трушного email юзать. 
+                // а в ClaimTypes.Name можно и email и логин юзать(т.е. строку). Ваще ASP.NET Identity/ClaimsPrincipal не проверяет формат, но некоторые библиотеки могут заругаться, т.к. ждут валидность
                 new Claim(ClaimTypes.Name, authResult.Email),
                 new Claim(ClaimTypes.Role, authResult.Role),
                 new Claim("ClientId", authResult.ClientId.ToString())
