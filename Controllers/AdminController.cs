@@ -1,7 +1,9 @@
-﻿using FaceApp2.services;
+﻿using FaceApp2.Models;
+using FaceApp2.services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Security.Claims;
 
 
@@ -9,7 +11,7 @@ namespace FaceApp2.Controllers
 {
     public class AdminController : Controller
     {
-        private readonly AccountService _accountService;
+        private readonly AdminActionsService _adminActionsService;
 
         private readonly CultureService _cultureService;
 
@@ -17,10 +19,10 @@ namespace FaceApp2.Controllers
 
         private readonly ILogger<AccountController> _logger;
 
-        public AdminController(AccountService accountService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale)
+        public AdminController(AdminActionsService adminActionsService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale)
         {
             this._cultureService = cultureService;
-            this._accountService = accountService;
+            this._adminActionsService = adminActionsService;
             this._logger = logger;
             this._sendCodeOnMale = sendCodeOnMale;
         }
@@ -49,19 +51,61 @@ namespace FaceApp2.Controllers
                 // например, подозрительная активность
 
             }
+            int page = 1; // по умолчанию первая страница
+            List<UsersModelForAdmins> users = await _adminActionsService.GetAllUserService(page);
 
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = new UsersModelForAdminsWithPage
+            {
+                Users = users,
+                Page = page
+            };
 
-            return View("~/Views/Profiles/AdminControlPanel.cshtml");
+            if (users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
+                _logger.LogError("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
+                return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
         }
-
-
 
 
         // GET: AdminController/Details/5
-        public ActionResult Details(int id)
+        public async Task<IActionResult> GetUsers(int page)
         {
-            return View();
+            Console.WriteLine("Метод GetAllUser вызван!");
+            _logger.LogInformation("Метод GetAllUser вызван!");
+
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод OnAdminControlPanel");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод OnAdminControlPanel");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); 
+            }
+
+            List<UsersModelForAdmins> users = await _adminActionsService.GetAllUserService(page);
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = new UsersModelForAdminsWithPage
+            {
+                Users = users,
+                Page = page
+            };
+
+            if (users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
+                _logger.LogError("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
+                return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
         }
+
+
 
         // GET: AdminController/Create
         public ActionResult Create()

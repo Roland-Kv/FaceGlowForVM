@@ -1026,4 +1026,7 @@ Ready to begin? Then swipe and let’s get started!)</value>
   <data name="Admin_Control_Panel" xml:space="preserve">
     <value>AdminControlPanel</value>
   </data>
+  <data name="This_user_is_already_registered" xml:space="preserve">
+    <value>This user is already registered</value>
+  </data>
 </root>

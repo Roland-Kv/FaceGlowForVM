@@ -114,13 +114,19 @@ namespace FaceApp2
                 var logger = provider.GetRequiredService<ILogger<VideoService>>();
                 var settings = provider.GetRequiredService<IOptions<VideoLinksSettingServise>>();
                 return new VideoService(settings, logger);
-            }); 
+            });
 
             // VideoServise
             //Configure — для настроек Привязывает секцию конфигурации(например, из appsettings.json) к классу-модели и регистрирует её как IOptions<T>.
             // AddScoped - для сервисов Регистрирует класс в DI-контейнере с указанным временем жизни (Scoped, Transient, Singleton).
 
+            builder.Services.AddScoped<AdminActionsService>(provider =>
+            {
+                var dbService = provider.GetRequiredService<MyDatabaseService>();
+                var logger = provider.GetRequiredService<ILogger<AdminActionsService>>(); // Добавляем логгер
 
+                return new AdminActionsService(dbService.GetConnectionString(), logger);
+            }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 
             builder.Services.AddAuthorization();

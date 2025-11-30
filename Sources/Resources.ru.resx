@@ -666,4 +666,7 @@
   <data name="Admin_Control_Panel" xml:space="preserve">
     <value>Административная панель</value>
   </data>
+  <data name="This_user_is_already_registered" xml:space="preserve">
+    <value>Такой пользователь уже зарегистрирован</value>
+  </data>
 </root>

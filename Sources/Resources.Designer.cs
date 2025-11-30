@@ -2764,6 +2764,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на This user is already registered.
+        /// </summary>
+        public static string This_user_is_already_registered {
+            get {
+                return ResourceManager.GetString("This_user_is_already_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на We are Face Glow, and we are launching something special for everyone who wants to take care of themselves and feel more refreshed and youthful..
         /// </summary>
         public static string We_are {

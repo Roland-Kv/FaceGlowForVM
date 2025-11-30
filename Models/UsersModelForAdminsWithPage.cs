@@ -1,0 +1,10 @@
+﻿namespace FaceApp2.Models
+{
+    public class UsersModelForAdminsWithPage
+    {
+        public List<UsersModelForAdmins> Users { get; set; }
+
+        public int Page { get; set; }
+       
+    }
+}

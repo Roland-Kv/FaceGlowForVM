@@ -264,6 +264,34 @@
             text-align: center;
         }
 
+        .error-window {
+            position: fixed;
+            top: 30%; /* выше лейбла на ~10% экрана */
+            right: 500px; /* сдвигаем влево от лейбла: ширина лейбла 250px + небольшой отступ */
+            width: 250px; /* совпадает с шириной лейбла */
+            padding: 12px 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: red;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+        }
+
+        .error-text {
+            color: red;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            text-align: center;
+        }
+
     </style>
 
 </head>
@@ -292,6 +320,14 @@
       const passwordRed = !(this.password.length >= 6 && this.password.length <=12 && /\d/.test(this.password));
       return isRed(this.firstName) || isRed(this.lastName) || isRed(this.age) || isRed(this.email) || passwordRed;
     }}">
+
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="error-window">
+            @Resources.This_user_is_already_registered
+        </div>
+    }
 
     <!-- Кнопка Back -->
     <div>

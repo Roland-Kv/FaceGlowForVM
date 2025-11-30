@@ -1,4 +1,5 @@
 ﻿@using FaceApp2.Sources
+@model UsersModelForAdminsWithPage
 
 
 <head>
@@ -52,7 +53,6 @@
 
 <body>
     
-
     <div>
         <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
             @Html.AntiForgeryToken()
@@ -65,6 +65,66 @@
             </button>
         </form>
     </div>
+
+    <div>
+        <form method="get" action="@Url.Action("GetUsers", "Admin")">
+            @Html.AntiForgeryToken()
+            @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:*@
+            <input type="hidden" id="currentPage" name="Page" value="@(Model.Page + 1)" />
+            <button >
+                Next page
+            </button>
+        </form>
+    </div>
+    <div>
+        <form method="get" action="@Url.Action("GetUsers", "Admin")">
+            @Html.AntiForgeryToken()
+            @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:*@
+            <input type="hidden" id="currentPage" name="Page" value="@(Model.Page - 1)" />
+            <button>
+                Previous page
+            </button>
+        </form>
+    </div>
+
+    <h2>Список пользователей</h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя</th>
+                <th>Фамилия</th>
+                <th>Email</th>
+                <th>Роль</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model.Users != null && Model.Users.Count > 0)
+            {
+                foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.id</td>
+                        <td>@user.firstname</td>
+                        <td>@user.laststname</td>
+                        <td>@user.email</td>
+                        <td>@user.role</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5">Нет пользователей</td>
+                </tr>
+
+                @* colspan = "5" — объединяет 5 ячеек таблицы в одну, чтобы сообщение “Нет пользователей” растягивалось на всю строку и не ломало таблицу, в случае чего*@
+                
+            }
+        </tbody>
+    </table>
 
     
 </body>
