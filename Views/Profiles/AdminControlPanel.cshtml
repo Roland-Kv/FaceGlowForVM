@@ -76,16 +76,29 @@
             </button>
         </form>
     </div>
+
     <div>
         <form method="get" action="@Url.Action("GetUsers", "Admin")">
             @Html.AntiForgeryToken()
-            @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:*@
-            <input type="hidden" id="currentPage" name="Page" value="@(Model.Page - 1)" />
-            <button>
+            @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:   *@
+            @* и для этого просто пишешь onclick="document.getElementById('currentPage').value = @(Model.Page)" это чистый js, работает в любом HTML сразу, это не Альпин. *@
+            <input type="hidden" id="currentPage" name="Page" value="@(Model.Page > 1 ? Model.Page - 1 : 1)" />
+
+            @* Надо сделать так, а не просто Model.Page - 1, а не то сам браузер будет каждый раз переходить со страницы 1, он уйдет на страницу 0, потом на -1 и т.д.*@
+            @* И поэтому столько же раз надо будет жать Next чтоб обратно идти к 1й странице, и только потом до 2й дойдешь *@
+            @* Submit формы → новое “документ-навигирование” → новая запись истории. И он сохраняет её. *@
+
+            <button onclick="document.getElementById('currentPage').value = @(Model.Page)">
+                @* хотя здесь можно и без этого, а просто <button> </button>. Итак будет работать, но пуст будет, будешь знать *@
                 Previous page
             </button>
         </form>
     </div>
+
+    
+    
+    
+
 
     <h2>Список пользователей</h2>
 

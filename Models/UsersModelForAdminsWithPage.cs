@@ -5,6 +5,7 @@
         public List<UsersModelForAdmins> Users { get; set; }
 
         public int Page { get; set; }
-       
+
+        public bool HasNextPage { get; set; }  
     }
 }

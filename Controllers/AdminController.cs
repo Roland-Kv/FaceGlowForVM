@@ -72,6 +72,7 @@ namespace FaceApp2.Controllers
 
 
         // GET: AdminController/Details/5
+        [Authorize]
         public async Task<IActionResult> GetUsers(int page)
         {
             Console.WriteLine("Метод GetAllUser вызван!");

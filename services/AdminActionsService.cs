@@ -30,6 +30,8 @@ namespace FaceApp2.services
                     string query = null;
                     int limit = 5; // Количество записей на страницу
                     int offset = (page - 1) * limit;
+                    int totalCount = 0;
+                    bool hasNextPage = totalCount > offset + limit;
 
                     if (page == 1)
                     {
