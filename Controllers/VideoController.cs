@@ -144,13 +144,13 @@ namespace FaceApp2.Controllers
 
             // Так лучше или это антипатерн???
             //Client client = await _accountService.GetClientByIdAsync(clientId);
-            //UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId); 
-            ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
+            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId); 
+            //ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
 
             DaysViewModel daysViewModel = new DaysViewModel
             {
-                ContainerForModels = container,
-                //UserPreferences = userPreferences,
+                //ContainerForModels = container,
+                UserPreferences = userPreferences,
                 VideoPaths = videoPaths
             };
 

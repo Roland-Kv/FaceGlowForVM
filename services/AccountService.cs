@@ -2,6 +2,7 @@
 using FaceApp2.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using System;
@@ -17,8 +18,10 @@ namespace FaceApp2.services
         private readonly SendCodeOnMale _sendCodeOnMale;
         private readonly ILogger<AccountService> _logger;
         private readonly UserPreferencesService _userPreferencesService;
-        public AccountService(string connectionString, SendCodeOnMale sendCodeOnMale,  ILogger<AccountService> logger, UserPreferencesService userPreferencesService)
+        private readonly IMemoryCache _cache;
+        public AccountService(IMemoryCache cache, string connectionString, SendCodeOnMale sendCodeOnMale,  ILogger<AccountService> logger, UserPreferencesService userPreferencesService)
         {
+            _cache = cache;
             _connectionString = connectionString;      //конекшн стринг то вытащи из переменной окружения
             _sendCodeOnMale = sendCodeOnMale;
             _logger = logger;
@@ -273,28 +276,194 @@ namespace FaceApp2.services
         // Базовая валидация ввода  Проверяйте длину логина / пароля, запрещайте опасные символы(например, ', ", ;).
         //  HTTPS(обязательно даже для MVP) Без HTTPS злоумышленник может перехватить логин и пароль.
         // Если нужно, могу помочь с простым примером на Dapper + PostgreSQL или подсказать, как добавить сессии
-        public async Task<Client> GetClientByIdAsync(Guid guidId) 
+        public async Task<Client> GetClientByIdAsync(Guid Id) 
         {
             Console.WriteLine("Метод GetClientByIdAsync вызван!");
             _logger.LogInformation("Метод GetClientByIdAsync вызван!");
 
-            using (var connection = new NpgsqlConnection(_connectionString))
+            if (Id == Guid.Empty)
             {
-                await connection.OpenAsync();
+                Console.WriteLine("Ошибка: Пустой Guid передан в GetClientByIdAsync");
+                _logger.LogError("Ошибка: Пустой Guid передан в GetClientByIdAsync");
+                return null;
+            }
 
-                string dataofclients = "dataofclients";
-
-                string query = $"SELECT id, firstname, lastname, login, password, age, role FROM {dataofclients} WHERE id = @guidId ";
-
-                using (var command = new NpgsqlCommand(query, connection))
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
                 {
-                    command.Parameters.AddWithValue("@guidId", guidId);
- 
-                    using (var reader = await command.ExecuteReaderAsync())
+                    await connection.OpenAsync();
+
+                    string dataofclients = "dataofclients";
+
+                    string query = $"SELECT id, firstname, lastname, login, password, age, role FROM {dataofclients} WHERE id = @guidId ";
+
+                    using (var command = new NpgsqlCommand(query, connection))
                     {
-                        if (await reader.ReadAsync()) // Если есть совпадение
+                        command.Parameters.AddWithValue("@guidId", Id);
+
+                        using (var reader = await command.ExecuteReaderAsync())
                         {
-                            var client = new Client //Сервис должен возвращать полные данные пользователя
+                            if (await reader.ReadAsync()) // Если есть совпадение
+                            {
+                                var client = new Client //Сервис должен возвращать полные данные пользователя
+                                {
+                                    Id = reader.GetGuid(0),
+                                    FirstName = reader.GetString(1),
+                                    LastName = reader.GetString(2),
+                                    Email = reader.GetString(3),
+                                    Password = reader.GetString(4),
+                                    Age = reader.GetInt32(5),
+                                    Role = reader.GetString(6)
+                                };
+                                Console.WriteLine($"Объект {client} успешно получен Метод GetClientByIdAsync");
+                                _logger.LogInformation($"Объект {client} успешно получен Метод GetClientByIdAsync");
+                                return client;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
+                                _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) 
+            {
+                Console.WriteLine($"Ошибка в GetClientByIdAsync: {ex.Message}");
+                _logger.LogError($"Ошибка в GetClientByIdAsync: {ex.Message}");
+                return null;
+            }
+        }
+
+        public async Task<UserPreferences> GetUserPreferencesByClientIdAsync(Guid Id)
+        {
+            Console.WriteLine("Метод GetUserPreferencesByClientIdAsync вызван!");
+            _logger.LogInformation("Метод GetUserPreferencesByClientIdAsync вызван!");
+
+            if (Id == Guid.Empty)
+            {
+                Console.WriteLine("Ошибка: Пустой Guid передан в GetUserPreferencesByClientIdAsync");
+                _logger.LogError("Ошибка: Пустой Guid передан в GetUserPreferencesByClientIdAsync");
+                return null;
+            }
+
+            try
+            {
+                string cacheKey = $"user_pref_{Id}";
+
+                // 1. Проверяем кэш
+               /* if (_cache.TryGetValue(cacheKey, out UserPreferences cachedPreferences))
+                {
+                    _logger.LogInformation("UserPreferences взяты из кэша.");
+                    return cachedPreferences;
+                }
+                _logger.LogInformation("Кэша нет. Читаем UserPreferences из БД.");
+                Console.WriteLine("Кэша нет. Читаем UserPreferences из БД.");*/
+
+                // 2. Если в кэше нет — читаем из БД
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    string userpreferences = "userpreferences";
+
+                    string query = $"SELECT client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @guidId ";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@guidId", Id);
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync()) // Если есть совпадение
+                            {
+                                var userPreferences = new UserPreferences //Сервис должен возвращать полные данные пользователя
+                                {
+
+                                    ClientId = reader.GetGuid(0),
+                                    LastCompletedDay = reader.GetInt32(1),
+                                    LastWatchedVideoId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2),
+                                    // ИЛИ более современный способ с методом GetFieldValue<T>():
+                                    // LastWatchedVideoId = reader.GetFieldValue<int?>(2),
+                                    // Просто если в БД NULL, то GetInt32 вызовет ошибку. А так мы проверяем и присваиваем null в свойство, если в БД NULL
+                                    Theme = reader.GetString(3),
+                                    Language = reader.GetString(4),
+                                    NotificationsEnabled = reader.GetBoolean(5),
+                                    LastLoginDate = reader.GetDateTime(6),
+                                    AccountStatus = reader.GetString(7)
+                                };
+                                Console.WriteLine($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
+                                _logger.LogInformation($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
+                                
+
+                                /*// 3. Сохраняем в кэш
+                                _cache.Set(cacheKey, userPreferences, new MemoryCacheEntryOptions
+                                {
+                                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15)
+                                });
+                                _logger.LogInformation("UserPreferences записаны в кэш.");*/
+
+                                return userPreferences;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
+                                _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) 
+            {
+                Console.WriteLine($"Ошибка в GetUserPreferencesByClientIdAsync: {ex.Message}");
+                _logger.LogError($"Ошибка в GetUserPreferencesByClientIdAsync: {ex.Message}");
+                return null;
+            }
+        }
+
+        public async Task<ContainerForModels> GetContainerForModelsAsync(Guid Id)
+        {
+            Console.WriteLine("Метод GetContainerForModelsAsync вызван!");
+            _logger.LogInformation("Метод GetContainerForModelsAsync вызван!");
+
+            try
+            {
+                if (Id == Guid.Empty)
+                {
+                    Console.WriteLine("Ошибка: Пустой Guid передан в GetContainerForModelsAsync");
+                    _logger.LogError("Ошибка: Пустой Guid передан в GetContainerForModelsAsync");
+                    return null;
+                }
+
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    string query = @" SELECT c.id, c.firstname, c.lastname, c.login, c.password, c.age, c.role,  
+                               p.client_id, p.last_completed_day, p.last_watched_video_id,  p.theme, p.language, p.notifications_enabled, p.last_login_date, p.account_status 
+                              FROM dataofclients c LEFT JOIN userpreferences p ON p.client_id = c.id  WHERE c.id = @Id;";
+
+                    // Здесь используется LEFT JOIN, чтобы получить данные клиента даже если у него нет связанных предпочтений пользователя, исключит NullReferenceException 
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@Id", Id);
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (!await reader.ReadAsync())
+                            {
+                                Console.WriteLine("Нет данных по ClientId");
+                                _logger.LogError("Нет данных по ClientId в GetContainerForModelsAsync");
+                                return null;
+                            }
+
+                            // ---------- CLIENT ----------
+                            var client = new Client
                             {
                                 Id = reader.GetGuid(0),
                                 FirstName = reader.GetString(1),
@@ -304,137 +473,43 @@ namespace FaceApp2.services
                                 Age = reader.GetInt32(5),
                                 Role = reader.GetString(6)
                             };
-                            Console.WriteLine($"Объект {client} успешно получен Метод GetClientByIdAsync");
-                            _logger.LogInformation($"Объект {client} успешно получен Метод GetClientByIdAsync");
-                            return client;
-                        }
-                        else
-                        {
-                            Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
-                            _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetClientByIdAsync");
-                            return null; 
+
+                            // ---------- USER PREFERENCES ----------
+                            UserPreferences userPrefs = null;
+
+                            // Если подчинённой строки нет — reader[7] = NULL
+                            if (!reader.IsDBNull(7))
+                            {
+                                userPrefs = new UserPreferences
+                                {
+                                    ClientId = reader.GetGuid(7),
+                                    LastCompletedDay = reader.GetInt32(8),
+                                    LastWatchedVideoId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                                    Theme = reader.GetString(10),
+                                    Language = reader.GetString(11),
+                                    NotificationsEnabled = reader.GetBoolean(12),
+                                    LastLoginDate = reader.GetDateTime(13),
+                                    AccountStatus = reader.GetString(14)
+                                };
+                            }
+                            Console.WriteLine("Данные о пользователе успешно получены. Метод GetContainerForModelsAsync!");
+                            _logger.LogInformation("Данные о пользователе успешно получены. Метод GetContainerForModelsAsync!");
+
+                            return new ContainerForModels
+                            {
+                                Client = client,
+                                UserPreferences = userPrefs,
+                                ErrorMessage = null
+                            };
                         }
                     }
                 }
             }
-        }
-        public async Task<UserPreferences> GetUserPreferencesByClientIdAsync(Guid guidId)
-        {
-            Console.WriteLine("Метод GetUserPreferencesByClientIdAsync вызван!");
-            _logger.LogInformation("Метод GetUserPreferencesByClientIdAsync вызван!");
-
-            using (var connection = new NpgsqlConnection(_connectionString))
+            catch (Exception ex)
             {
-                await connection.OpenAsync();
-
-                string userpreferences = "userpreferences";
-
-                string query = $"SELECT client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status FROM {userpreferences} WHERE client_id = @guidId ";
-
-                using (var command = new NpgsqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@guidId", guidId);
-
-                    using (var reader = await command.ExecuteReaderAsync())
-                    {
-                        if (await reader.ReadAsync()) // Если есть совпадение
-                        {
-                            var userPreferences = new UserPreferences //Сервис должен возвращать полные данные пользователя
-                            {
-                                
-                                ClientId = reader.GetGuid(0),
-                                LastCompletedDay = reader.GetInt32(1),
-                                LastWatchedVideoId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2),
-                                // ИЛИ более современный способ с методом GetFieldValue<T>():
-                                // LastWatchedVideoId = reader.GetFieldValue<int?>(2),
-                                // Просто если в БД NULL, то GetInt32 вызовет ошибку. А так мы проверяем и присваиваем null в свойство, если в БД NULL
-                                Theme = reader.GetString(3),
-                                Language = reader.GetString(4),
-                                NotificationsEnabled = reader.GetBoolean(5),
-                                LastLoginDate = reader.GetDateTime(6),
-                                AccountStatus = reader.GetString(7)
-                            };
-                            Console.WriteLine($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
-                            _logger.LogInformation($"Объект {userPreferences} успешно получен Метод GetUserPreferencesByClientIdAsync");
-                            return userPreferences;
-                        }
-                        else
-                        {
-                            Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
-                            _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetUserPreferencesByClientIdAsync");
-                            return null; 
-                        }
-                    }
-                }
-            }
-        }
-
-        public async Task<ContainerForModels> GetContainerForModelsAsync(Guid Id)
-        {
-            Console.WriteLine("Метод GetContainerForModelsAsync вызван!");
-            _logger.LogInformation("Метод GetContainerForModelsAsync вызван!");
-
-            using (var connection = new NpgsqlConnection(_connectionString))
-            {
-                await connection.OpenAsync();
-
-                string query = @" SELECT c.id, c.firstname, c.lastname, c.login, c.password, c.age, c.role,  
-                               p.client_id, p.last_completed_day, p.last_watched_video_id,  p.theme, p.language, p.notifications_enabled, p.last_login_date, p.account_status 
-                              FROM dataofclients c LEFT JOIN userpreferences p ON p.client_id = c.id  WHERE c.id = @Id;";
-
-                // Здесь используется LEFT JOIN, чтобы получить данные клиента даже если у него нет связанных предпочтений пользователя, исключит NullReferenceException 
-                using (var command = new NpgsqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@Id", Id);
-
-                    using (var reader = await command.ExecuteReaderAsync())
-                    {
-                        if (!await reader.ReadAsync())
-                        {
-                            Console.WriteLine("Нет данных по ClientId");
-                            _logger.LogError("Нет данных по ClientId в GetContainerForModelsAsync");
-                            return null;
-                        }
-
-                        // ---------- CLIENT ----------
-                        var client = new Client
-                        {
-                            Id = reader.GetGuid(0),
-                            FirstName = reader.GetString(1),
-                            LastName = reader.GetString(2),
-                            Email = reader.GetString(3),
-                            Password = reader.GetString(4),
-                            Age = reader.GetInt32(5),
-                            Role = reader.GetString(6)
-                        };
-
-                        // ---------- USER PREFERENCES ----------
-                        UserPreferences userPrefs = null;
-
-                        // Если подчинённой строки нет — reader[7] = NULL
-                        if (!reader.IsDBNull(7))
-                        {
-                            userPrefs = new UserPreferences
-                            {
-                                ClientId = reader.GetGuid(7),
-                                LastCompletedDay = reader.GetInt32(8),
-                                LastWatchedVideoId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
-                                Theme = reader.GetString(10),
-                                Language = reader.GetString(11),
-                                NotificationsEnabled = reader.GetBoolean(12),
-                                LastLoginDate = reader.GetDateTime(13),
-                                AccountStatus = reader.GetString(14)
-                            };
-                        }
-
-                        return new ContainerForModels
-                        {
-                            Client = client,
-                            UserPreferences = userPrefs,
-                            ErrorMessage = null
-                        };
-                    }
-                }
+                Console.WriteLine($"Ошибка в GetContainerForModelsAsync: {ex.Message}");
+                _logger.LogError($"Ошибка в GetContainerForModelsAsync: {ex.Message}");
+                return null;
             }
         }
 

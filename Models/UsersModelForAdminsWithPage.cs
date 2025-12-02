@@ -6,6 +6,8 @@
 
         public int Page { get; set; }
 
-        public bool HasNextPage { get; set; }  
+        public bool HasNextPage { get; set; }
+
+        public ContainerForModels containerForModels = null;
     }
 }

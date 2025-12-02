@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Collections.Generic;
 using System.Security.Claims;
 
 
@@ -19,12 +20,15 @@ namespace FaceApp2.Controllers
 
         private readonly ILogger<AccountController> _logger;
 
-        public AdminController(AdminActionsService adminActionsService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale)
+        private readonly AccountService _accountService;
+
+        public AdminController(AdminActionsService adminActionsService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale, AccountService accountService)
         {
             this._cultureService = cultureService;
             this._adminActionsService = adminActionsService;
             this._logger = logger;
             this._sendCodeOnMale = sendCodeOnMale;
+            this._accountService = accountService;
         }
         // GET: AdminController
 
@@ -52,15 +56,10 @@ namespace FaceApp2.Controllers
 
             }
             int page = 1; // по умолчанию первая страница
-            List<UsersModelForAdmins> users = await _adminActionsService.GetAllUserService(page);
+            
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
 
-            UsersModelForAdminsWithPage usersModelForAdminsWithPage = new UsersModelForAdminsWithPage
-            {
-                Users = users,
-                Page = page
-            };
-
-            if (users == null)
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
                 _logger.LogError("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
@@ -73,7 +72,7 @@ namespace FaceApp2.Controllers
 
         // GET: AdminController/Details/5
         [Authorize]
-        public async Task<IActionResult> GetUsers(int page)
+        public async Task<IActionResult> GetUsers(Guid userId, int page)
         {
             Console.WriteLine("Метод GetAllUser вызван!");
             _logger.LogInformation("Метод GetAllUser вызван!");
@@ -82,29 +81,57 @@ namespace FaceApp2.Controllers
 
             if (claim == null || claim.Value != "Admin")
             {
-                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод OnAdminControlPanel");
-                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод OnAdminControlPanel");
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод GetUsers");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод GetUsers");
 
                 return View("~/Views/Exercises/MyIndex.cshtml"); 
             }
 
-            List<UsersModelForAdmins> users = await _adminActionsService.GetAllUserService(page);
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
 
-            UsersModelForAdminsWithPage usersModelForAdminsWithPage = new UsersModelForAdminsWithPage
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
             {
-                Users = users,
-                Page = page
-            };
-
-            if (users == null)
-            {
-                Console.WriteLine("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
-                _logger.LogError("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
+                Console.WriteLine("Ошибка при получении списка пользователей в методе GetUsers");
+                _logger.LogError("Ошибка при получении списка пользователей в методе GetUsers");
                 return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
         }
+
+        [Authorize]
+        public async Task<IActionResult> GetThisUser(Guid userId, int page)
+        {
+            Console.WriteLine("Метод GetThisUser вызван!");
+            _logger.LogInformation("Метод GetThisUser вызван!");
+
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод GetThisUser");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод GetThisUser");
+
+                return View("~/Views/Exercises/MyIndex.cshtml");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+
+            ContainerForModels containerForModels = await _accountService.GetContainerForModelsAsync(userId);
+
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null || usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе GetThisUser");
+                _logger.LogError("Ошибка при получении списка пользователей в методе GetThisUser");
+                return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
+
 
 
 

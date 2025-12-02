@@ -126,7 +126,7 @@
 </head>
 
 
-<body class="@(Model.ContainerForModels.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
+<body class="@(Model.UserPreferences.Theme == "dark" ? "dark-theme" : "light-theme")">
     <!-- Кнопка Back -->
     <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
         <button class="back-btn"
@@ -166,7 +166,7 @@
 
             @for (int i = 1; i <= 30; i++) // Предположим, у вас 6 дней
             {
-                bool isUnlocked = i <= Model.ContainerForModels.UserPreferences.LastCompletedDay;
+                bool isUnlocked = i <= Model.UserPreferences.LastCompletedDay;
 
                 <button type="button"
                         class="day-button @(isUnlocked ? "" : "locked")"
@@ -338,7 +338,7 @@
                 progressPercentage: 0,
 
                 init() {
-                    const lastCompletedDayFromDb = @(Model.ContainerForModels.UserPreferences.LastCompletedDay);
+                    const lastCompletedDayFromDb = @(Model.UserPreferences.LastCompletedDay);
                     // Здесь максимум будет число 31, иначе шкала не будет работать 
                     if (lastCompletedDayFromDb === 1) {
                         this.completedDays = 0;
@@ -360,7 +360,7 @@
                 // Загружает упражнения для выбранного дня через AJAX и вставляет частичное представление
                 loadDayExercises: async function(dayId) {
                     // Проверяем, доступен ли день. Защита на уровне JS Чтобы не вар был как-то вручную активировать блокнутые кнопки (напр через DevTools), добавим проверку в Alpine:
-                    if (dayId > @(Model.ContainerForModels.UserPreferences.LastCompletedDay)) {
+                    if (dayId > @(Model.UserPreferences.LastCompletedDay)) {
                         alert('Этот день ещё не разблокирован!');
                         return;
                     }

@@ -11,5 +11,7 @@
         public string? email { get; set; }
 
         public string? role { get; set; }
+
+        public int totalrows { get; set; }
     }
 }

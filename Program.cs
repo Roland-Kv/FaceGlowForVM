@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -104,8 +105,9 @@ namespace FaceApp2
                 var sendCodeService = provider.GetRequiredService<SendCodeOnMale>();
                 var logger = provider.GetRequiredService<ILogger<AccountService>>(); // Добавляем логгер
                 var userpreferencesservice = provider.GetRequiredService<UserPreferencesService>();
+                var cache = provider.GetRequiredService<IMemoryCache>();
 
-                return new AccountService(dbService.GetConnectionString(), sendCodeService, logger, userpreferencesservice);
+                return new AccountService(cache, dbService.GetConnectionString(), sendCodeService, logger, userpreferencesservice);
             }); // Регистрируем наш сервис по управлению аккаунтом(регистр, логин, удаление и.т.д.) (передаём строку подключения через MyDatabaseService)
 
 

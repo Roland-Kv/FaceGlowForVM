@@ -23,6 +23,26 @@
             color: white;
         }
 
+        .window {
+            /* absolute Уедет при скролле (если родитель не fixed) position: relative; */
+            /* sticky	Будет скроллиться с контентом */
+            /* fixed	Останется на месте при любом скролле, ведёт себя как обычная ячейка таблицы и подчиняется её правилам. Займёт место в таблице (сдвинет другие ячейки)*/
+            /* relative	Останется в потоке таблицы */
+            position: fixed;
+            top: 50%; /* ставит верхнюю границу окна на 50% высоты экрана */
+            left: 50%; /* ставит левую границу окна на 50% ширины экрана */
+            transform: translate(-50%, -50%); /* сдвигает окно назад на половину его собственных размеров */
+
+            width: 300px;
+           
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 1000; /* Гарантирует: окно будет ПОВЕРХ ВСЕГО на странице, а то окно может оказаться ПОД другими элементами если у них тоже есть position и z-index */
+            opacity: 1;
+        }
+
 
         .back-btn {
             position: fixed;
@@ -51,7 +71,12 @@
     </style>
 </head>
 
-<body>
+<body x-data="{
+    showWindow: false,
+    containerData: @Json.Serialize(Model.containerForModels),
+
+    init() { 
+    if (this.containerData != null) {this.showWindow = true;} }}">
     
     <div>
         <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
@@ -70,7 +95,7 @@
         <form method="get" action="@Url.Action("GetUsers", "Admin")">
             @Html.AntiForgeryToken()
             @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:*@
-            <input type="hidden" id="currentPage" name="Page" value="@(Model.Page + 1)" />
+            <input type="hidden" id="currentPage" name="Page" value="@(Model.HasNextPage == true ? Model.Page + 1 : Model.Page)" />
             <button >
                 Next page
             </button>
@@ -95,49 +120,75 @@
         </form>
     </div>
 
-    
-    
-    
+    @* Без x-transition элемент мгновенно появляется/исчезает, нет плавности. Но плавность можно итак в CSS стилях прописать *@
+    <div x-show="showWindow"
+         x-transition
+         class="window">
+        <h3>Окно открыто</h3>
+        <p>containerForModels не пустой!</p>
+    </div>
 
+    @* хотя можно просто без альпин, вот так: *@
+    @* @if (Model.containerForModels != null)
+    {
+        <div class="window">
+            <h3>Окно открыто</h3>
+            <p>containerForModels не пустой!</p>
+        </div>
+    } *@ 
 
-    <h2>Список пользователей</h2>
+    <div>
+        <h2>Список пользователей</h2>
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Имя</th>
-                <th>Фамилия</th>
-                <th>Email</th>
-                <th>Роль</th>
-            </tr>
-        </thead>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th></th>  <!-- колонка для кнопки -->
+                    <th>ID</th>
+                    <th>Имя</th>
+                    <th>Фамилия</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                </tr>
+            </thead>
 
-        <tbody>
-            @if (Model.Users != null && Model.Users.Count > 0)
-            {
-                foreach (var user in Model.Users)
+            <tbody>
+                @if (Model.Users != null && Model.Users.Count > 0)
+                {
+                    foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>
+                                <form method="get" action="@Url.Action("GetThisUser", "Admin")">
+                                    @Html.AntiForgeryToken()
+                                    @* Для <input type="hidden"> id не обязателен. Но если потом захочешь дать доступ к этому полю через JavaScript:*@
+                                    <input type="hidden" id="thisUser" name="userId" value="@(user.id)" />
+                                    <input type="hidden" id="currentPage" name="Page" value="@(Model.Page)" />
+                                    <button>
+                                        Открыть
+                                    </button>
+                                </form>
+                            </td>
+                            <td>@user.id</td>
+                            <td>@user.firstname</td>
+                            <td>@user.laststname</td>
+                            <td>@user.email</td>
+                            <td>@user.role</td>
+                        </tr>
+                    }
+                }
+                else
                 {
                     <tr>
-                        <td>@user.id</td>
-                        <td>@user.firstname</td>
-                        <td>@user.laststname</td>
-                        <td>@user.email</td>
-                        <td>@user.role</td>
+                        <td colspan="5">Нет пользователей</td>
                     </tr>
+
+                    @* colspan = "5" — объединяет 5 ячеек таблицы в одну, чтобы сообщение “Нет пользователей” растягивалось на всю строку и не ломало таблицу, в случае чего*@
+
                 }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="5">Нет пользователей</td>
-                </tr>
+            </tbody>
+        </table>
 
-                @* colspan = "5" — объединяет 5 ячеек таблицы в одну, чтобы сообщение “Нет пользователей” растягивалось на всю строку и не ломало таблицу, в случае чего*@
-                
-            }
-        </tbody>
-    </table>
-
+    </div>
     
 </body>

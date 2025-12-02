@@ -14,7 +14,7 @@ namespace FaceApp2.services
             this._logger = logger;
         }
 
-        public async Task<List<UsersModelForAdmins>> GetAllUserService(int page)
+        public async Task<UsersModelForAdminsWithPage> GetAllUserService(int page)
         {
             Console.WriteLine("Метод GetAllUserService вызван!");
             _logger.LogInformation("Метод GetAllUserService вызван!");
@@ -23,6 +23,8 @@ namespace FaceApp2.services
             {
                 page = page <= 0 ? 1 : page; // гарантируем, что page >= 1
 
+                UsersModelForAdminsWithPage usersModelForAdminsWithPage = new UsersModelForAdminsWithPage();
+
                 List<UsersModelForAdmins> users = new List<UsersModelForAdmins>();
 
                 using (NpgsqlConnection connection = new NpgsqlConnection(_connectionString))
@@ -30,17 +32,15 @@ namespace FaceApp2.services
                     string query = null;
                     int limit = 5; // Количество записей на страницу
                     int offset = (page - 1) * limit;
-                    int totalCount = 0;
-                    bool hasNextPage = totalCount > offset + limit;
+                    
 
                     if (page == 1)
                     {
-                        query = "SELECT id, firstname, lastname, login, role FROM dataofclients LIMIT @limit ";
+                        query = "SELECT id, firstname, lastname, login, role, COUNT(*) OVER() AS total_rows FROM dataofclients LIMIT @limit";
                     }
                     else 
                     {
-                        query = "SELECT id, firstname, lastname, login, role FROM dataofclients LIMIT @limit OFFSET @offset;";
-
+                        query = "SELECT id, firstname, lastname, login, role, COUNT(*) OVER() AS total_rows FROM dataofclients LIMIT @limit OFFSET @offset;";
                     }
 
                     await connection.OpenAsync();
@@ -54,7 +54,6 @@ namespace FaceApp2.services
 
                         using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
                         {
-                            
 
                             while (await reader.ReadAsync())
                             {
@@ -64,18 +63,27 @@ namespace FaceApp2.services
                                     firstname = reader.GetString(1),
                                     laststname = reader.GetString(2),
                                     email = reader.GetString(3),
-                                    role = reader.GetString(4)
+                                    role = reader.GetString(4),
+                                    totalrows = reader.GetInt32(5)
                                 };
 
                                 users.Add(user);
                             }
                         }
                     }
+
+                    int totalCount = users.FirstOrDefault()?.totalrows ?? 0;
+                    bool hasNextPage = totalCount > offset + limit;
+
+
+                    usersModelForAdminsWithPage.Users = users;
+                    usersModelForAdminsWithPage.Page = page;
+                    usersModelForAdminsWithPage.HasNextPage = hasNextPage;
                 }
                 Console.WriteLine("Пользователи успешно получены. Метод GetAllUserService!");
                 _logger.LogInformation("Пользователи успешно получены. Метод GetAllUserService!");
 
-                return users;
+                return usersModelForAdminsWithPage;
             }
             catch (Exception ex)
             {
