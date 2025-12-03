@@ -117,16 +117,40 @@ namespace FaceApp2.Controllers
 
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
 
+
+            //ContainerForModels containerForModels = await _accountService.GetContainerForModelsAsync(userId);
+
             ContainerForModels containerForModels = await _accountService.GetContainerForModelsAsync(userId);
+
+            //containerForModels.UserPreferences = await _accountService.GetUserPreferencesByClientIdAsync(userId);
+
+            //containerForModels.Client = await _accountService.GetClientByIdAsync(userId);
 
             usersModelForAdminsWithPage.containerForModels = containerForModels;
 
-
-            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null || usersModelForAdminsWithPage.containerForModels == null)
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе GetThisUser");
                 _logger.LogError("Ошибка при получении списка пользователей в методе GetThisUser");
-                return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе GetThisUser");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе GetThisUser");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels.UserPreferences == null)
+            {
+                Console.WriteLine("Ошибка при получении UserPreferences данных о пользователе в методе GetThisUser");
+                _logger.LogError("Ошибка при получении UserPreferences данных о пользователе в методе GetThisUser");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels.Client == null)
+            {
+                Console.WriteLine("Ошибка при получении Client данных о пользователе в методе GetThisUser");
+                _logger.LogError("Ошибка при получении Client данных о пользователе в методе GetThisUser");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);

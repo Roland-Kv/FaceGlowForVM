@@ -32,16 +32,30 @@
             top: 50%; /* ставит верхнюю границу окна на 50% высоты экрана */
             left: 50%; /* ставит левую границу окна на 50% ширины экрана */
             transform: translate(-50%, -50%); /* сдвигает окно назад на половину его собственных размеров */
-
+            background-color: white;
+            border: 3px solid green;
+            border-radius: 12px;
             width: 300px;
            
             padding: 20px;
-            display: flex;
-            gap: 15px;
-            align-items: center;
             z-index: 1000; /* Гарантирует: окно будет ПОВЕРХ ВСЕГО на странице, а то окно может оказаться ПОД другими элементами если у них тоже есть position и z-index */
             opacity: 1;
         }
+
+            .window .actions {
+                display: flex;
+                flex-direction: column; /* кнопки в колонку */
+                gap: 10px; /* расстояние между кнопками */
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .window button {
+                width: 100%;
+                padding: 10px;
+                cursor: pointer;
+            }
+
 
 
         .back-btn {
@@ -71,12 +85,9 @@
     </style>
 </head>
 
-<body x-data="{
-    showWindow: false,
-    containerData: @Json.Serialize(Model.containerForModels),
-
-    init() { 
-    if (this.containerData != null) {this.showWindow = true;} }}">
+<body x-data='{ showWindow: false, containerData: @Json.Serialize(Model.containerForModels)}'
+      x-init="if (containerData != null) showWindow = true">
+    @* Одинарные ковычки у x-data, потому что там json есть*@
     
     <div>
         <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
@@ -121,11 +132,39 @@
     </div>
 
     @* Без x-transition элемент мгновенно появляется/исчезает, нет плавности. Но плавность можно итак в CSS стилях прописать *@
+    @* @click — это сокращение для x-on:click Это — синтаксис для Alpine.js. А onclick="..." это обычный HTML-атрибут, просто прямой обработчик события в HTML *@
+    @* Можно повлиять на Alpine-переменные из onclick, но длинная строка будет *@ 
+     @* Можно повлиять на Alpine-переменные из onclick, но длинная строка будет *@ 
     <div x-show="showWindow"
          x-transition
          class="window">
-        <h3>Окно открыто</h3>
-        <p>containerForModels не пустой!</p>
+        <h3>Данные пользователя</h3>
+
+        <p>@(Model.containerForModels?.Client?.Id)</p>
+        <p>@(Model.containerForModels?.Client?.FirstName)</p>
+        <p>@(Model.containerForModels?.Client?.LastName)</p>
+        <p>@(Model.containerForModels?.Client?.Email)</p>
+        <p>@(Model.containerForModels?.Client?.Role)</p>
+        <p>@(Model.containerForModels?.Client?.Age)</p>
+
+        <p>@(Model.containerForModels?.UserPreferences?.Theme)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.AccountStatus)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.NotificationsEnabled)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.Language)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.LastCompletedDay)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.LastLoginDate)</p>
+        <p>@(Model.containerForModels?.UserPreferences?.LastWatchedVideoId)</p>
+
+        <div class="actions">
+            <button> Тема </button>
+            <button> Статус аккаунта </button>
+            <button> Блокировать </button>
+            <button> Нотификация </button>
+            <button> Язык </button>
+        </div>
+        <div @@click="showWindow = false">
+            <button> Hide </button>
+        </div>
     </div>
 
     @* хотя можно просто без альпин, вот так: *@

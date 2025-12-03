@@ -457,8 +457,8 @@ namespace FaceApp2.services
                         {
                             if (!await reader.ReadAsync())
                             {
-                                Console.WriteLine("Нет данных по ClientId");
-                                _logger.LogError("Нет данных по ClientId в GetContainerForModelsAsync");
+                                Console.WriteLine("Нет данных. Метод GetContainerForModelsAsync");
+                                _logger.LogError("Нет данных. Метод GetContainerForModelsAsync");
                                 return null;
                             }
 
