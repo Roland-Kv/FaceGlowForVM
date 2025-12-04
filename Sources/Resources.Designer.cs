@@ -1096,6 +1096,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на AccountStatus.
+        /// </summary>
+        public static string Account_Status {
+            get {
+                return ResourceManager.GetString("Account_Status", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Activate account .
         /// </summary>
         public static string Activate_account {
@@ -1155,6 +1164,24 @@ namespace FaceApp2.Sources {
         public static string Back {
             get {
                 return ResourceManager.GetString("Back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Block.
+        /// </summary>
+        public static string Block {
+            get {
+                return ResourceManager.GetString("Block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Change basic profile information.
+        /// </summary>
+        public static string Change_basic_profile_information {
+            get {
+                return ResourceManager.GetString("Change_basic_profile_information", resourceCulture);
             }
         }
         
@@ -2374,6 +2401,24 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter email.
+        /// </summary>
+        public static string Enter_email {
+            get {
+                return ResourceManager.GetString("Enter_email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Enter id.
+        /// </summary>
+        public static string Enter_id {
+            get {
+                return ResourceManager.GetString("Enter_id", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Enter your age.
         /// </summary>
         public static string Enter_your_age {
@@ -2548,6 +2593,24 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на LastCompletedDay.
+        /// </summary>
+        public static string Last_Completed_Day {
+            get {
+                return ResourceManager.GetString("Last_Completed_Day", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на LastLoginDate.
+        /// </summary>
+        public static string Last_Login_Date {
+            get {
+                return ResourceManager.GetString("Last_Login_Date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Last name.
         /// </summary>
         public static string Last_name {
@@ -2611,6 +2674,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Next page.
+        /// </summary>
+        public static string Next_page {
+            get {
+                return ResourceManager.GetString("Next_page", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Number of exercises.
         /// </summary>
         public static string Number_of_exercises {
@@ -2620,11 +2692,38 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Open.
+        /// </summary>
+        public static string Open {
+            get {
+                return ResourceManager.GetString("Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Or.
+        /// </summary>
+        public static string Or {
+            get {
+                return ResourceManager.GetString("Or", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Password.
         /// </summary>
         public static string Password {
             get {
                 return ResourceManager.GetString("Password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Previous page.
+        /// </summary>
+        public static string Previous_page {
+            get {
+                return ResourceManager.GetString("Previous_page", resourceCulture);
             }
         }
         
@@ -2670,6 +2769,24 @@ namespace FaceApp2.Sources {
         public static string Reset_password {
             get {
                 return ResourceManager.GetString("Reset_password", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Role.
+        /// </summary>
+        public static string Role {
+            get {
+                return ResourceManager.GetString("Role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Search.
+        /// </summary>
+        public static string Search {
+            get {
+                return ResourceManager.GetString("Search", resourceCulture);
             }
         }
         
@@ -2769,6 +2886,15 @@ namespace FaceApp2.Sources {
         public static string This_user_is_already_registered {
             get {
                 return ResourceManager.GetString("This_user_is_already_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на User data.
+        /// </summary>
+        public static string User_data {
+            get {
+                return ResourceManager.GetString("User_data", resourceCulture);
             }
         }
         

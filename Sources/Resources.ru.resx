@@ -669,4 +669,46 @@
   <data name="This_user_is_already_registered" xml:space="preserve">
     <value>Такой пользователь уже зарегистрирован</value>
   </data>
+  <data name="Role" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="Last_Completed_Day" xml:space="preserve">
+    <value>Последний пройденный день</value>
+  </data>
+  <data name="Last_Login_Date" xml:space="preserve">
+    <value>Дата последнего входа</value>
+  </data>
+  <data name="Account_Status" xml:space="preserve">
+    <value>Статус аккаунта</value>
+  </data>
+  <data name="User_data" xml:space="preserve">
+    <value>Данные пользователя</value>
+  </data>
+  <data name="Change_basic_profile_information" xml:space="preserve">
+    <value>Изменить основные данные профиля</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Next_page" xml:space="preserve">
+    <value>Следующая страница</value>
+  </data>
+  <data name="Previous_page" xml:space="preserve">
+    <value>Предыдущая страница</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Block" xml:space="preserve">
+    <value>Заблокировать</value>
+  </data>
+  <data name="Enter_email" xml:space="preserve">
+    <value>Введите email</value>
+  </data>
+  <data name="Enter_id" xml:space="preserve">
+    <value>Введите id</value>
+  </data>
+  <data name="Or" xml:space="preserve">
+    <value>Или</value>
+  </data>
 </root>

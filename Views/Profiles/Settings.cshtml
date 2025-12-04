@@ -351,6 +351,7 @@
 
         </div>
 
+        
         <div x-data="{ showForm: false }" x-cloak>
 
             <!-- Кнопка для переключения формы -->
@@ -399,7 +400,7 @@
             <div x-show="showForm" class="popup-box">
                 <form method="post" action="@Url.Action("ChangeLogin", "Home")">
                     <div class="label">
-                        <label for="LastName">@Resources.Email:</label>
+                        <label for="Email">@Resources.Email:</label>
                         <input type="text" id="Email" name="Email" placeholder="@Resources.Enter_your_email" required />
                     </div>
                     <div>
