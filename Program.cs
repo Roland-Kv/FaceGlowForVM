@@ -25,6 +25,8 @@ namespace FaceApp2
     {
         public static void Main(string[] args)
         {
+            Console.WriteLine("Приложение запущено уци! Версия FaceGlow4");
+
             var builder = WebApplication.CreateBuilder(args);
             // В ASP.NET Core работает Dependency Injection (DI), который автоматически передаёт зарегистрированные сервисы в конструкторы контроллеров (и других классов).
 
@@ -95,6 +97,9 @@ namespace FaceApp2
             {
                 var dbService = provider.GetRequiredService<MyDatabaseService>(); // Получаем строку подключения из секции ConnectionStrings
                 var logger = provider.GetRequiredService<ILogger<UserPreferencesService>>(); // Добавляем логгер
+                //var accountService = provider.GetRequiredService<AccountService>(); // Добавляем логгер
+                // классической проблемы программирования, которая называется Циклическая зависимость (Circular Dependency).Простыми словами: ты создал ситуацию "Курица и Яйцо".
+                // DI-контейнер (Dependency Injection) входит в бесконечный цикл: Дай мне AccountService" -> "Ок, но мне нужен UserPreferencesService" -> "Ок, но ему нужен AccountService" -> "Ок, но..."
                 return new UserPreferencesService(dbService.GetConnectionString(), logger); // Возвращаем новый экземпляр UserPreferencesService с нужными параметрами
             });
 

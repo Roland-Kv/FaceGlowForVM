@@ -10,12 +10,15 @@ namespace FaceApp2.services
     {
         private readonly ILogger<UserPreferencesService> _logger;
         private readonly string _connectionString;
+        private readonly AccountService _accountService;
 
 
-        public UserPreferencesService(string connectionString, ILogger<UserPreferencesService> logger)
+
+        public UserPreferencesService(string connectionString, ILogger<UserPreferencesService> logger) //AccountService accountService
         {
             _connectionString = connectionString;
             _logger = logger;
+            //_accountService = accountService;
         }
         // МЕТОДЫ, КОТОРЫЕ ПОЛУЧАЮТ ДАННЫЕ ИЗ БАЗЫ ДАННЫХ
 
@@ -463,6 +466,17 @@ namespace FaceApp2.services
         //  меняет статус аккаунта
         public async Task<bool> ChangeAccountStatusService(Guid ClientId)
         {
+            // Сначала получаем текущий статус пользователя
+            /*UserPreferences Pref = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
+            var currentStatus = Pref?.AccountStatus;
+
+            // Проверяем бизнес-правило: если заблокирован, отменяем действие
+            if (currentStatus == "blocked")
+            {
+                _logger.LogWarning($"Невозможно изменить статус заблокированного пользователя: {ClientId}");
+                return false;
+            }*/
+
             string MethodName = "ChangeAccountStatusService";
             string columnName = "account_status";
             string value1 = "active";
