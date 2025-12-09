@@ -727,4 +727,7 @@ Be a part of our community, and together we will make our lives better!</value>
   <data name="Block_account" xml:space="preserve">
     <value>Block account</value>
   </data>
+  <data name="Account_is_blocked" xml:space="preserve">
+    <value>Account is blocked</value>
+  </data>
 </root>

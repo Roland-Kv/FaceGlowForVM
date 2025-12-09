@@ -1096,6 +1096,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Account is blocked.
+        /// </summary>
+        public static string Account_is_blocked {
+            get {
+                return ResourceManager.GetString("Account_is_blocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на AccountStatus.
         /// </summary>
         public static string Account_Status {

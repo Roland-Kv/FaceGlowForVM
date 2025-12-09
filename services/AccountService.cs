@@ -191,7 +191,7 @@ namespace FaceApp2.services
                     await connection.OpenAsync();
 
                     // Проверяем, есть ли пользователь с таким логином и паролем
-                    string query = $"SELECT c.id, c.login, c.password, c.role, i.language FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
+                    string query = $"SELECT c.id, c.login, c.password, c.role, i.language, i.account_status FROM {dataOfClientsTable} AS c JOIN {userPreferences} AS i ON c.id = i.client_id WHERE login = @login ";
 
                     using (var command = new NpgsqlCommand(query, connection))
                     {
@@ -204,11 +204,13 @@ namespace FaceApp2.services
                             {
 
                                 // Проверка на NULL для каждого поля
+                                var dbEmail = reader.IsDBNull(1) ? null : reader.GetString(1);
                                 var dbPassword = reader.IsDBNull(2) ? null : reader.GetString(2);
                                 var dbRole = reader.IsDBNull(3) ? null : reader.GetString(3);
                                 var dbLanguage = reader.IsDBNull(4) ? null : reader.GetString(4);
+                                var dbAccountStatus = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                                if (dbPassword == null || dbRole == null || dbLanguage == null)
+                                if (dbPassword == null || dbRole == null || dbLanguage == null || dbEmail == null || dbAccountStatus == null)
                                 {
                                     return new AuthenticationResult { ErrorMessage = "В БД отсутствует необходимые данные" };
                                 }
@@ -226,7 +228,8 @@ namespace FaceApp2.services
                                         ClientId = reader.GetGuid(0),
                                         Email = reader.GetString(1),
                                         Role = reader.GetString(3),
-                                        Language = reader.GetString(4)
+                                        Language = reader.GetString(4),
+                                        AccountStatus = reader.GetString(5)
                                     };
 
                                     // Где взять userId? После аутентификации(логина) вы получаете пользователя из БД:
@@ -261,13 +264,13 @@ namespace FaceApp2.services
                     }
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                
+
                 _logger.LogError(ex, "Ошибка при аутентификации пользователя");
                 return new AuthenticationResult { ErrorMessage = "Ошибка при аутентификации пользователя" };
             }
-            
+
         }
         // (JS — единственный язык браузеров 20+ лет).
         // Миграции БД сделай, это – Для удобства можно добавить Entity Framework Core или Dapper.

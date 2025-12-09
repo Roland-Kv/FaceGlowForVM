@@ -1077,4 +1077,7 @@ Ready to begin? Then swipe and let’s get started!)</value>
   <data name="Block_account" xml:space="preserve">
     <value>Block account</value>
   </data>
+  <data name="Account_is_blocked" xml:space="preserve">
+    <value>Account is blocked</value>
+  </data>
 </root>

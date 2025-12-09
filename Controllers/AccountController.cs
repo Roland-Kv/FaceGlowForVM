@@ -1,5 +1,6 @@
 ﻿using FaceApp2.Models;
 using FaceApp2.services;
+using FaceApp2.Sources;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components.RenderTree;
@@ -95,12 +96,12 @@ namespace FaceApp2.Controllers
                     //return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
                 } // когда нужно вернуть произвольный текст, простое сообщение
 
-                userPreferences.Theme = "Light"; // по умолчанию
+                userPreferences.Theme = "light"; // по умолчанию
                 userPreferences.Language = "en"; // по умолчанию
                 userPreferences.NotificationsEnabled = true; // по умолчанию
                 userPreferences.LastCompletedDay = 1; // по умолчанию
                 userPreferences.LastLoginDate = DateTime.UtcNow; // по умолчанию
-                userPreferences.AccountStatus = "Active"; // по умолчанию
+                userPreferences.AccountStatus = "active"; // по умолчанию
                 userPreferences.LastWatchedVideoId = null; // по умолчанию
 
                 var container = await _accountService.ProfileCreateServices(client, userPreferences, "Admin");
@@ -262,8 +263,8 @@ namespace FaceApp2.Controllers
         // Когда использовать [HttpGet]? Если данные приходят через URL (например, /user?id=123) или если метод просто загружает страницу (без отправки данных) 
 
         // Через [HttpGet] не работает // паттерн Post-Redirect-Get. соблюдай и везде сможешь возвращаться назад походу
-        [HttpPost] 
-        public async Task<IActionResult> Authentication(string UserEmail, string Password)  
+        [HttpPost]
+        public async Task<IActionResult> Authentication(string UserEmail, string Password)
         {
             Console.WriteLine("Метод Authentication вызван!");
             _logger.LogInformation("Метод Authentication вызван!");
@@ -272,12 +273,14 @@ namespace FaceApp2.Controllers
 
             if (authenticationResult.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
             {
+                authenticationResult.ErrorMessage = Resources.Incorrect_login_or_password;
                 TempData["ErrorMessage"] = authenticationResult.ErrorMessage;
                 return View("~/Views/Authentication.cshtml");
             }
-            if (authenticationResult.Language == "blocked") // Проверяем, есть ли сообщение об ошибке в контейнере
+            if (authenticationResult.AccountStatus == "blocked") // Проверяем, есть ли сообщение об ошибке в контейнере blocked
             {
-                TempData["ErrorMessage"] = "blocked"; // Resources.Account_is_blocked;
+                authenticationResult.ErrorMessage = Resources.Account_is_blocked;
+                TempData["ErrorMessage"] = authenticationResult.ErrorMessage; //= "blocked"; // Resources.Account_is_blocked;
                 return View("~/Views/Authentication.cshtml");
             }
 
@@ -294,8 +297,8 @@ namespace FaceApp2.Controllers
             }
             else
             {
-                Console.WriteLine("Ошибка при создании профиля. Метод Authentication");
-                _logger.LogError("Ошибка при создании профиля. Метод Authentication");
+                Console.WriteLine("Ошибка при получении профиля. Метод Authentication");
+                _logger.LogError("Ошибка при получении профиля. Метод Authentication");
                 return View("~/Views/Authentication.cshtml");  // если клиент налл. но это может быть и что хэши разные и логина такого нет, смотри сервис. 
 
             }

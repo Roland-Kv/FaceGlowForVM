@@ -717,4 +717,7 @@
   <data name="Block_account" xml:space="preserve">
     <value>Заблокировать аккаунт</value>
   </data>
+  <data name="Account_is_blocked" xml:space="preserve">
+    <value>Аккаунт заблокирован</value>
+  </data>
 </root>
