@@ -32,13 +32,13 @@ namespace FaceApp2.services
                     string query = null;
                     int limit = 5; // Количество записей на страницу
                     int offset = (page - 1) * limit;
-                    
+
 
                     if (page == 1)
                     {
                         query = "SELECT id, firstname, lastname, login, role, COUNT(*) OVER() AS total_rows FROM dataofclients LIMIT @limit";
                     }
-                    else 
+                    else
                     {
                         query = "SELECT id, firstname, lastname, login, role, COUNT(*) OVER() AS total_rows FROM dataofclients LIMIT @limit OFFSET @offset;";
                     }
@@ -50,7 +50,7 @@ namespace FaceApp2.services
                         command.Parameters.AddWithValue("@limit", limit); // параметры добавляй перед ExecuteReaderAsync
 
                         if (page > 1)  // добавляем только если нужно
-                            command.Parameters.AddWithValue("@offset", offset); 
+                            command.Parameters.AddWithValue("@offset", offset);
 
                         using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
                         {
@@ -93,6 +93,99 @@ namespace FaceApp2.services
             }
         }
 
+
+        public async Task ChangeBasicProfileInformationByAdminServise(Guid userId, string FirstName, string LastName, string Email, string Role, int Age)
+        {
+            Console.WriteLine($"Метод ChangeBasicProfileInformationByAdminServise вызван");
+            _logger.LogInformation($"Метод ChangeBasicProfileInformationByAdminServise вызван");
+
+            string dataofclients = "dataofclients"; // Tables name
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+
+                    await connection.OpenAsync();
+
+                    string query = $"UPDATE {dataofclients} SET firstName = @FirstName, lastName = @LastName, login = @Email, role = @Role, age = @Age WHERE id = @id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@id", userId);
+                        command.Parameters.AddWithValue("@FirstName", FirstName);
+                        command.Parameters.AddWithValue("@LastName", LastName);
+                        command.Parameters.AddWithValue("@Email", Email);
+                        command.Parameters.AddWithValue("@Role", Role);
+                        command.Parameters.AddWithValue("@Age", Age);
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Базовая информация о пользователе успешно изменена");
+                            _logger.LogInformation($"Базовая информация о пользователе успешно изменена");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось изменить базовую информацию о пользователе. Метод ChangeBasicProfileInformationByAdminServise");
+                            _logger.LogWarning($"Не удалось изменить базовую информацию о пользователе. Метод ChangeBasicProfileInformationByAdminServise");
+                            throw new InvalidOperationException();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе ChangeBasicProfileInformationByAdminServise: {ex}");
+                _logger.LogError($"Ошибка в методе ChangeBasicProfileInformationByAdminServise: {ex}");
+            }
+        }
+
+        public async Task BlockAndUnblockUserServise(Guid userId, string setStatus)
+        {
+            Console.WriteLine($"Метод BlockUserServise вызван");
+            _logger.LogInformation($"Метод BlockUserServise вызван");
+
+            string userpreferences = "userpreferences"; // Tables name
+
+            try
+            {
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+
+                    string query = $"UPDATE {userpreferences} SET account_status = @setStatus WHERE client_id = @client_id";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@client_id", userId);
+                        command.Parameters.AddWithValue("@setStatus", $"{setStatus}");
+
+                        int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                        if (rowsAffected > 0)
+                        {
+                            Console.WriteLine($"Пользователь успешно заблокирован");
+                            _logger.LogInformation($"Пользователь успешно заблокирован");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Не удалось заблокировать пользователя. Метод BlockUserServise");
+                            _logger.LogWarning($"Не удалось заблокировать пользователя. Метод BlockUserServise");
+                            throw new InvalidOperationException();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка в методе BlockUserServise: {ex}");
+                _logger.LogError($"Ошибка в методе BlockUserServise: {ex}");
+            }
+        }
+
+        // BlockUserServise
     }
 }
         

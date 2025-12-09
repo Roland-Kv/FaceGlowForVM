@@ -8,7 +8,7 @@
 
     <style>
 
-         [x-cloak] {
+        [x-cloak] {
             display: none !important;
         }
 
@@ -48,9 +48,9 @@
             transition: opacity 0.7s ease; /* плавное появление */
         }
 
-            .mainbutton:hover {
-                filter: brightness(130%);
-            }
+        .mainbutton:hover {
+            filter: brightness(130%);
+        }
 
 
 
@@ -96,7 +96,7 @@
             margin-top: 0;
         }
 
-        
+
 
         .back-btn {
             position: fixed;
@@ -159,6 +159,7 @@
             flex-direction: column; /* элементы друг под другом */
             align-items: center; /* центр по горизонтали */
         }
+
         .label {
             background: #BBBBBB;
             padding: 8px 14px;
@@ -207,10 +208,14 @@
     </style>
 </head>
 
-<body x-data='{ showWindow: false, showDeleteWindow: false, showChangeWindow: false, showSearchWindow: false, containerData: @Json.Serialize(Model.containerForModels)}'
-      x-init="if (containerData != null) showWindow = true" x-cloak>
+<body x-data='{ showWindow: false, showDeleteWindow: false, showChangeWindow: false, showSearchWindow: false, showErrorWindow: false, showBlockWindow: false,
+              containerData: @Json.Serialize(Model.containerForModels),
+              errorMessage: @Json.Serialize(TempData["ErrorMessage"])}'
+      x-init="if (containerData != null) showWindow = true;
+              if (errorMessage && errorMessage !== 'null') showErrorWindow = true;"
+      x-cloak>
     @* Одинарные ковычки у x-data, потому что там json есть*@
-
+    @* TempData никогда не даёт пустую строку потому что даже если приходит null, то сериализуется в null?*@
 
     <div>
         <form method="get" action="@Url.Action("LoginGoOnProfile", "Account")">
@@ -225,7 +230,7 @@
         </form>
     </div>
 
-   
+
 
     <div class="button-row">
 
@@ -258,14 +263,14 @@
                 </button>
             </form>
         </div>
-        
+
         <div>
             <button class="mainbutton-btn" type="button" @@click="showSearchWindow = true; showDeleteWindow = false; showChangeWindow = false;">
                 @Resources.Search
             </button>
         </div>
     </div>
-    
+
 
 
     @* Без x-transition элемент мгновенно появляется/исчезает, нет плавности. Но плавность можно итак в CSS стилях прописать *@
@@ -281,7 +286,6 @@
             <h3 class="window-title">@Resources.User_data</h3>
             <button class="window-close-btn" @@click="showWindow = false; showDeleteWindow = false; showChangeWindow = false">×</button>
         </div>
-           
 
         <div>
             <p> <strong>Id:</strong> @(Model.containerForModels?.Client?.Id)</p>
@@ -293,37 +297,56 @@
         </div>
 
         @*Блочим кнопку если открыто еще окно поверх основного :disabled*@ 
-        <button class="mainbutton-btn" type="button" @@click="showChangeWindow = true"
-                :disabled="showDeleteWindow || showChangeWindow">
-            @Resources.Change_basic_profile_information
-        </button>
+       
+
+        <div>
+            <button class="mainbutton-btn" type="button" @@click="showChangeWindow = true"
+                    :disabled="showDeleteWindow || showChangeWindow">
+                @Resources.Change_basic_profile_information
+            </button>
+
+        </div>
 
         <p> <strong>@Resources.Account_Status:</strong> @(Model.containerForModels?.UserPreferences?.AccountStatus)</p>
 
         <div class="actions">
-            <button class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
-                Статус
-                </button>
-            <button class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
-                @Resources.Block
+            <button class="mainbutton-btn" type="button"
+                    @(Model.containerForModels?.UserPreferences?.AccountStatus == "blocked" ? "disabled" : "")
+                    :disabled="showDeleteWindow || showChangeWindow">
             </button>
+
+            @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
+            {
+                <button class="mainbutton-btn" type="button" @@click="showBlockWindow = true"
+                        :disabled="showDeleteWindow || showChangeWindow">
+                    @Resources.Unblock_account
+                </button>
+            }
+            else
+            {
+                <button class="mainbutton-btn" type="button" @@click="showBlockWindow = true"
+                        :disabled="showDeleteWindow || showChangeWindow">
+                    @Resources.Block_account
+                </button>
+            }
+
 
             <button class="mainbutton-btn" type="button" @@click="showDeleteWindow = true"
                     :disabled="showDeleteWindow || showChangeWindow">
                 @Resources.Delete_account
             </button>
-           
+
         </div>
 
         <div class="actions">
             <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.Language) 
+                @(Model.containerForModels?.UserPreferences?.Language)
             </button>
             <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.Theme) 
+                @(Model.containerForModels?.UserPreferences?.Theme)
             </button>
             <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.NotificationsEnabled) 
+                @(Model.containerForModels?.UserPreferences?.NotificationsEnabled)
             </button>
         </div>
 
@@ -343,12 +366,15 @@
         </div>
     } *@ 
 
-    <div x-show="showDeleteWindow" 
+    <div x-show="showDeleteWindow"
          class="popup-box">
 
         <h3 style="text-align:center; margin-top:0;">@Resources.Delete_account</h3>
 
-        <form method="post" action="@Url.Action("DeleteAccount", "Account")" style="text-align:center;">
+        <form method="post" action="@Url.Action("DeleteAccountByAdmin", "Admin")" style="text-align:center;">
+
+            <input type="hidden" name="id" value="@Model.containerForModels?.Client?.Id" />
+
             <button type="submit" class="confirm-btn">
                 @Resources.Are_you_sure
             </button>
@@ -360,38 +386,90 @@
         </button>
     </div>
 
+    <div x-show="showBlockWindow"
+         class="popup-box">
+
+        @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
+        {
+            <h3 style="text-align:center; margin-top:0;">@Resources.Unblock_account</h3>
+        }
+        else
+        {
+            <h3 style="text-align:center; margin-top:0;">@Resources.Block_account</h3>
+        }
+
+        <form method="post" action="@Url.Action("BlockAndUnblockUser", "Admin")" style="text-align:center;">
+
+            @* делай хайден, чтоб редактировать нельзя было *@
+            @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
+            {
+                <input type="hidden" name="userId" value="@Model.containerForModels?.Client?.Id" />
+                <input type="hidden" name="setStatus" value="active" />
+            }
+            else
+            {
+                <input type="hidden" name="userId" value="@Model.containerForModels?.Client?.Id" />
+                <input type="hidden" name="setStatus" value="blocked" />
+            }
+
+            <button type="submit" class="confirm-btn">
+                @Resources.Are_you_sure
+            </button>
+        </form>
+
+
+        <!-- кнопка закрыть -->
+        <button @@click="showBlockWindow = false" class="window-close-btn">
+            ×
+        </button>
+    </div>
+
+
+    <div x-show="showErrorWindow"
+         class="popup-box">
+
+        <h3 x-text="errorMessage" style="text-align:center; margin-top:0;"></h3>
+        <!-- кнопка закрыть -->
+        <button @@click="showErrorWindow = false" class="window-close-btn">
+            ×
+        </button>
+    </div>
+
+
     <div x-show="showChangeWindow"
          class="popup-box">
 
         <h3 style="text-align:center; margin-top:0;">@Resources.Change_basic_profile_information</h3>
 
-        <form method="post" action="@Url.Action("ChangeLogin", "Home")">
+        <form method="post" action="@Url.Action("ChangeBasicProfileInformationByAdmin", "Admin")">
+
+            @* value вставит данные из модели если ничего не введено, а placeholder это просто серая подсказка в лейбле*@
             <div class="label">
                 <label for="FirstName">@Resources.First_name:</label>
-                <input type="text" id="FirstName" name="FirstName" placeholder="@(Model.containerForModels?.Client?.FirstName)" required />
+                <input type="text" id="FirstName" name="FirstName" value="@(Model.containerForModels?.Client?.FirstName)" placeholder="@(Model.containerForModels?.Client?.FirstName)" maxlength="20" required />
             </div>
             <div class="label">
                 <label for="LastName">@Resources.Last_name:</label>
-                <input type="text" id="LastName" name="LastName" placeholder="@(Model.containerForModels?.Client?.LastName)" required />
+                <input type="text" id="LastName" name="LastName" value="@(Model.containerForModels?.Client?.LastName)" placeholder="@(Model.containerForModels?.Client?.LastName)" maxlength="20" required />
             </div>
 
             <div class="label">
                 <label for="Email">@Resources.Email:</label>
-                <input type="text" id="Email" name="Email" placeholder="@(Model.containerForModels?.Client?.Email)" required />
+                <input type="text" id="Email" name="Email" value="@(Model.containerForModels?.Client?.Email)" placeholder="@(Model.containerForModels?.Client?.Email)" required maxlength="40" />
             </div>
 
             <div class="label">
                 <label for="Role">@Resources.Role:</label>
-                <input type="text" id="Role" name="Role" placeholder="@(Model.containerForModels?.Client?.Role)" required />
+                <input type="text" id="Role" name="Role" value="@(Model.containerForModels?.Client?.Role)" placeholder="@(Model.containerForModels?.Client?.Role)" maxlength="10" required />
             </div>
 
             <div class="label">
                 <label for="Age">@Resources.Age:</label>
-                <input type="text" id="Age" name="Age" placeholder="@(Model.containerForModels?.Client?.Age)" required />
+                <input type="text" id="Age" name="Age" value="@(Model.containerForModels?.Client?.Age)" placeholder="@(Model.containerForModels?.Client?.Age)" required maxlength="2" />
             </div>
 
             <div>
-                <input type="hidden" name="Id" value="Model.containerForModels?.Client?.Id" />
+                <input type="hidden" name="userId" value="@(Model.containerForModels?.Client?.Id)" />
                 <button class="confirm-btn" type="submit">@Resources.Commit_changes </button>
             </div>
         </form>
@@ -433,7 +511,7 @@
     </div>
 
     <div>
-        <div style ="text-align: center;">
+        <div style="text-align: center;">
             <h2> Список пользователей</h2>
         </div>
 
@@ -487,5 +565,5 @@
         </table>
 
     </div>
-    
+
 </body>

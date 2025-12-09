@@ -188,8 +188,8 @@
             @* Но где ты видел плавное появление сообщений об ошибке? *@
             @if (TempData["ErrorMessage"] != null)
             {
-                <div class="error-message" >
-                    @Resources.Incorrect_login_or_password
+                <div class="error-message">
+                    @TempData["ErrorMessage"];
                 </div>
             }
             

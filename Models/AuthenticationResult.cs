@@ -7,5 +7,7 @@
         public string Role { get; set; }
         public string Language { get; set; }
         public string ErrorMessage { get; set; }
+
+        public string AccountStatus { get; set; }
     }
 }

@@ -117,7 +117,8 @@ namespace FaceApp2.Controllers
                         ClientId = container.Client.Id,
                         Email = container.Client.Email,
                         Role = container.Client.Role,
-                        Language = "en"
+                        Language = "en",
+                        AccountStatus = container.UserPreferences.AccountStatus
                     };
                     
                     await SignInUser(authenticationResult);
@@ -272,6 +273,11 @@ namespace FaceApp2.Controllers
             if (authenticationResult.ErrorMessage != null) // Проверяем, есть ли ошибка в контейнере
             {
                 TempData["ErrorMessage"] = authenticationResult.ErrorMessage;
+                return View("~/Views/Authentication.cshtml");
+            }
+            if (authenticationResult.Language == "blocked") // Проверяем, есть ли сообщение об ошибке в контейнере
+            {
+                TempData["ErrorMessage"] = "blocked"; // Resources.Account_is_blocked;
                 return View("~/Views/Authentication.cshtml");
             }
 

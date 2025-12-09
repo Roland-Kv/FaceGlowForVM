@@ -463,19 +463,66 @@ namespace FaceApp2.services
                 return false;
         }
 
+        public async Task<string> GetAccountStatusService(Guid ClientId)
+        {
+            // Сначала получаем текущий статус пользователя
+            string userpreferences = "userpreferences"; // Tables name
+
+            string resultStatus = null;
+
+            try
+            {
+                Console.WriteLine($"Метод GetAccountStatusService вызван");
+                _logger.LogInformation($"Метод GetAccountStatusService вызван");
+
+                using (var connection = new NpgsqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+                    string query = $"SELECT account_status FROM {userpreferences} WHERE client_id = @client_id";
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@client_id", ClientId);
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync()) // Если есть совпадение
+                            {
+                                resultStatus = reader.GetString(0);
+
+                                Console.WriteLine($"Статус успешно получен. Метод GetAccountStatusService");
+                                _logger.LogInformation($"Статус успешно получен. Метод GetAccountStatusService");
+
+                                return resultStatus;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetAccountStatusService");
+                                _logger.LogError("Нет совпадения в базе данных по Id, или не правильный запрос в БД. Метод GetAccountStatusService");
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка при вызове метода GetAccountStatusService: {ex}");
+                _logger.LogError($"Ошибка при вызове метода GetAccountStatusService: {ex}");
+                return null;
+            }
+        }
+
         //  меняет статус аккаунта
         public async Task<bool> ChangeAccountStatusService(Guid ClientId)
         {
             // Сначала получаем текущий статус пользователя
-            /*UserPreferences Pref = await _accountService.GetUserPreferencesByClientIdAsync(ClientId);
-            var currentStatus = Pref?.AccountStatus;
+            string status = await GetAccountStatusService(ClientId);
 
             // Проверяем бизнес-правило: если заблокирован, отменяем действие
-            if (currentStatus == "blocked")
+            if (status == "blocked")
             {
                 _logger.LogWarning($"Невозможно изменить статус заблокированного пользователя: {ClientId}");
                 return false;
-            }*/
+            }
 
             string MethodName = "ChangeAccountStatusService";
             string columnName = "account_status";
