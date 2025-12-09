@@ -1071,4 +1071,10 @@ Ready to begin? Then swipe and let’s get started!)</value>
   <data name="Or" xml:space="preserve">
     <value>Or</value>
   </data>
+  <data name="Unblock_account" xml:space="preserve">
+    <value>Unblock account</value>
+  </data>
+  <data name="Block_account" xml:space="preserve">
+    <value>Block account</value>
+  </data>
 </root>

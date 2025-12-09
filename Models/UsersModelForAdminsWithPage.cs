@@ -9,5 +9,7 @@
         public bool HasNextPage { get; set; }
 
         public ContainerForModels containerForModels = null;
+
+        public string ErrorMessage { get; set; }
     }
 }

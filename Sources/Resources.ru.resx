@@ -711,4 +711,10 @@
   <data name="Or" xml:space="preserve">
     <value>Или</value>
   </data>
+  <data name="Unblock_account" xml:space="preserve">
+    <value>Разблокировать аккаунт</value>
+  </data>
+  <data name="Block_account" xml:space="preserve">
+    <value>Заблокировать аккаунт</value>
+  </data>
 </root>

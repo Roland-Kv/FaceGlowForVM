@@ -540,12 +540,14 @@ namespace FaceApp2.services
             return true;   // а так, если он средний по сложности то возвращаем тоже true
         }
 
-        public async Task  DeleteAccountService(string clientLogin)
+        public async Task DeleteAccountService(string clientLogin = null, Guid? id = null)
         {
-            if (string.IsNullOrEmpty(clientLogin))
+            // <-Сервис может принимать заявку от двух контроллеров, это не спагети, это DRY-подход (Don't Repeat Yourself) это норм. А вот контроллеры объединять нельзя, там сценарии разные->
+
+            if (string.IsNullOrEmpty(clientLogin) && (id == null || id == Guid.Empty))
             {
-                _logger.LogError("Error: Login is not specified!");
-                throw new ArgumentException("Login cannot be null or empty.");
+                _logger.LogError("Error: Parameter is not specified!");
+                throw new ArgumentException("Parameter cannot be null or empty.");
                 // Если clientLogin пустой – выбрасывается ArgumentException. Это логично: метод не может работать без логина.
             }
 
@@ -554,10 +556,23 @@ namespace FaceApp2.services
                 using (var connection = new NpgsqlConnection(_connectionString))
                 {
                     await connection.OpenAsync();
-                    string query = "DELETE FROM dataofclients WHERE login = @login";
+
+                    string query;
+                    if (id != null && id != Guid.Empty)
+                    {
+                        query = "DELETE FROM dataofclients WHERE id = @id";
+                    }
+                    else
+                    {
+                        query = "DELETE FROM dataofclients WHERE login = @login";
+                    }
                     using (var command = new NpgsqlCommand(query, connection))
                     {
-                        command.Parameters.AddWithValue("@login", clientLogin);
+                        if (id != null && id != Guid.Empty)
+                            command.Parameters.AddWithValue("@id", id.Value);
+                        else
+                            command.Parameters.AddWithValue("@login", clientLogin);
+
                         int rowsAffected = await command.ExecuteNonQueryAsync();
 
                         if (rowsAffected == 0)

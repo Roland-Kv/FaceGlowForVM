@@ -1177,6 +1177,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Block account.
+        /// </summary>
+        public static string Block_account {
+            get {
+                return ResourceManager.GetString("Block_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Change basic profile information.
         /// </summary>
         public static string Change_basic_profile_information {
@@ -2886,6 +2895,15 @@ namespace FaceApp2.Sources {
         public static string This_user_is_already_registered {
             get {
                 return ResourceManager.GetString("This_user_is_already_registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Unblock account.
+        /// </summary>
+        public static string Unblock_account {
+            get {
+                return ResourceManager.GetString("Unblock_account", resourceCulture);
             }
         }
         

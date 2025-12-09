@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\Change\**" />
+    <Content Remove="Views\Change\**" />
+    <EmbeddedResource Remove="Views\Change\**" />
+    <None Remove="Views\Change\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Remove="Controllers\NotHomeController1.cs" />
   </ItemGroup>
 
@@ -28,7 +35,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Change\" />
     <Folder Include="wwwroot\MyVideos\" />
   </ItemGroup>
 
