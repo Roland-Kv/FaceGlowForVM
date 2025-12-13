@@ -1,10 +1,12 @@
 ﻿using FaceApp2.Models;
 using FaceApp2.services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Collections.Generic;
+using System.Data;
 using System.Security.Claims;
 
 
@@ -22,13 +24,16 @@ namespace FaceApp2.Controllers
 
         private readonly AccountService _accountService;
 
-        public AdminController(AdminActionsService adminActionsService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale, AccountService accountService)
+        private readonly UserPreferencesService _userPreferencesService;
+
+        public AdminController(AdminActionsService adminActionsService, ILogger<AccountController> logger, CultureService cultureService, SendCodeOnMale sendCodeOnMale, AccountService accountService, UserPreferencesService userPreferencesService)
         {
             this._cultureService = cultureService;
             this._adminActionsService = adminActionsService;
             this._logger = logger;
             this._sendCodeOnMale = sendCodeOnMale;
             this._accountService = accountService;
+            this._userPreferencesService = userPreferencesService;
         }
         // GET: AdminController
 
@@ -145,6 +150,7 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> DeleteAccountByAdmin(Guid id)
         {
             _logger.LogInformation("Метод DeleteAccountByAdmin вызван!");
@@ -196,6 +202,7 @@ namespace FaceApp2.Controllers
         }
 
         [HttpPost] // его сократи
+        [Authorize]
         public async Task<IActionResult> ChangeBasicProfileInformationByAdmin(Guid userId, int page, string FirstName, string LastName, string Email, string Role, int Age)
         {
             Console.WriteLine($"Метод ChangeBasicProfileInformationByAdmin вызван");
@@ -252,7 +259,7 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
         }
 
-
+        [HttpPost]
         [Authorize]  // его сократи
         public async Task<IActionResult> BlockAndUnblockUser(Guid userId, string setStatus, int page)
         {
@@ -306,7 +313,279 @@ namespace FaceApp2.Controllers
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
         }
 
+        [HttpPost]
+        [Authorize]  // его сократи
+        public async Task<IActionResult> ChangeAccountStatus(Guid userId, string setStatus, int page)
+        {
+            Console.WriteLine("Метод BlockUser вызван!");
+            _logger.LogInformation("Метод BlockUser вызван!");
 
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод BlockUser");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод BlockUser");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
+
+            ContainerForModels containerForModels = null;
+            try
+            {
+                await _adminActionsService.BlockAndUnblockUserServise(userId, setStatus);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                usersModelForAdminsWithPage.ErrorMessage = "Ошибка при изменинии базовых данных пользователя.";
+                TempData["ErrorMessage"] = usersModelForAdminsWithPage.ErrorMessage;
+            }
+
+            usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+            containerForModels = await _accountService.GetContainerForModelsAsync(userId);
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе BlockUser");
+                _logger.LogError("Ошибка при получении списка пользователей в методе BlockUser");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе BlockUser");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе BlockUser");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
+
+
+        [HttpPost]
+        [Authorize]  // его сократи
+        public async Task<IActionResult> ChangeScreenThemeByAdmin(Guid ClientId, int page)
+        {
+            Console.WriteLine("Метод ChangeScreenThemeByAdmin вызван!");
+            _logger.LogInformation("Метод ChangeScreenThemeByAdmin вызван!");
+
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeScreenThemeByAdmin");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeScreenThemeByAdmin");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
+
+            ContainerForModels containerForModels = null;
+            try
+            {
+                await _userPreferencesService.ChangeScreenThemeService(ClientId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                usersModelForAdminsWithPage.ErrorMessage = "Не удалось изменить тему обоев.";
+                TempData["ErrorMessage"] = usersModelForAdminsWithPage.ErrorMessage;
+            }
+
+            usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+            containerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeScreenThemeByAdmin");
+                _logger.LogError("Ошибка при получении списка пользователей в методе ChangeScreenThemeByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeScreenThemeByAdmin");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeScreenThemeByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
+
+
+        [HttpPost]
+        [Authorize]  // его сократи
+        public async Task<IActionResult> NotificationsByAdmin(Guid ClientId, int page)
+        {
+            Console.WriteLine("Метод NotificationsByAdmin вызван!");
+            _logger.LogInformation("Метод NotificationsByAdmin вызван!");
+
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод NotificationsByAdmin");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод NotificationsByAdmin");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
+
+            ContainerForModels containerForModels = null;
+            try
+            {
+                await _userPreferencesService.NotificationsService(ClientId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                usersModelForAdminsWithPage.ErrorMessage = "Не удалось изменить статус нотификации.";
+                TempData["ErrorMessage"] = usersModelForAdminsWithPage.ErrorMessage;
+            }
+
+            usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+            containerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе NotificationsByAdmin");
+                _logger.LogError("Ошибка при получении списка пользователей в методе NotificationsByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе NotificationsByAdmin");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе NotificationsByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
+
+
+        [HttpPost]
+        [Authorize]  // его сократи
+        public async Task<IActionResult> ChangeLanguageByAdmin(Guid ClientId, int page, string language)
+        {
+            Console.WriteLine("Метод ChangeLanguageByAdmin вызван!");
+            _logger.LogInformation("Метод ChangeLanguageByAdmin вызван!");
+
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeLanguageByAdmin");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeLanguageByAdmin");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
+
+            ContainerForModels containerForModels = null;
+            try
+            {
+                await _userPreferencesService.ChangeLanguageService(ClientId, language);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                usersModelForAdminsWithPage.ErrorMessage = "Не удалось изменить язык.";
+                TempData["ErrorMessage"] = usersModelForAdminsWithPage.ErrorMessage;
+            }
+
+            usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+            containerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeLanguageByAdmin");
+                _logger.LogError("Ошибка при получении списка пользователей в методе ChangeLanguageByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeLanguageByAdmin");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeLanguageByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
+
+
+        [HttpPost]
+        [Authorize]  // его сократи
+        public async Task<IActionResult> ChangeAccountStatusByAdmin(Guid ClientId, int page)
+        {
+            Console.WriteLine("Метод ChangeAccountStatusByAdmin вызван!");
+            _logger.LogInformation("Метод ChangeAccountStatusByAdmin вызван!");
+
+            // ClaimTypes.Role это не строка "Role", а закодированная тема. Чтобы получить нужно использовать User.FindFirst(ClaimTypes.Role);
+            // А не User.FindFirst("Role"); Ведь когда ты её создавал, ты делал так: new Claim(ClaimTypes.Role, "Admin")
+            Claim claim = User.FindFirst(ClaimTypes.Role);
+
+            // Проверка роли не считается изменением состояния сервера. Так как ты в базе уже был авторизован(онлайн) при переходе на это вью. Поэтому это GET метод.
+            if (claim == null || claim.Value != "Admin")
+            {
+                Console.WriteLine($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeAccountStatusByAdmin");
+                _logger.LogWarning($"Попытка не санкционированного входа oт пользователя, {User.Identity?.Name} Метод ChangeAccountStatusByAdmin");
+
+                return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
+            }
+
+            UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
+
+            ContainerForModels containerForModels = null;
+            try
+            {
+                await _userPreferencesService.ChangeAccountStatusService(ClientId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred during account deletion.");
+                usersModelForAdminsWithPage.ErrorMessage = "Не удалось изменить статус аккаунта.";
+                TempData["ErrorMessage"] = usersModelForAdminsWithPage.ErrorMessage;
+            }
+
+            usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
+            containerForModels = await _accountService.GetContainerForModelsAsync(ClientId);
+            usersModelForAdminsWithPage.containerForModels = containerForModels;
+
+            if (usersModelForAdminsWithPage == null || usersModelForAdminsWithPage.Users == null)
+            {
+                Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeAccountStatusByAdmin");
+                _logger.LogError("Ошибка при получении списка пользователей в методе ChangeAccountStatusByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+            if (usersModelForAdminsWithPage.containerForModels == null)
+            {
+                Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeAccountStatusByAdmin");
+                _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeAccountStatusByAdmin");
+                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+            }
+
+            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+        }
 
         // GET: AdminController/Create
         public ActionResult Create()

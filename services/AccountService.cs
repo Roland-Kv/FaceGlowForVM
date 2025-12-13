@@ -100,10 +100,10 @@ namespace FaceApp2.services
                         try
                         {
                             // Вставляем данные в таблицу об основных данных клиента
-                            string insertClientQuery = $@"INSERT INTO {dataOfClientsTable} (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
+                            string insertClient = $@"INSERT INTO {dataOfClientsTable} (Id, FirstName, LastName, Login, Password, Age, Role) VALUES (@Id, @firstName, @lastName, @login, @password, @age, @role)";
 
                             client.Role = role; // присваиваем клиенту роль при регистрации. И в БД кладем
-                            using (var insertClientCommand = new NpgsqlCommand(insertClientQuery, connection))
+                            using (var insertClientCommand = new NpgsqlCommand(insertClient, connection))
                             {
                                 insertClientCommand.Parameters.AddWithValue("@Id", client.Id);
                                 insertClientCommand.Parameters.AddWithValue("@firstName", client.FirstName);
@@ -117,10 +117,10 @@ namespace FaceApp2.services
                             }
                             
                             // Вставляем данные в таблицу UserPreferences
-                            string insertPrefQuery = $@" INSERT INTO {userPreferencesTable} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language,@notifications_enabled, @last_login_date, @account_status)";
+                            string insertPref = $@" INSERT INTO {userPreferencesTable} (client_id, last_completed_day, last_watched_video_id, theme, language, notifications_enabled, last_login_date, account_status) VALUES (@client_id, @last_completed_day, @last_watched_video_id, @theme, @language,@notifications_enabled, @last_login_date, @account_status)";
 
                             userPreferences.ClientId = client.Id; // связываем предпочтения с клиентом
-                            using (var insertPrefCommand = new NpgsqlCommand(insertPrefQuery, connection, transaction))
+                            using (var insertPrefCommand = new NpgsqlCommand(insertPref, connection, transaction))
                             {
                                 insertPrefCommand.Parameters.AddWithValue("@client_id", userPreferences.ClientId);
                                 insertPrefCommand.Parameters.AddWithValue("@last_completed_day", userPreferences.LastCompletedDay);
@@ -210,7 +210,7 @@ namespace FaceApp2.services
                                 var dbLanguage = reader.IsDBNull(4) ? null : reader.GetString(4);
                                 var dbAccountStatus = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                                if (dbPassword == null || dbRole == null || dbLanguage == null || dbEmail == null || dbAccountStatus == null)
+                                if (dbPassword == null || dbRole == null || dbEmail == null )
                                 {
                                     return new AuthenticationResult { ErrorMessage = "В БД отсутствует необходимые данные" };
                                 }
@@ -485,14 +485,17 @@ namespace FaceApp2.services
                             {
                                 userPrefs = new UserPreferences
                                 {
+                                    //КАК НЕЬЗЯ: смотри если бы приходило какое нибудь null значение, то можно сделать сервис починки, он отправлялся бы туда, и абдейтил бы этот null на дефолт
+                                    // а здесь ставили бы дефолт значение и так бы убивали двух зайцев. Но это антипатерн. Т.к.это это метод Query(чтение). нарушается CQRS-принцип (Command ≠ Query)
+                                    // Это приводит к: трудноотлавливаемым багам
                                     ClientId = reader.GetGuid(7),
-                                    LastCompletedDay = reader.GetInt32(8),
+                                    LastCompletedDay = reader.IsDBNull(8) ? 0 : reader.GetInt32(8),
                                     LastWatchedVideoId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
-                                    Theme = reader.GetString(10),
-                                    Language = reader.GetString(11),
-                                    NotificationsEnabled = reader.GetBoolean(12),
-                                    LastLoginDate = reader.GetDateTime(13),
-                                    AccountStatus = reader.GetString(14)
+                                    Theme = reader.IsDBNull(10) ? "light": reader.GetString(10),
+                                    Language = reader.IsDBNull(11)? "en": reader.GetString(11),
+                                    NotificationsEnabled = reader.IsDBNull(12) ? true : reader.GetBoolean(12),
+                                    LastLoginDate = reader.IsDBNull(13) ? DateTime.UtcNow: reader.GetDateTime(13),
+                                    AccountStatus = reader.IsDBNull(14)? "active": reader.GetString(14)
                                 };
                             }
                             Console.WriteLine("Данные о пользователе успешно получены. Метод GetContainerForModelsAsync!");

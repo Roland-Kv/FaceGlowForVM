@@ -48,11 +48,18 @@
             transition: opacity 0.7s ease; /* плавное появление */
         }
 
-        .mainbutton:hover {
+            .mainbutton-btn:hover {
             filter: brightness(130%);
-        }
+            }
 
-
+            /* Состояние кнопки disabled */
+            .mainbutton-btn:disabled {
+                background-color: #cccccc; /* светло-серый фон */
+                color: #666666; /* темно-серый текст */
+                cursor: not-allowed; /* курсор запрещён */
+                filter: none; /* убираем hover эффект */
+            }
+       
 
         .window {
             /* absolute Уедет при скролле (если родитель не fixed) position: relative; */
@@ -265,7 +272,8 @@
         </div>
 
         <div>
-            <button class="mainbutton-btn" type="button" @@click="showSearchWindow = true; showDeleteWindow = false; showChangeWindow = false;">
+            <button class="mainbutton-btn" type="button" @@click="showSearchWindow = true;" 
+                    :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                 @Resources.Search
             </button>
         </div>
@@ -301,7 +309,7 @@
 
         <div>
             <button class="mainbutton-btn" type="button" @@click="showChangeWindow = true"
-                    :disabled="showDeleteWindow || showChangeWindow">
+                    :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                 @Resources.Change_basic_profile_information
             </button>
 
@@ -311,32 +319,51 @@
 
         <div class="actions">
 
-            <div>
-                <button class="mainbutton-btn" type="button"
-                        @(Model.containerForModels?.UserPreferences?.AccountStatus == "blocked" ? "disabled" : "")
-                        :disabled="showDeleteWindow || showChangeWindow">
-                </button>
-            </div>
+            @{
+                var isBlocked = Model.containerForModels?.UserPreferences?.AccountStatus == "blocked";
+            }
+
+            @if (Model.containerForModels?.UserPreferences?.AccountStatus == "active")
+            {
+                <form method="post" action="@Url.Action("ChangeAccountStatusByAdmin", "Admin")">
+                    <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                    <button type="submit" class="mainbutton-btn"
+                            :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow || @isBlocked.ToString().ToLower()">
+                        @Resources.Deactivate_account
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form method="post" action="@Url.Action("ChangeAccountStatusByAdmin", "Admin")">
+                    <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                    <button type="submit" class="mainbutton-btn"
+                            :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow || @isBlocked.ToString().ToLower()">
+                        @Resources.Activate_account
+                    </button>
+                </form>
+            }
+
 
 
             @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
             {
                 <button class="mainbutton-btn" type="button" @@click="showBlockWindow = true"
-                        :disabled="showDeleteWindow || showChangeWindow">
+                        :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                     @Resources.Unblock_account
                 </button>
             }
             else
             {
                 <button class="mainbutton-btn" type="button" @@click="showBlockWindow = true"
-                        :disabled="showDeleteWindow || showChangeWindow">
+                        :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                     @Resources.Block_account
                 </button>
             }
 
 
             <button class="mainbutton-btn" type="button" @@click="showDeleteWindow = true"
-                    :disabled="showDeleteWindow || showChangeWindow">
+                    :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                 @Resources.Delete_account
             </button>
 
@@ -351,7 +378,7 @@
                     <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
-                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Change_screen_theme_to_light
                         </button>
                     </form>
@@ -365,14 +392,13 @@
                     <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
-                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Change_screen_theme_to_dark
                         </button>
                     </form>
 
                 </div>
             }
-
 
             @if (@Model.containerForModels?.UserPreferences?.NotificationsEnabled == false)
             {
@@ -381,7 +407,7 @@
                     <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
-                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Enable_notifications
                         </button>
                     </form>
@@ -396,13 +422,14 @@
                     <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
-                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Disable_notifications
                         </button>
                     </form>
 
                 </div>
             }
+            
 
 
             <div class="mainbutton-btn">
@@ -551,12 +578,12 @@
 
         <h3 style="text-align:center; margin-top:0;">@Resources.Search</h3>
 
-        <form method="post" action="@Url.Action("ChangeLogin", "Home")">
+        <form method="post" action="@Url.Action("GetThisUser", "Admin")">
 
-            <div class="label">
+           @*  <div class="label">
                 <label for="Email">@Resources.Email:</label>
                 <input type="text" id="Email" name="Email" placeholder="@Resources.Enter_email" required />
-            </div>
+            </div> *@
 
 
             <div class="label">
@@ -566,7 +593,7 @@
 
             <div>
                 <input type="hidden" name="Id" value="Model.containerForModels?.Client?.Id" />
-                <button class="confirm-btn" type="submit">@Resources.Commit_changes </button>
+                <button class="confirm-btn" type="submit">@Resources.Search </button>
             </div>
         </form>
 

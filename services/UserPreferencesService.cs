@@ -27,8 +27,21 @@ namespace FaceApp2.services
         // МЕТОДЫ, КОТОРЫЕ МЕНЯЮТ ЧТО -ТО В БАЗЕ ДАННЫХ
 
         // 0 меняет последний пройденный день
-        public async Task<bool> SetDefoultValuesService(Guid ClientId) 
+        public async Task<bool> SetDefoultValuesService(Guid ClientId) // ЭТО ПОКА ВРОДЕ НИГДЕ НЕ ЮЗАЕТСЯ, НО ХЗ, ПРОВЕРЬ ЕСЛИ ДЕЛИТИТЬ ДУМАЕШЬ
         {
+
+            // Есть такая Команда ALTER TABLE в PostgreSQL позволяет изменять структуру уже существующей таблицы:
+            // добавлять / удалять колонки  менять тип данных ставить DEFAULT значения ставить или убирать NOT NULL ограничения
+            // alter table userpreferences 
+            // ALTER COLUMN last_completed_day SET DEFAULT 1,
+            // alter column notifications_enabled set default true,
+            // alter column theme set default 'light',
+            // alter column language SET DEFAULT 'en',
+            // alter column last_login_date SET DEFAULT now(),
+            // ALTER COLUMN account_status SET DEFAULT 'active'; а то пользователь не сможет по нашей вине зайти в аккаунт и он по идее если что то нал, вернет дефолтные значения,
+            // но сами значения в бд не починятся, самим апдейтить придется
+            // некоторые вещи не обязательно делать именно в коде, а можно и в самой бд
+
             Console.WriteLine($"Метод SetDefoultValuesService вызван");
             _logger.LogInformation($"Метод SetDefoultValuesService вызван");
             try
@@ -415,7 +428,7 @@ namespace FaceApp2.services
                     string query = $"UPDATE {userpreferences} SET notifications_enabled = " +
                         "CASE " +
                         "WHEN notifications_enabled = true THEN false " +
-                        "WHEN notifications_enabled = true THEN true " +
+                        "WHEN notifications_enabled = false THEN true " +
                         "END " +
                         "WHERE client_id = @client_id";
                     // это не текст а булевое значение, поэтому false и true не в одинарных ковычках ''
@@ -550,7 +563,7 @@ namespace FaceApp2.services
 
                     string query = $"UPDATE {userpreferences} SET {columnName} = " +
                         "CASE " +
-                        $"WHEN {columnName} IS NULL THEN @value1 " +
+                        $"WHEN {columnName}  is null THEN @value1 " +
                         $"WHEN {columnName} = @value1 THEN @value2 " +
                         $"WHEN {columnName} = @value2 THEN @value1 " +
                         "END " +

@@ -96,6 +96,8 @@ namespace FaceApp2.Controllers
                     //return BadRequest("Слабый пароль"); // визуально вернул то, же что и Content, но они возвращают разные типы HTTP-ответов. 400 Bad Request, 200 OK Content
                 } // когда нужно вернуть произвольный текст, простое сообщение
 
+                /////////////////////////////////////////////////////////ПОЧЕМУ У ТЕБЯ ЭТИ ДАННЫЕ ВООБЩЕ ПРИСВАИВАЮТСЯ ТУТ????????
+
                 userPreferences.Theme = "light"; // по умолчанию
                 userPreferences.Language = "en"; // по умолчанию
                 userPreferences.NotificationsEnabled = true; // по умолчанию
@@ -323,7 +325,7 @@ namespace FaceApp2.Controllers
                 authProperties
             );
 
-            _cultureService.SetLanguageService(authResult.Language);
+            _cultureService.SetLanguageService(authResult.Language ?? "en");
 
         }
         // В Claims (а, соотв. и в cookie) следует хранить только минимально необходимую инфу для идентиф и авториз пользователя.
