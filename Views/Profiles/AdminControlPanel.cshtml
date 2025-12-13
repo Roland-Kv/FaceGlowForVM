@@ -310,10 +310,14 @@
         <p> <strong>@Resources.Account_Status:</strong> @(Model.containerForModels?.UserPreferences?.AccountStatus)</p>
 
         <div class="actions">
-            <button class="mainbutton-btn" type="button"
-                    @(Model.containerForModels?.UserPreferences?.AccountStatus == "blocked" ? "disabled" : "")
-                    :disabled="showDeleteWindow || showChangeWindow">
-            </button>
+
+            <div>
+                <button class="mainbutton-btn" type="button"
+                        @(Model.containerForModels?.UserPreferences?.AccountStatus == "blocked" ? "disabled" : "")
+                        :disabled="showDeleteWindow || showChangeWindow">
+                </button>
+            </div>
+
 
             @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
             {
@@ -339,15 +343,78 @@
         </div>
 
         <div class="actions">
-            <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.Language)
-            </button>
-            <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.Theme)
-            </button>
-            <button :disabled="showDeleteWindow || showChangeWindow">
-                @(Model.containerForModels?.UserPreferences?.NotificationsEnabled)
-            </button>
+
+            @if (@Model.containerForModels?.UserPreferences?.Theme == "dark")
+            {
+                <div>
+
+                    <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
+
+                        <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                            @Resources.Change_screen_theme_to_light
+                        </button>
+                    </form>
+
+                </div>
+            }
+            else
+            {
+                <div>
+
+                    <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
+
+                        <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                            @Resources.Change_screen_theme_to_dark
+                        </button>
+                    </form>
+
+                </div>
+            }
+
+
+            @if (@Model.containerForModels?.UserPreferences?.NotificationsEnabled == false)
+            {
+                <div>
+
+                    <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
+
+                        <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                            @Resources.Enable_notifications
+                        </button>
+                    </form>
+
+                </div>
+
+            }
+            else
+            {
+                <div>
+
+                    <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
+
+                        <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow">
+                            @Resources.Disable_notifications
+                        </button>
+                    </form>
+
+                </div>
+            }
+
+
+            <div class="mainbutton-btn">
+                <form asp-controller="Admin" asp-action="ChangeLanguageByAdmin" method="post">
+                    <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                    <select name="language" onchange="this.form.submit()">
+                        <option value="en" selected="@(Model.containerForModels?.UserPreferences?.Language == "en")">English</option>
+                        <option value="ru" selected="@(Model.containerForModels?.UserPreferences?.Language == "ru")">Русский</option>
+                    </select>
+                </form>
+            </div>
+
         </div>
 
         <div>
@@ -427,7 +494,6 @@
 
     <div x-show="showErrorWindow"
          class="popup-box">
-
         <h3 x-text="errorMessage" style="text-align:center; margin-top:0;"></h3>
         <!-- кнопка закрыть -->
         <button @@click="showErrorWindow = false" class="window-close-btn">
