@@ -168,6 +168,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml");
             }
 
+            if (id == Guid.Empty)
+            {
+                _logger.LogError("id пустой в DeleteAccountByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             int page = 1; // по умолчанию первая страница
 
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = await _adminActionsService.GetAllUserService(page);
@@ -196,9 +203,9 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
                 _logger.LogError("Ошибка при получении списка пользователей в методе OnAdminControlPanel");
-                return View("~/Views/Profiles/AdminControlPanel.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
-            return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
+            return RedirectToAction(nameof(OnAdminControlPanel));
         }
 
         [HttpPost] // его сократи
@@ -219,6 +226,13 @@ namespace FaceApp2.Controllers
             }
 
             //<- логика получения полной информации о пользователе после изменения, так же как и в GetThisUser, берет страницу, на которой был, а еще и возвращает конкретного пользователя->
+
+            if (userId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в ChangeBasicProfileInformationByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
 
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
@@ -247,13 +261,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeBasicProfileInformationByAdmin");
                 _logger.LogError("Ошибка при получении списка пользователей в методе ChangeBasicProfileInformationByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeBasicProfileInformationByAdmin");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeBasicProfileInformationByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -279,6 +293,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (userId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в BlockAndUnblockUser");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -301,13 +322,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе BlockUser");
                 _logger.LogError("Ошибка при получении списка пользователей в методе BlockUser");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе BlockUser");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе BlockUser");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel));// Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -333,6 +354,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (userId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в ChangeAccountStatus");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -355,13 +383,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе BlockUser");
                 _logger.LogError("Ошибка при получении списка пользователей в методе BlockUser");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе BlockUser");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе BlockUser");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -388,6 +416,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (ClientId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в ChangeScreenThemeByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -410,13 +445,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeScreenThemeByAdmin");
                 _logger.LogError("Ошибка при получении списка пользователей в методе ChangeScreenThemeByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeScreenThemeByAdmin");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeScreenThemeByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -443,6 +478,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (ClientId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в NotificationsByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -465,13 +507,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе NotificationsByAdmin");
                 _logger.LogError("Ошибка при получении списка пользователей в методе NotificationsByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе NotificationsByAdmin");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе NotificationsByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel));// Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -498,6 +540,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (ClientId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в ChangeLanguageByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -520,13 +569,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeLanguageByAdmin");
                 _logger.LogError("Ошибка при получении списка пользователей в методе ChangeLanguageByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeLanguageByAdmin");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeLanguageByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);
@@ -553,6 +602,13 @@ namespace FaceApp2.Controllers
                 return View("~/Views/Exercises/MyIndex.cshtml"); // здесь надо return RedirectToAction("OnMyIndex", "Home");
             }
 
+            if (ClientId == Guid.Empty)
+            {
+                _logger.LogError("userId пустой в ChangeAccountStatusByAdmin");
+                TempData["ErrorMessage"] = "Ошибка: пользователь не выбран";
+                return RedirectToAction(nameof(OnAdminControlPanel));
+            }
+
             UsersModelForAdminsWithPage usersModelForAdminsWithPage = null;
 
             ContainerForModels containerForModels = null;
@@ -575,13 +631,13 @@ namespace FaceApp2.Controllers
             {
                 Console.WriteLine("Ошибка при получении списка пользователей в методе ChangeAccountStatusByAdmin");
                 _logger.LogError("Ошибка при получении списка пользователей в методе ChangeAccountStatusByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
             if (usersModelForAdminsWithPage.containerForModels == null)
             {
                 Console.WriteLine("Ошибка при получении полной информации о пользователе в методе ChangeAccountStatusByAdmin");
                 _logger.LogError("Ошибка при получении полной информации о пользователе в методе ChangeAccountStatusByAdmin");
-                return View("~/Views/Exercises/MyIndex.cshtml"); // Можно сделать отдельную страницу ошибки, но пока так
+                return RedirectToAction(nameof(OnAdminControlPanel)); // Можно сделать отдельную страницу ошибки, но пока так
             }
 
             return View("~/Views/Profiles/AdminControlPanel.cshtml", usersModelForAdminsWithPage);

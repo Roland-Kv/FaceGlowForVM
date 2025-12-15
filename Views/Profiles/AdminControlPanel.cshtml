@@ -326,6 +326,7 @@
             @if (Model.containerForModels?.UserPreferences?.AccountStatus == "active")
             {
                 <form method="post" action="@Url.Action("ChangeAccountStatusByAdmin", "Admin")">
+                    <input type="hidden" name="page" value="@Model.Page" />
                     <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
                     <button type="submit" class="mainbutton-btn"
                             :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow || @isBlocked.ToString().ToLower()">
@@ -336,6 +337,7 @@
             else
             {
                 <form method="post" action="@Url.Action("ChangeAccountStatusByAdmin", "Admin")">
+                    <input type="hidden" name="page" value="@Model.Page" />
                     <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
                     <button type="submit" class="mainbutton-btn"
                             :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow || @isBlocked.ToString().ToLower()">
@@ -378,6 +380,7 @@
                     <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <input type="hidden" name="page" value="@Model.Page" />
                         <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Change_screen_theme_to_light
                         </button>
@@ -392,6 +395,7 @@
                     <form method="post" action="@Url.Action("ChangeScreenThemeByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <input type="hidden" name="page" value="@Model.Page" />
                         <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Change_screen_theme_to_dark
                         </button>
@@ -407,6 +411,7 @@
                     <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <input type="hidden" name="page" value="@Model.Page" />
                         <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Enable_notifications
                         </button>
@@ -422,6 +427,7 @@
                     <form method="post" action="@Url.Action("NotificationsByAdmin", "Admin")">
 
                         <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                        <input type="hidden" name="page" value="@Model.Page" />
                         <button type="submit" class="mainbutton-btn" :disabled="showDeleteWindow || showChangeWindow || showBlockWindow || showSearchWindow || showErrorWindow">
                             @Resources.Disable_notifications
                         </button>
@@ -435,6 +441,7 @@
             <div class="mainbutton-btn">
                 <form asp-controller="Admin" asp-action="ChangeLanguageByAdmin" method="post">
                     <input type="hidden" name="ClientId" value="@Model.containerForModels?.UserPreferences?.ClientId" />
+                    <input type="hidden" name="page" value="@Model.Page" />
                     <select name="language" onchange="this.form.submit()">
                         <option value="en" selected="@(Model.containerForModels?.UserPreferences?.Language == "en")">English</option>
                         <option value="ru" selected="@(Model.containerForModels?.UserPreferences?.Language == "ru")">Русский</option>
@@ -497,11 +504,13 @@
             @* делай хайден, чтоб редактировать нельзя было *@
             @if (@Model.containerForModels?.UserPreferences?.AccountStatus == "blocked")
             {
+                <input type="hidden" name="page" value="@Model.Page" />
                 <input type="hidden" name="userId" value="@Model.containerForModels?.Client?.Id" />
                 <input type="hidden" name="setStatus" value="active" />
             }
             else
             {
+                <input type="hidden" name="page" value="@Model.Page" />
                 <input type="hidden" name="userId" value="@Model.containerForModels?.Client?.Id" />
                 <input type="hidden" name="setStatus" value="blocked" />
             }
@@ -563,6 +572,7 @@
 
             <div>
                 <input type="hidden" name="userId" value="@(Model.containerForModels?.Client?.Id)" />
+                <input type="hidden" name="page" value="@Model.Page" />
                 <button class="confirm-btn" type="submit">@Resources.Commit_changes </button>
             </div>
         </form>
@@ -592,6 +602,7 @@
             </div>
 
             <div>
+                <input type="hidden" name="page" value="@Model.Page" />
                 <input type="hidden" name="Id" value="Model.containerForModels?.Client?.Id" />
                 <button class="confirm-btn" type="submit">@Resources.Search </button>
             </div>
