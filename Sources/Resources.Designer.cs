@@ -187,51 +187,6 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string _111_name {
-            get {
-                return ResourceManager.GetString("111_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string _112_name {
-            get {
-                return ResourceManager.GetString("112_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string _113_name {
-            get {
-                return ResourceManager.GetString("113_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string _114_name {
-            get {
-                return ResourceManager.GetString("114_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string _115_name {
-            get {
-                return ResourceManager.GetString("115_name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на Intense Blinking with Deep Eye Corner Stretch.
         /// </summary>
         public static string _12_name {

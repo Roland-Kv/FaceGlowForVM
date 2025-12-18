@@ -30,7 +30,10 @@ using static System.Net.WebRequestMethods;
 
 namespace FaceApp2.Controllers
 {
-   
+    //public string url11 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x"; // мурад
+    //public string url12 = "https://drive.google.com/uc?export=download&id=1GV4LLVHKcnbZ0ezdHB3dzKOfTAysoEHU"; // кама
+    //public string url13 = "https://drive.google.com/file/d/1j1IoOkgWZJHXK01ScrJ22zMJKqZH6TcX/view?usp=drive_link"; // стетхым
+
     public class VideoController : Controller
     {
         private readonly AccountService _accountService;
@@ -43,33 +46,28 @@ namespace FaceApp2.Controllers
         //Если приложение перезапускается(например, из-за изменения кода или перезагрузки сервера),
         //статическая переменная сбрасывается в исходное значение.Так как сбрасывается всё в оперативной памяти
 
-      /*  public string url = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
-        public string url2 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
-        public string url3 = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
-*/
+
+        public string url = "https://drive.google.com/uc?export=download&id=1DG5ouA_bykuoCbTqOpRoBfYnurVFTj7x";
+        public string url2 = "https://drive.google.com/uc?export=download&id=1GV4LLVHKcnbZ0ezdHB3dzKOfTAysoEHU";
+        public string url3 = "https://drive.google.com/file/d/1j1IoOkgWZJHXK01ScrJ22zMJKqZH6TcX/view?usp=drive_link";
+
         public VideoController(ILogger<VideoController> logger, AccountService accountService, VideoService videoService)
         {
             this._logger = logger;
             this._accountService = accountService;
             this._videoService = videoService;
 
-            
-            /*urls.Add(url);
-            urls.Add(url2);
-            urls.Add(url3)*/;
         }
 
         public async Task<IActionResult> DownloadVideo()  // ОСТАВИТЬ ТУТ
         {
-            urls = await _videoService.GetVideos();
-
             if (!Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "MyVideos")))
             {
                 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "MyVideos"));
             }
 
-            int counter = 1;
-            int deleteEveryThing = 4;
+            int counter = 0;
+            int deleteEveryThing = 0;
 
             try
             {
@@ -78,6 +76,8 @@ namespace FaceApp2.Controllers
 
                 if(NotEmpty == false) // если в папке пусто, то скачиваем
                 {
+                    urls = _videoService.GetStringLink();
+
                     foreach (var thisurl in urls)
                     {
                         string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "MyVideos", $"video{counter}.mp4"); //
@@ -92,7 +92,6 @@ namespace FaceApp2.Controllers
                             }
                         }
 
-                        //videoPaths.Add($"/MyVideos/video{counter}.mp4");
                         counter++;
                     }
                 }
@@ -127,35 +126,52 @@ namespace FaceApp2.Controllers
         //КНОПКИ НА ГЛАВНОЙ
         public async Task<IActionResult> OnVideos()          // ОСТАВИТЬ ТУТ
         {
-            int counter = 1;
-            foreach (var thisurl in urls)
+            Console.WriteLine("Метод OnVideos вызван");
+            _logger.LogInformation("Метод OnVideos вызван");
+
+            int counter = 0;
+
+            try
             {
-                videoPaths.Add($"/MyVideos/video{counter}.mp4");
-                counter++;
+                foreach (var thisurl in urls)
+                {
+                    // это для того чтобы при каждом обновлении страницы видео не кэшировалось браузером. 
+                    // Когда у тебя в <video> или <source> стоит прямой URL на файл (например /MyVideos/video1.mp4), браузер скачивает этот файл и кэширует его для ускорения загрузок.
+                    //Если файл на сервере меняется, но URL остаётся тот же, браузер может показать старую(кэшированную) версию. А когда есть id, браузер считает это новым URL и скачивает свежую версию.
+                    var version = Guid.NewGuid(); // 👈 cache-busting. Долго я с этим мучался, но проблему решил. 
+                    videoPaths.Add($"/MyVideos/video{counter}.mp4?v={version}");
+                    counter++;
+                }
+
+                var clientIdClaim = User.FindFirst("ClientId");
+                if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+                {
+                    Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
+                    _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
+                    return RedirectToAction("Authentication", "Account");
+                }
+
+                // Так лучше или это антипатерн???
+                //Client client = await _accountService.GetClientByIdAsync(clientId);
+                UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId);
+                //ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
+
+                DaysViewModel daysViewModel = new DaysViewModel
+                {
+                    //ContainerForModels = container,
+                    UserPreferences = userPreferences,
+                    VideoPaths = videoPaths
+                };
+
+                //ViewData["VideoPaths"] = videoPaths;              // а почему мы видео передаем через ViewData, а не через модель?
+                return View("~/Views/Exercises/Days.cshtml", daysViewModel);
             }
-
-            var clientIdClaim = User.FindFirst("ClientId");
-            if (clientIdClaim == null || !Guid.TryParse(clientIdClaim.Value, out Guid clientId))
+            catch (Exception ex)
             {
-                Console.WriteLine("Id не найден или неверный. Метод LoginAsModerator");
-                _logger.LogInformation("Id не найден или неверный. Метод LoginAsModerator");
-                return RedirectToAction("Authentication", "Account");
+                Console.WriteLine("Ошибка в методе OnVideos");
+                _logger.LogError(ex, "Ошибка в методе OnVideos");
+                return RedirectToAction("LogIn", "Account");
             }
-
-            // Так лучше или это антипатерн???
-            //Client client = await _accountService.GetClientByIdAsync(clientId);
-            UserPreferences userPreferences = await _accountService.GetUserPreferencesByClientIdAsync(clientId); 
-            //ContainerForModels container = await _accountService.GetContainerForModelsAsync(clientId);
-
-            DaysViewModel daysViewModel = new DaysViewModel
-            {
-                //ContainerForModels = container,
-                UserPreferences = userPreferences,
-                VideoPaths = videoPaths
-            };
-
-            //ViewData["VideoPaths"] = videoPaths;              // а почему мы видео передаем через ViewData, а не через модель?
-            return View("~/Views/Exercises/Days.cshtml", daysViewModel);
         }
 
 
@@ -164,222 +180,41 @@ namespace FaceApp2.Controllers
         // заполняя его свойства (FirstName, LastName, Pasword, Age) значениями из формы.
         // Client client = new Client();
 
-        // Пока что не внедряем сервисы, а создадим тестовые данные
-        // В реальном приложении здесь будет IExerciseService, который получает данные из БД.
-        private List<ExerciseModel> GetTestExercisesForDay(int dayId)   // он асинхронный должен быть? 
-        {
-            var exercises = new List<ExerciseModel>();
-            if (dayId == 1)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 2)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 3)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 4)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 5)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 6)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 7)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 8)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 9)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 10)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 11)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 12)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 13)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 14)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 15)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 16)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 17)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 18)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 19)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 20)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 21)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 22)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 23)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 24)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 25)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 26)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 27)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 28)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 29)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            else if (dayId == 30)
-            {
-                exercises.Add(new ExerciseModel { Id = 1, Name = "Массаж лба (10 повторений)", Description = "Начните с легкого массажа лба круговыми движениями.", VideoURL = $"/MyVideos/video{1}.mp4", DurationSeconds = 30 });
-                exercises.Add(new ExerciseModel { Id = 2, Name = "Оживляющий массаж лица (10 повторений)", Description = "Проработайте все зоны лица, уделяя внимание скулам.", VideoURL = $"/MyVideos/video{2}.mp4", DurationSeconds = 45 });
-                exercises.Add(new ExerciseModel { Id = 3, Name = "Лифтинг подбородка и челюсти (10 повторений)", Description = "Движения снизу вверх по линии челюсти.", VideoURL = $"/MyVideos/video{3}.mp4", DurationSeconds = 60 });
-            }
-            return exercises;
-        }
+
 
         // Это действие будет возвращать ЧАСТИЧНОЕ ПРЕДСТАВЛЕНИЕ для упражнений дня
         [HttpGet] // Важно: это GET-запрос, так как JS отправляет GET
-        public IActionResult GetExercisesForDay(int dayId, string theme)
+        public IActionResult GetExercisesForDay(int dayId) //$"{videoIndex}_name"  ////////////////////ПОЧЕМУ ОН НЕ АСИНГ
         {
-            // 1. Получаем список упражнений для выбранного дня (пока что тестовые данные)
-            var exercises = GetTestExercisesForDay(dayId);
+            Console.WriteLine("Метод GetExercisesForDay вызван");
+            _logger.LogInformation("Метод GetExercisesForDay вызван");
 
-            // 2. Создаем ViewModel, которую передадим в частичное представление
-            var model = new ExerciseModelsSessionViewModel
+            try
             {
-                DayId = dayId,
-                Exercises = exercises
-            };
+                // 1. Получаем список упражнений для выбранного дня (пока что тестовые данные)
+                var exercises = _videoService.ExercisesForDayServise(dayId);
 
-            
+                // 2. Создаем ViewModel, которую передадим в частичное представление
+                var model = new ExerciseModelsSessionViewModel
+                {
+                    DayId = dayId,
+                    Exercises = exercises
+                };
 
-            // 3. Важно: возвращаем PartialView!
-            // Указываем имя вашего частичного представления: "_VideosExerciseSessionPartial"
-            // Если _VideosExerciseSessionPartial.cshtml находится в Views/Shared/, то просто "_VideosExerciseSessionPartial"
-            // Если оно находится в Views/Video/, то тоже "_VideosExerciseSessionPartial"
-            //return PartialView("VideosExerciseSessionPartial", model);
-            return PartialView("~/Views/Exercises/VideosExerciseSessionPartial.cshtml", model);
+                // 3. Важно: возвращаем PartialView!
+                // Указываем имя вашего частичного представления: "_VideosExerciseSessionPartial"
+                // Если _VideosExerciseSessionPartial.cshtml находится в Views/Shared/, то просто "_VideosExerciseSessionPartial"
+                // Если оно находится в Views/Video/, то тоже "_VideosExerciseSessionPartial"
+                //return PartialView("VideosExerciseSessionPartial", model);
+                return PartialView("~/Views/Exercises/VideosExerciseSessionPartial.cshtml", model);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка при получении упражнений для дня с Id {dayId}. Метод GetExercisesForDay");
+                _logger.LogError(ex, $"Ошибка при получении упражнений для дня с Id {dayId}. Метод GetExercisesForDay");
+                return RedirectToAction("LogIn", "Account");
+            }
         }
-
     }
-
 
 }

@@ -68,7 +68,6 @@ namespace FaceApp2
 
             // Регистрируем конфигурацию DatabaseSettingsService
             builder.Services.Configure<DatabaseSettingsService>(builder.Configuration.GetSection("ConnectionStrings")); // Секция из appsettings.json
-            builder.Services.Configure<VideoLinksSettingServise>(builder.Configuration.GetSection("VideoLinksSettingServise")); // Секция из appsettings.json
             
 
             builder.Services.AddScoped<SendCodeOnMale>(); // Регистрируем генерацию кода. ASP.NET Core автоматически внедрит IMemoryCache в конструктор SendCodeOnMale
@@ -119,8 +118,7 @@ namespace FaceApp2
             builder.Services.AddScoped<VideoService>(provider =>
             {
                 var logger = provider.GetRequiredService<ILogger<VideoService>>();
-                var settings = provider.GetRequiredService<IOptions<VideoLinksSettingServise>>();
-                return new VideoService(settings, logger);
+                return new VideoService(logger);
             });
 
             // VideoServise

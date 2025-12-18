@@ -993,21 +993,6 @@ Ready to begin? Then swipe and let’s get started!)</value>
   <data name="110_name" xml:space="preserve">
     <value>Lymphatic Drainage Self-Massage Routine</value>
   </data>
-  <data name="111_name" xml:space="preserve">
-    <value />
-  </data>
-  <data name="112_name" xml:space="preserve">
-    <value />
-  </data>
-  <data name="113_name" xml:space="preserve">
-    <value />
-  </data>
-  <data name="114_name" xml:space="preserve">
-    <value />
-  </data>
-  <data name="115_name" xml:space="preserve">
-    <value />
-  </data>
   <data name="Enter_your_login_correctly" xml:space="preserve">
     <value>Enter your login correctly</value>
   </data>
