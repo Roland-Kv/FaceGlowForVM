@@ -1303,7 +1303,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the facial contours, helping to tighten the skin, smooth wrinkles, and improve tone..
         /// </summary>
         public static string des_1 {
             get {
@@ -1312,7 +1312,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the eye and eyebrow area, most likely to lift the upper eyelid, strengthen the muscles around the eyes, and prevent drooping of the eyebrows..
         /// </summary>
         public static string des_10 {
             get {
@@ -1321,7 +1321,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen the muscles of the lower jaw and chin. It helps define the facial contour, prevents skin sagging around the oval, and reduces the appearance of a double chin..
         /// </summary>
         public static string des_100 {
             get {
@@ -1330,7 +1330,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise enhances the contours of the lower jaw, stimulates circulation, and boosts the tone of the chin muscles. It is highly effective for preventing sagging and defining a sharp, clear facial oval..
         /// </summary>
         public static string des_101 {
             get {
@@ -1339,7 +1339,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise activates the lymphatic system, improves microcirculation, and releases tension in the neck and chin area. Regular practice helps reduce puffiness, enhance skin elasticity, and accentuate the lines of the neck and facial oval..
         /// </summary>
         public static string des_102 {
             get {
@@ -1348,7 +1348,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to target the lower jaw and chin area. It helps strengthen the muscular framework of the lower face, improve the facial oval&apos;s contours, and reduce the appearance of a double chin. It is performed by applying gentle upward pressure with your fist along the jawline..
         /// </summary>
         public static string des_103 {
             get {
@@ -1357,7 +1357,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps tone the cheek muscles, improve blood circulation, and prevent skin sagging. It also engages the orbicularis oris (the muscle around the mouth), contributing to the overall rejuvenation of the lower face..
         /// </summary>
         public static string des_104 {
             get {
@@ -1366,7 +1366,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise intensifies the work of the cheek muscles, helps smooth out nasolabial folds, and promotes an overall lifting effect for the mid-face..
         /// </summary>
         public static string des_105 {
             get {
@@ -1375,7 +1375,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на These massage movements are designed to smooth out nasolabial folds and release tension in the muscles around the nose. It helps to make your facial expression appear softer and more open..
         /// </summary>
         public static string des_106 {
             get {
@@ -1384,7 +1384,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise involves a pressure massage of the nasolabial area. It is designed to relax the cheek muscles, reduce tension, and prevent the formation of nasolabial folds. It improves microcirculation and contributes to a lifting effect in the mid-face..
         /// </summary>
         public static string des_107 {
             get {
@@ -1393,7 +1393,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на One hand fixes the nose in place while the other performs a smoothing stroke from the nose toward the temple, following the tear trough and the zygomatic arch. This exercise is designed to improve lymphatic drainage, reduce under-eye puffiness, and lift the mid-face. It is ideal for preventing sagging cheeks and the appearance of tear trough lines..
         /// </summary>
         public static string des_108 {
             get {
@@ -1402,7 +1402,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на One hand fixes the nose in place while the other performs a smoothing stroke from the nose toward the temple, following the tear trough and the zygomatic arch. This exercise is designed to improve lymphatic drainage, reduce under-eye puffiness, and lift the mid-face. It is ideal for preventing sagging cheeks and the appearance of tear trough lines..
         /// </summary>
         public static string des_109 {
             get {
@@ -1411,7 +1411,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise relieves tension around the eyes, helps smooth fine lines, and improves blood circulation in the eyelid area..
         /// </summary>
         public static string des_11 {
             get {
@@ -1420,7 +1420,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Perform this exercise by pressing both palms firmly against your forehead to stabilize the frontal muscle. While holding this position, blink rhythmically. This helps strengthen the upper eyelid muscles, release tension in the forehead, and prevent the formation of horizontal wrinkles. It also promotes conscious relaxation of the forehead area..
         /// </summary>
         public static string des_110 {
             get {
@@ -1429,7 +1429,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to smooth horizontal forehead wrinkles and release tension in the frontal muscle. One hand anchors the skin of the forehead, while the other gently smooths the area from the center toward the temple. Regular practice helps reduce the appearance of lines and improves microcirculation..
         /// </summary>
         public static string des_111 {
             get {
@@ -1438,7 +1438,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps smooth out horizontal forehead lines and release tension in the forehead muscle. Use one hand to hold the skin in place and the other to gently stroke from the center toward your temple. Doing this regularly helps fade wrinkles and boosts blood flow..
         /// </summary>
         public static string des_112 {
             get {
@@ -1447,7 +1447,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This massage features gentle strokes moving from the center of the face outward across the cheeks, neck, and décolleté, finishing with light fingertip tapping all over. It boosts microcirculation, reduces puffiness, and speeds up lymphatic drainage, leaving your face looking fresh and lifted..
         /// </summary>
         public static string des_113 {
             get {
@@ -1456,25 +1456,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string des_114 {
-            get {
-                return ResourceManager.GetString("des_114", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string des_115 {
-            get {
-                return ResourceManager.GetString("des_115", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Boosts the tone of the muscles around the eyes, actively fights crow’s feet, and improves microcirculation in the eyelid and eye corner area..
         /// </summary>
         public static string des_12 {
             get {
@@ -1483,7 +1465,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Smooths fine vertical lines around the lips, enhances lip contour and elasticity, and relaxes the muscles around the mouth..
         /// </summary>
         public static string des_13 {
             get {
@@ -1492,7 +1474,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Relieves tension and puffiness in the cheeks and cheekbones, improves lymphatic drainage, firms the skin, and gives the face a refreshed appearance..
         /// </summary>
         public static string des_14 {
             get {
@@ -1501,7 +1483,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Relieves tension in the forehead muscles, helps smooth horizontal and vertical wrinkles, and improves muscle tone and blood circulation in the forehead area..
         /// </summary>
         public static string des_15 {
             get {
@@ -1510,7 +1492,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Strengthens and lifts the muscles of the cheeks and lips, helps improve lip shape and firmness, and reduces nasolabial folds..
         /// </summary>
         public static string des_16 {
             get {
@@ -1519,7 +1501,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Strengthens the muscles of the lips and cheeks, improves lip mobility and elasticity, and helps correct asymmetry and pronounced nasolabial folds..
         /// </summary>
         public static string des_17 {
             get {
@@ -1528,7 +1510,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Improves the facial contour, lifts the lower part of the face, and reduces a double chin and puffiness..
         /// </summary>
         public static string des_18 {
             get {
@@ -1537,7 +1519,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Lifts the facial contour, reduces puffiness, and strengthens the skin in the lower part of the face..
         /// </summary>
         public static string des_19 {
             get {
@@ -1546,7 +1528,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the facial contours and the temple area, helping to tighten the skin, smooth wrinkles, and improve tone..
         /// </summary>
         public static string des_2 {
             get {
@@ -1555,7 +1537,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets lifting the facial contour, improving skin tone in the lower face and neck, and reducing a double chin and puffiness..
         /// </summary>
         public static string des_20 {
             get {
@@ -1564,7 +1546,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Improves blood circulation, reduces puffiness and tension in the mid-face area, helps smooth nasolabial folds, and lifts the cheekbones..
         /// </summary>
         public static string des_21 {
             get {
@@ -1573,7 +1555,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets reducing and smoothing nasolabial folds, improving blood circulation, and enhancing skin tone in the cheeks and mid-face area..
         /// </summary>
         public static string des_22 {
             get {
@@ -1582,7 +1564,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise focuses on smoothing nasolabial folds, increasing cheek firmness, and lifting the mid-face area..
         /// </summary>
         public static string des_23 {
             get {
@@ -1591,7 +1573,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на A comprehensive exercise combining gentle fingertip tapping on the face with smoothing motions along the nose, forehead, and temples to improve blood circulation and relieve tension..
         /// </summary>
         public static string des_24 {
             get {
@@ -1600,7 +1582,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gently massage the forehead with your fingers, moving from the center toward the temples to relax the muscles, improve blood circulation, and relieve tension..
         /// </summary>
         public static string des_25 {
             get {
@@ -1609,7 +1591,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle massage movements on the forehead and temples help relieve tension, smooth the skin, and improve blood circulation..
         /// </summary>
         public static string des_26 {
             get {
@@ -1618,7 +1600,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The comprehensive exercise includes tapping on the face and smoothing movements on the cheeks, nose, forehead, and temples. It improves blood circulation, relaxes muscles, and reduces wrinkles..
         /// </summary>
         public static string des_27 {
             get {
@@ -1627,7 +1609,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Up-and-down massage movements on the cheeks that improve blood circulation and enhance facial skin tone..
         /// </summary>
         public static string des_28 {
             get {
@@ -1636,7 +1618,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle fingertip massage movements on the temples to relieve tension and relax the facial muscles..
         /// </summary>
         public static string des_29 {
             get {
@@ -1645,7 +1627,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Based on the finger movement, this exercise targets the nose area and nasolabial folds. It may help smooth wrinkles, improve circulation, and reduce puffiness..
         /// </summary>
         public static string des_3 {
             get {
@@ -1654,7 +1636,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle massage movements on the forehead aimed at relaxing muscles, improving blood circulation, and smoothing wrinkles..
         /// </summary>
         public static string des_30 {
             get {
@@ -1663,7 +1645,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets relieving tension and relaxing the muscles of the brow and forehead area, improving blood circulation, and smoothing frown lines with gentle pinching movements from the center outward..
         /// </summary>
         public static string des_31 {
             get {
@@ -1672,7 +1654,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise focuses on relieving eye tension and fatigue through targeted pressure on the inner points of the brow area. It helps reduce puffiness and improve blood circulation around the eyes..
         /// </summary>
         public static string des_32 {
             get {
@@ -1681,7 +1663,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets strengthening the cheek muscles, reducing puffiness, and improving cheek contours. It is performed by gently pressing the palms on the cheeks with brief pauses..
         /// </summary>
         public static string des_33 {
             get {
@@ -1690,7 +1672,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise focuses on strengthening and lifting the facial contour and chin. It is performed by gently pulling the ears upward and outward, creating slight tension in the lower face and chin area to improve skin tone and contour..
         /// </summary>
         public static string des_34 {
             get {
@@ -1699,7 +1681,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise helps lift the skin of the chin, smooth wrinkles, and relieve tension in the lower face. It is performed by gently pressing the knuckles on the chin and making a light upward smoothing motion..
         /// </summary>
         public static string des_35 {
             get {
@@ -1708,7 +1690,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets the facial contour and lifts the lower cheeks. It is performed by placing the index finger along the jawline and the thumb under the chin. Gentle pressure with a smooth movement toward the ear helps activate the muscles and improve facial contour..
         /// </summary>
         public static string des_36 {
             get {
@@ -1717,7 +1699,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets lifting the corners of the mouth, strengthening the cheek muscles, and smoothing nasolabial folds. It is performed by gently lifting the corners of the mouth upward with your fingers while the facial muscles provide slight resistance. The exercise is done on both sides of the face..
         /// </summary>
         public static string des_37 {
             get {
@@ -1726,7 +1708,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на The exercise targets strengthening the muscles of the chin, cheeks, and neck, while improving skin tone in the lower face. It is performed by puckering the lips forward as if blowing a kiss, which helps activate the muscles of the neck and facial contour..
         /// </summary>
         public static string des_38 {
             get {
@@ -1735,7 +1717,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps strengthen the muscles around your mouth, lift the corners of your lips, and prevent expression lines. To do it, push your lips forward as if giving a kiss, while gently holding the corners of your mouth with your fingers. This helps control the movement and work the muscles more effectively..
         /// </summary>
         public static string des_39 {
             get {
@@ -1744,7 +1726,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on the cheeks and cheekbone area and is likely aimed at tightening the skin, strengthening the muscles, and smoothing wrinkles..
         /// </summary>
         public static string des_4 {
             get {
@@ -1753,7 +1735,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps strengthen the muscles that lift the corners of your lips, improve skin tone in that area, and prevent drooping. It can give your face a fresher, more youthful look and also improve the symmetry of your smile..
         /// </summary>
         public static string des_40 {
             get {
@@ -1762,7 +1744,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is great for relaxing the face, improving blood flow, and getting your articulatory apparatus ready. Lip bubbles — that &apos;brrr&apos; horse sound — ease tension in the lips, cheeks, and jaw, and improve muscle mobility. Plus, they promote better breathing and help soothe the vocal cords..
         /// </summary>
         public static string des_41 {
             get {
@@ -1771,7 +1753,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move focuses on strengthening the cheeks, improving muscle tone, and keeping the skin firm. Simply puff out your cheeks and swish the air back and forth. It’s great for blood flow and helps smooth out nasolabial folds (smile lines)..
         /// </summary>
         public static string des_42 {
             get {
@@ -1780,7 +1762,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move focuses on relaxing the face, improving blood flow, and smoothing out wrinkles. Gently press your fists or fingertips against both cheeks. This technique relieves tension while firming and toning the cheek muscles..
         /// </summary>
         public static string des_43 {
             get {
@@ -1789,7 +1771,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise combines a lymphatic drainage massage for the cheeks, chin, and neck. It boosts circulation, reduces puffiness, and firms the skin. Start by massaging your cheeks, then move smoothly down to the chin, and finish with gentle strokes down the neck. This technique improves skin tone, relaxes facial muscles, and encourages lymphatic drainage for a more sculpted look..
         /// </summary>
         public static string des_44 {
             get {
@@ -1798,7 +1780,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move is designed to lift the skin around your chin and neck while toning the muscles. Use your hands to make slow, smoothing strokes from your chin down your neck to boost circulation. Lifting your head up adds an extra stretch, which strengthens the muscles and keeps the skin smooth and wrinkle-free..
         /// </summary>
         public static string des_45 {
             get {
@@ -1807,7 +1789,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move is designed to firm and lift your cheeks. Move a ball of air back and forth inside your mouth while pressing your hands against your cheeks to create resistance. This boosts the intensity, helping to strengthen the facial muscles and keep your skin tight..
         /// </summary>
         public static string des_46 {
             get {
@@ -1816,7 +1798,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move is great for toning your chin and neck while lifting your jawline. Simply stick your tongue out and press your hand against the bottom of your chin. This added resistance makes the muscles work harder, helping to firm up the skin and sharpen your look..
         /// </summary>
         public static string des_47 {
             get {
@@ -1825,7 +1807,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Focus on your inner cheeks with this move to build firmness and tone. It&apos;s designed to tighten the mid-face area while improving blood flow..
         /// </summary>
         public static string des_48 {
             get {
@@ -1834,7 +1816,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This move is great for de-puffing, encouraging lymphatic drainage, and firming the skin in the cheekbone area..
         /// </summary>
         public static string des_49 {
             get {
@@ -1843,7 +1825,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This is a comprehensive facial exercise that targets several areas: the temples, nose, forehead, cheekbones, and neck. It is likely aimed at lymphatic drainage, smoothing wrinkles, and improving skin tone..
         /// </summary>
         public static string des_5 {
             get {
@@ -1852,7 +1834,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps relax the forehead and eye muscles, reducing tension in the brow area and preventing frown lines. It also boosts circulation and can help relieve eye strain..
         /// </summary>
         public static string des_50 {
             get {
@@ -1861,7 +1843,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Use this move to relax your forehead muscles and reduce horizontal wrinkles. The pressure improves blood flow and fluid drainage, which helps firm and smooth the skin..
         /// </summary>
         public static string des_51 {
             get {
@@ -1870,7 +1852,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to relax the muscles in your forehead and temples. It helps release tension, soften deep lines, and prevent wrinkles from forming in the upper part of your face..
         /// </summary>
         public static string des_52 {
             get {
@@ -1879,7 +1861,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to release tension in the forehead and brow area while boosting blood flow and lymphatic drainage. It also helps relax the muscles responsible for expression lines in the upper part of the face..
         /// </summary>
         public static string des_53 {
             get {
@@ -1888,7 +1870,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets microcirculation under the eyes to reduce puffiness and dark circles while releasing tension in the eye muscles. Doing this regularly helps refresh your look and improves overall skin tone..
         /// </summary>
         public static string des_54 {
             get {
@@ -1897,7 +1879,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen and tone the muscles around your eyes and temples. It helps smooth out expression lines, reduce puffiness, and lift the outer corners of the eyes for a natural &apos;lifting&apos; effect..
         /// </summary>
         public static string des_55 {
             get {
@@ -1906,7 +1888,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on relaxing the &apos;third eye&apos; area, reducing wrinkles between the brows, and releasing tension. It’s also a great way to clear your mind and improve concentration..
         /// </summary>
         public static string des_56 {
             get {
@@ -1915,7 +1897,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise involves applying light pressure to points under the eyes and on the upper cheeks. This stimulation boosts microcirculation, reduces puffiness, and helps release tension in the nose and cheek area while improving skin tone..
         /// </summary>
         public static string des_57 {
             get {
@@ -1924,7 +1906,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on strengthening the cheekbone muscles, toning the mid-face, and preventing sagging. By applying pressure with your thumbs along the lower edge of the cheekbones, you stimulate lymphatic drainage and achieve a natural lifting effect..
         /// </summary>
         public static string des_58 {
             get {
@@ -1933,7 +1915,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to boost circulation and lymphatic drainage in your cheeks. Gentle pinching movements wake up your skin tone, help reduce puffiness, and provide a natural lift to the mid-face area..
         /// </summary>
         public static string des_59 {
             get {
@@ -1942,7 +1924,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on the forehead and eye area. The upward finger movements may help smooth forehead wrinkles, release tension, and improve skin tone..
         /// </summary>
         public static string des_6 {
             get {
@@ -1951,7 +1933,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to stimulate lymphatic drainage and boost circulation in the cheek area. It helps reduce puffiness and works to improve your overall skin tone..
         /// </summary>
         public static string des_60 {
             get {
@@ -1960,7 +1942,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the muscles around the corners of your mouth. It helps lift drooping corners, creating a more friendly expression, and works to prevent the formation of nasolabial folds (smile lines)..
         /// </summary>
         public static string des_61 {
             get {
@@ -1969,7 +1951,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the muscles that lift the corners of your mouth and works on the nasolabial area. It helps smooth out smile lines, improve lip shape, and firm the lower cheeks. By smiling against the resistance of your finger or hand, you activate the mouth muscles and boost their tone..
         /// </summary>
         public static string des_62 {
             get {
@@ -1978,7 +1960,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise improves lymphatic drainage and circulation in the nasolabial area, making smile lines look softer and giving your face a fresh, rejuvenated look..
         /// </summary>
         public static string des_63 {
             get {
@@ -1987,7 +1969,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise tones the chin area, fights skin sagging, and targets a double chin by activating the muscles in the lower third of the face. It’s a powerful move for achieving a more defined and youthful jawline..
         /// </summary>
         public static string des_64 {
             get {
@@ -1996,7 +1978,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise relaxes the masseter muscles, reduces tension in the lower face, and helps improve your facial oval. It’s essential for releasing jaw tightness and creating a more balanced look..
         /// </summary>
         public static string des_65 {
             get {
@@ -2005,7 +1987,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Slow, upward strokes from the chin along the jawline toward the cheek help improve facial muscle tone while stimulating lymphatic drainage and circulation. This exercise helps sculpt a more defined facial oval, reduces puffiness, and releases tension in the cheeks and jaw..
         /// </summary>
         public static string des_66 {
             get {
@@ -2014,7 +1996,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Slow, circular motions with your knuckles on the cheeks while keeping the mouth slightly open help relax the masseter muscles, boost circulation, and reduce tension in the mid-face. This exercise is especially effective for relieving muscle tightness, reducing puffiness, and refining the facial oval..
         /// </summary>
         public static string des_67 {
             get {
@@ -2023,7 +2005,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Using gentle circular motions with the index fingers, massage from the corners of the mouth toward the ears. The movements are smooth and relaxing, focusing on both the cheek area and the jawline. Goal: To relax the masseter muscles, improve lymphatic drainage, and prevent puffiness and tension in the mid-face..
         /// </summary>
         public static string des_68 {
             get {
@@ -2032,7 +2014,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the orbicularis oris muscle (the ring muscle around the mouth) and the lower face, including the chin area. It helps reduce nasolabial folds, lift the facial oval, and create a more defined lip contour..
         /// </summary>
         public static string des_69 {
             get {
@@ -2041,7 +2023,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on the forehead, temples, cheekbones, and neck, and may have a draining and lifting effect. It helps improve circulation, release tension, tighten the skin, and smooth wrinkles..
         /// </summary>
         public static string des_7 {
             get {
@@ -2050,7 +2032,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This multi-targeted exercise tones the cheek muscles and the area around the lips while releasing tension in the forehead. Using your hands to support the forehead helps minimize wrinkles and provides a visible lift to the upper face..
         /// </summary>
         public static string des_70 {
             get {
@@ -2059,7 +2041,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to lift the cheeks and refine the facial oval. It helps activate the muscles of the lower face, boosting lymphatic drainage and reducing puffiness in the cheek and chin area..
         /// </summary>
         public static string des_71 {
             get {
@@ -2068,7 +2050,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen the muscles that lift the corners of your lips. It helps combat drooping mouth corners, improves cheek tone, and makes your smile look more symmetrical and uplifted..
         /// </summary>
         public static string des_72 {
             get {
@@ -2077,7 +2059,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise combines gentle massage strokes from the center of the face toward the edges. It’s designed for an overall face lift, tension relief, and improved circulation, while promoting lymphatic drainage and a natural skin glow..
         /// </summary>
         public static string des_73 {
             get {
@@ -2086,7 +2068,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Place your palms on your head, applying gentle pressure and massage movements. Goal: To release tension, boost circulation, and stimulate healthy hair growth..
         /// </summary>
         public static string des_74 {
             get {
@@ -2095,7 +2077,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to stimulate circulation in the forehead area, improve skin tone, and prevent expression lines. The pinching technique helps relax the muscles and enhances the overall condition of the skin in the forehead zone..
         /// </summary>
         public static string des_75 {
             get {
@@ -2104,7 +2086,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle pressing and smoothing motions along the forehead reduce muscle tension, improve lymphatic drainage, and help prevent wrinkles. This exercise also provides a calming effect on the nervous system..
         /// </summary>
         public static string des_76 {
             get {
@@ -2113,7 +2095,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the forehead area to release tension and prevent horizontal wrinkles. The smooth movements of your fingers help improve circulation and stimulate the skin, making it look smoother and firmer..
         /// </summary>
         public static string des_77 {
             get {
@@ -2122,7 +2104,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise helps release tension between the brows, reduces the appearance of &apos;frown lines,&apos; improves circulation around the eyes, and relaxes the forehead muscles..
         /// </summary>
         public static string des_78 {
             get {
@@ -2131,7 +2113,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise tones the orbicularis oculi (the ring muscle of the eye), helps lift the outer corners of the eyes, and reduces the appearance of &apos;crow’s feet..
         /// </summary>
         public static string des_79 {
             get {
@@ -2140,7 +2122,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise includes movements from the forehead down through the temples, cheekbones, and neck and may help with lymphatic drainage, facial lifting, and relieving neck tension..
         /// </summary>
         public static string des_8 {
             get {
@@ -2149,7 +2131,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the nasolabial muscles and boosts cheek tone. It helps reduce the appearance of smile lines, improves circulation in the mid-face, and promotes overall rejuvenation of the cheek area..
         /// </summary>
         public static string des_80 {
             get {
@@ -2158,7 +2140,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets lymphatic activation, helping to reduce swelling and improve microcirculation in the cheeks and neck. Regular practice helps minimize puffiness, enhances skin tone, and gives the face a fresher, more lifted appearance..
         /// </summary>
         public static string des_81 {
             get {
@@ -2167,7 +2149,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets eye muscle relaxation, helping to release tension and fatigue while improving circulation around the eyes. It is especially beneficial for those who spend a lot of time at a computer or experience digital eye strain..
         /// </summary>
         public static string des_82 {
             get {
@@ -2176,7 +2158,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на While anchoring the chin with the fingers of one hand, use your other hand to perform a smoothing stroke along the jawline toward the ear. This strengthens the facial contour and helps combat skin sagging..
         /// </summary>
         public static string des_83 {
             get {
@@ -2185,7 +2167,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle tapping with your fingertips from the upper chest (above the collarbones) up to the chin stimulates circulation and lymphatic drainage. This technique helps improve skin tone and reduces puffiness in the lower third of the face..
         /// </summary>
         public static string des_84 {
             get {
@@ -2194,7 +2176,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Using your knuckles, gently grip sections of skin along the jawline and perform soft twisting motions. This exercise helps improve microcirculation, eliminate puffiness, and lift the facial contour..
         /// </summary>
         public static string des_85 {
             get {
@@ -2203,7 +2185,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Puff out your cheeks and slowly roll the air from one cheek to the other, then up and down. This exercise strengthens the muscles of the cheeks and lips while improving lymphatic drainage..
         /// </summary>
         public static string des_86 {
             get {
@@ -2212,7 +2194,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen the cheek muscles, enhance skin elasticity in the mid-face, and improve the tone of facial expression muscles. Regular practice helps prevent sagging cheeks and assists in defining the facial oval..
         /// </summary>
         public static string des_87 {
             get {
@@ -2221,7 +2203,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to lift the facial oval and reduce the appearance of a double chin. It engages the muscles of the neck, lower face, and chin, improving their tone and defining the contours..
         /// </summary>
         public static string des_88 {
             get {
@@ -2230,7 +2212,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise strengthens the frontalis muscle, boosts circulation, and helps smooth out horizontal forehead lines. Raising and lowering the eyebrows while blinking rapidly trains both the forehead and the orbicularis oculi, enhancing the overall tone of the upper face and reducing eye strain..
         /// </summary>
         public static string des_89 {
             get {
@@ -2239,7 +2221,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise focuses on the eye and brow area and is likely aimed at strengthening the orbicularis oculi muscle, lifting the upper eyelid, and relieving eye strain..
         /// </summary>
         public static string des_9 {
             get {
@@ -2248,7 +2230,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на Gentle head turns improve neck mobility, relax tight muscles, and boost lymphatic drainage in the neck and jawline area. This practice is essential for maintaining a graceful posture and reducing lower-face puffiness..
         /// </summary>
         public static string des_90 {
             get {
@@ -2257,7 +2239,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to improve circulation, promote lymphatic drainage, and tone the skin. Light tapping activates metabolic processes, helps flush out toxins, and enhances the complexion. It is especially beneficial as a final step in your routine or as a morning skin activation..
         /// </summary>
         public static string des_91 {
             get {
@@ -2266,7 +2248,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to stretch and strengthen the muscles of the neck and chin area. Regular practice helps reduce tension in the cervical region, improves posture, and prevents the appearance of a double chin. It is highly beneficial for releasing tightness and boosting lymphatic drainage..
         /// </summary>
         public static string des_92 {
             get {
@@ -2275,7 +2257,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the tone of the neck and the lower third of the face. It helps smooth the skin in the chin and neck areas, preventing the appearance of a &apos;double chin&apos; and skin sagging..
         /// </summary>
         public static string des_93 {
             get {
@@ -2284,7 +2266,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen the muscles of the neck and the submandibular area. It helps reduce skin sagging and improves the tone and definition of the jawline and neck. Additionally, it activates lymphatic drainage and promotes better blood circulation..
         /// </summary>
         public static string des_94 {
             get {
@@ -2293,7 +2275,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the lateral neck muscles, improving skin tone in the neck and along the jawline. Regular practice helps reduce the appearance of a double chin and enhances skin elasticity, creating a more defined facial contour..
         /// </summary>
         public static string des_95 {
             get {
@@ -2302,7 +2284,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the lateral neck muscles, improving skin tone in the neck and along the jawline. Regular practice helps reduce the appearance of a double chin and enhances skin elasticity, creating a more defined facial contour..
         /// </summary>
         public static string des_96 {
             get {
@@ -2311,7 +2293,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to strengthen the muscles of the cheeks, the mouth area, the jawline, and the neck. It helps define the facial oval, lift the cheeks, sharpen the smile, and boost circulation in the lower face. Regular practice can also reduce skin sagging and help restore a youthful facial expression..
         /// </summary>
         public static string des_97 {
             get {
@@ -2320,7 +2302,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise targets the muscles of the neck and lower jaw. It helps reduce the appearance of a double chin, strengthens the neck and décolleté area, and enhances skin elasticity. Tilting the head combined with puckering the lips effectively activates and tones the neck muscles..
         /// </summary>
         public static string des_98 {
             get {
@@ -2329,7 +2311,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на .
+        ///   Ищет локализованную строку, похожую на This exercise is designed to lift the skin of the neck and improve the facial oval. Smiling while tilting the chin upward activates the muscles of the neck, cheeks, and jawline, helping to reduce skin sagging and boosting circulation in the décolleté area..
         /// </summary>
         public static string des_99 {
             get {
@@ -2724,6 +2706,15 @@ namespace FaceApp2.Sources {
         public static string Registration {
             get {
                 return ResourceManager.GetString("Registration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на .
+        /// </summary>
+        public static string Relax {
+            get {
+                return ResourceManager.GetString("Relax", resourceCulture);
             }
         }
         
