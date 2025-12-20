@@ -667,6 +667,9 @@ Be a part of our community, and together we will make our lives better!</value>
   <data name="des_113" xml:space="preserve">
     <value>This massage features gentle strokes moving from the center of the face outward across the cheeks, neck, and décolleté, finishing with light fingertip tapping all over. It boosts microcirculation, reduces puffiness, and speeds up lymphatic drainage, leaving your face looking fresh and lifted.</value>
   </data>
+  <data name="des_0" xml:space="preserve">
+    <value>Take a moment to relax</value>
+  </data>
   <data name="1_name" xml:space="preserve">
     <value>Chin and Jawline Lift</value>
   </data>
@@ -952,49 +955,46 @@ Be a part of our community, and together we will make our lives better!</value>
   <data name="95_name" xml:space="preserve">
     <value>Side Neck Lift</value>
   </data>
-  <data name="96_name" xml:space="preserve">
-    <value>Smiling with Resistance</value>
-  </data>
-  <data name="97_name" xml:space="preserve">
+  <data name="98_name" xml:space="preserve">
     <value>Kisses to the Ceiling</value>
   </data>
-  <data name="98_name" xml:space="preserve">
+  <data name="99_name" xml:space="preserve">
     <value>Graceful Smile</value>
   </data>
-  <data name="99_name" xml:space="preserve">
+  <data name="100_name" xml:space="preserve">
     <value>Defined Jawline Exercise</value>
   </data>
-  <data name="100_name" xml:space="preserve">
+  <data name="101_name" xml:space="preserve">
     <value>Chin Line Finger Lift</value>
   </data>
-  <data name="101_name" xml:space="preserve">
+  <data name="102_name" xml:space="preserve">
     <value>Neck Awakening</value>
   </data>
-  <data name="102_name" xml:space="preserve">
+  <data name="103_name" xml:space="preserve">
     <value>Fist Lift</value>
   </data>
-  <data name="103_name" xml:space="preserve">
+  <data name="104_name" xml:space="preserve">
     <value>Air Balloon</value>
   </data>
-  <data name="104_name" xml:space="preserve">
+  <data name="105_name" xml:space="preserve">
     <value>Air Wave</value>
   </data>
-  <data name="105_name" xml:space="preserve">
+  <data name="106_name" xml:space="preserve">
     <value>Smooth Smile Lines</value>
   </data>
-  <data name="106_name" xml:space="preserve">
+  <data name="107_name" xml:space="preserve">
     <value>Nasolabial Zone Massage</value>
   </data>
-  <data name="107_name" xml:space="preserve">
+  <data name="108_name" xml:space="preserve">
     <value>Tear Trough and Cheek Line Smoothing</value>
   </data>
-  <data name="108_name" xml:space="preserve">
+  <data name="110_name" xml:space="preserve">
     <value>Blinking with Forehead Hold</value>
   </data>
-  <data name="109_name" xml:space="preserve">
+  <data name="111_name" xml:space="preserve">
     <value>Forehead Wrinkle Smoothing</value>
   </data>
-  <data name="110_name" xml:space="preserve">
+  <data name="113_name" xml:space="preserve">
     <value>Lymphatic Drainage Self-Massage Routine</value>
   </data>
   <data name="Enter_your_login_correctly" xml:space="preserve">
@@ -1068,5 +1068,20 @@ Be a part of our community, and together we will make our lives better!</value>
   </data>
   <data name="Account_is_blocked" xml:space="preserve">
     <value>Account is blocked</value>
+  </data>
+  <data name="0_name" xml:space="preserve">
+    <value>Relax</value>
+  </data>
+  <data name="96_name" xml:space="preserve">
+    <value>Side Neck Lift</value>
+  </data>
+  <data name="97_name" xml:space="preserve">
+    <value>Smiling with Resistance</value>
+  </data>
+  <data name="109_name" xml:space="preserve">
+    <value>Tear Trough and Cheek Line Smoothing</value>
+  </data>
+  <data name="112_name" xml:space="preserve">
+    <value>Forehead Wrinkle Smoothing</value>
   </data>
 </root>

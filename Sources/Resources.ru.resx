@@ -659,6 +659,9 @@
   <data name="des_113" xml:space="preserve">
     <value>Массаж включает мягкие движения от центра лица к периферии, по щекам, шее и зоне декольте, завершая лёгким постукиванием кончиками пальцев по всей поверхности лица. Улучшает микроциркуляцию, снимает отёчность, ускоряет лимфоток и придаёт лицу свежий и подтянутый вид.</value>
   </data>
+  <data name="des_0" xml:space="preserve">
+    <value>Время расслабиться</value>
+  </data>
   <data name="1_name" xml:space="preserve">
     <value>Подтяжка подбородка и овала лица</value>
   </data>
@@ -944,49 +947,46 @@
   <data name="95_name" xml:space="preserve">
     <value>Подтягивание боков шеи</value>
   </data>
-  <data name="96_name" xml:space="preserve">
-    <value>Улыбка с сопротивлением мышцам</value>
-  </data>
-  <data name="97_name" xml:space="preserve">
+  <data name="98_name" xml:space="preserve">
     <value>Поцелуи в потолок</value>
   </data>
-  <data name="98_name" xml:space="preserve">
+  <data name="99_name" xml:space="preserve">
     <value>Грациозная улыбка</value>
   </data>
-  <data name="99_name" xml:space="preserve">
+  <data name="100_name" xml:space="preserve">
     <value>Подтяжка нижней челюсти</value>
   </data>
-  <data name="100_name" xml:space="preserve">
+  <data name="101_name" xml:space="preserve">
     <value>Пальцевой лифтинг линии подбородка</value>
   </data>
-  <data name="101_name" xml:space="preserve">
+  <data name="102_name" xml:space="preserve">
     <value>Пробуждение шеи</value>
   </data>
-  <data name="102_name" xml:space="preserve">
+  <data name="103_name" xml:space="preserve">
     <value>Подъём кулаком</value>
   </data>
-  <data name="103_name" xml:space="preserve">
+  <data name="104_name" xml:space="preserve">
     <value>Воздушный шарик</value>
   </data>
-  <data name="104_name" xml:space="preserve">
+  <data name="105_name" xml:space="preserve">
     <value>Воздушная волна</value>
   </data>
-  <data name="105_name" xml:space="preserve">
+  <data name="106_name" xml:space="preserve">
     <value>Гладкие носогубки</value>
   </data>
-  <data name="106_name" xml:space="preserve">
+  <data name="107_name" xml:space="preserve">
     <value>Массаж носогубной зоны</value>
   </data>
-  <data name="107_name" xml:space="preserve">
+  <data name="108_name" xml:space="preserve">
     <value>Разглаживание носослёзной и скуловой зоны</value>
   </data>
-  <data name="108_name" xml:space="preserve">
+  <data name="110_name" xml:space="preserve">
     <value>Моргание с фиксацией лба</value>
   </data>
-  <data name="109_name" xml:space="preserve">
+  <data name="111_name" xml:space="preserve">
     <value>Разглаживание морщин лба</value>
   </data>
-  <data name="110_name" xml:space="preserve">
+  <data name="113_name" xml:space="preserve">
     <value>Комплексный лимфодренажный самомассаж</value>
   </data>
   <data name="Enter_your_login_correctly" xml:space="preserve">
@@ -1060,5 +1060,20 @@
   </data>
   <data name="Account_is_blocked" xml:space="preserve">
     <value>Аккаунт заблокирован</value>
+  </data>
+  <data name="0_name" xml:space="preserve">
+    <value>Рассслабление</value>
+  </data>
+  <data name="96_name" xml:space="preserve">
+    <value>Подтягивание боков шеи</value>
+  </data>
+  <data name="97_name" xml:space="preserve">
+    <value>Улыбка с сопротивлением мышцам</value>
+  </data>
+  <data name="109_name" xml:space="preserve">
+    <value>Разглаживание носослёзной и скуловой зоны</value>
+  </data>
+  <data name="112_name" xml:space="preserve">
+    <value>Разглаживание морщин лба</value>
   </data>
 </root>

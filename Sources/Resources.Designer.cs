@@ -61,6 +61,15 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Relax.
+        /// </summary>
+        public static string _0_name {
+            get {
+                return ResourceManager.GetString("0_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на  Chin and Jawline Lift.
         /// </summary>
         public static string _1_name {
@@ -79,7 +88,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Chin Line Finger Lift.
+        ///   Ищет локализованную строку, похожую на Defined Jawline Exercise.
         /// </summary>
         public static string _100_name {
             get {
@@ -88,7 +97,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Neck Awakening.
+        ///   Ищет локализованную строку, похожую на Chin Line Finger Lift.
         /// </summary>
         public static string _101_name {
             get {
@@ -97,7 +106,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Fist Lift.
+        ///   Ищет локализованную строку, похожую на Neck Awakening.
         /// </summary>
         public static string _102_name {
             get {
@@ -106,7 +115,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Air Balloon.
+        ///   Ищет локализованную строку, похожую на Fist Lift.
         /// </summary>
         public static string _103_name {
             get {
@@ -115,7 +124,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Air Wave.
+        ///   Ищет локализованную строку, похожую на Air Balloon.
         /// </summary>
         public static string _104_name {
             get {
@@ -124,7 +133,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Smooth Smile Lines.
+        ///   Ищет локализованную строку, похожую на Air Wave.
         /// </summary>
         public static string _105_name {
             get {
@@ -133,7 +142,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Nasolabial Zone Massage.
+        ///   Ищет локализованную строку, похожую на Smooth Smile Lines.
         /// </summary>
         public static string _106_name {
             get {
@@ -142,7 +151,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Tear Trough and Cheek Line Smoothing.
+        ///   Ищет локализованную строку, похожую на Nasolabial Zone Massage.
         /// </summary>
         public static string _107_name {
             get {
@@ -151,7 +160,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Blinking with Forehead Hold.
+        ///   Ищет локализованную строку, похожую на Tear Trough and Cheek Line Smoothing.
         /// </summary>
         public static string _108_name {
             get {
@@ -160,7 +169,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Forehead Wrinkle Smoothing.
+        ///   Ищет локализованную строку, похожую на Tear Trough and Cheek Line Smoothing.
         /// </summary>
         public static string _109_name {
             get {
@@ -178,11 +187,38 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Lymphatic Drainage Self-Massage Routine.
+        ///   Ищет локализованную строку, похожую на Blinking with Forehead Hold.
         /// </summary>
         public static string _110_name {
             get {
                 return ResourceManager.GetString("110_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Forehead Wrinkle Smoothing.
+        /// </summary>
+        public static string _111_name {
+            get {
+                return ResourceManager.GetString("111_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Forehead Wrinkle Smoothing.
+        /// </summary>
+        public static string _112_name {
+            get {
+                return ResourceManager.GetString("112_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Lymphatic Drainage Self-Massage Routine.
+        /// </summary>
+        public static string _113_name {
+            get {
+                return ResourceManager.GetString("113_name", resourceCulture);
             }
         }
         
@@ -1015,7 +1051,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Smiling with Resistance.
+        ///   Ищет локализованную строку, похожую на Side Neck Lift.
         /// </summary>
         public static string _96_name {
             get {
@@ -1024,7 +1060,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Kisses to the Ceiling.
+        ///   Ищет локализованную строку, похожую на Smiling with Resistance.
         /// </summary>
         public static string _97_name {
             get {
@@ -1033,7 +1069,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Graceful Smile.
+        ///   Ищет локализованную строку, похожую на Kisses to the Ceiling.
         /// </summary>
         public static string _98_name {
             get {
@@ -1042,7 +1078,7 @@ namespace FaceApp2.Sources {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Defined Jawline Exercise.
+        ///   Ищет локализованную строку, похожую на Graceful Smile.
         /// </summary>
         public static string _99_name {
             get {
@@ -1299,6 +1335,15 @@ namespace FaceApp2.Sources {
         public static string Delete_account {
             get {
                 return ResourceManager.GetString("Delete_account", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Take a moment to relax.
+        /// </summary>
+        public static string des_0 {
+            get {
+                return ResourceManager.GetString("des_0", resourceCulture);
             }
         }
         
@@ -2706,15 +2751,6 @@ namespace FaceApp2.Sources {
         public static string Registration {
             get {
                 return ResourceManager.GetString("Registration", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на .
-        /// </summary>
-        public static string Relax {
-            get {
-                return ResourceManager.GetString("Relax", resourceCulture);
             }
         }
         

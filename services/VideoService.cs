@@ -635,15 +635,15 @@ namespace FaceApp2.services
                     int videoIndex = array[i];
 
                     string resourceKey = $"{videoIndex}_name";
-                    //string resourceKey2 = $"des_{videoIndex}";
+                    string resourceKey2 = $"des_{videoIndex}";
                     string nameFromResources = Resources.ResourceManager.GetString(resourceKey) ?? $"Упражнение {videoIndex}";
-                    //string descriptionFromResources = Resources.ResourceManager.GetString(resourceKey2) ?? $"Описание упражнения {videoIndex}";
+                    string descriptionFromResources = Resources.ResourceManager.GetString(resourceKey2) ?? $"Описание упражнения {videoIndex}";
 
                     exercises.Add(new ExerciseModel
                     {
                         Id = i,
                         Name = nameFromResources,
-                        Description = $"ДДДДУУe", //descriptionFromResources,
+                        Description = descriptionFromResources,
                         VideoURL = $"/MyVideos/video{videoIndex}.mp4",
                         DurationSeconds = 30
                     });
